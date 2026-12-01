@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joelito Laurente · Portfolio</title>
+<meta name="description" content="Portfolio of Joelito Laurente, IT student at ACLC College of Mandaue, learning by building: TransitGo, SignBridge, BAI Network Monitor and more.">
+<meta property="og:title" content="Joelito Laurente · Portfolio">
+<meta property="og:description" content="IT student learning by building. Projects, tools and contact.">
+<meta property="og:image" content="assets/me.webp">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Silkscreen&family=Mrs+Saint+Delafield&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid #2F5BEA;outline-offset:3px;border-radius:8px}
+.nav a:hover{opacity:.6}
+.row{transition:padding .3s}
+.row:hover{padding-left:16px}
+.row:hover .arr{transform:translate(4px,-4px)}
+.arr{transition:transform .3s}
+.hero{position:sticky;top:0;transform-origin:50% 30%;width:100%;height:820px;overflow:hidden;background:#FFFFFF}
+.word{position:absolute;z-index:1;left:24px;top:238px;width:calc(100% - 48px);height:auto;animation:reveal 1.3s cubic-bezier(.2,.8,.2,1) .2s both}
+.outline{z-index:4;pointer-events:none;animation-delay:.5s}
+.me{position:absolute;z-index:3;left:50%;bottom:0;width:778px;height:auto;transform:translateX(-50%);display:block;animation:meIn 1.3s cubic-bezier(.2,.8,.2,1) .4s both}
+.hi{position:absolute;z-index:5;left:max(40px,calc((100% - 1240px)/2 + 40px));top:648px;max-width:260px}
+.avail{position:absolute;z-index:5;left:max(40px,calc((100% - 1240px)/2 + 40px));top:330px}
+.pill{position:absolute;z-index:5;right:max(40px,calc((100% - 1240px)/2 + 40px));top:672px;animation:rise .9s 1s both,floaty 6s 2s ease-in-out infinite}
+.scroll{position:absolute;z-index:5;right:max(40px,calc((100% - 1240px)/2 + 40px));top:300px}
+.spark{animation:twinkle 3.2s ease-in-out infinite}
+.dot{box-shadow:0 0 0 0 rgba(31,164,99,.5);animation:ping 2s ease-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.6) rotate(45deg);opacity:.5}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(31,164,99,.5)}100%{box-shadow:0 0 0 10px rgba(31,164,99,0)}}
+.idcard{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.flipper{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front:focus-visible{outline:3px solid #2F5BEA;outline-offset:4px}
+.idwrap:hover .idcard{transform:rotateY(-10deg) rotateX(6deg) scale(1.02)}
+.holo{animation:holo 5s ease-in-out infinite}
+@keyframes holo{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+@keyframes srCard{from{opacity:0;translate:0 90px;rotate:x 28deg}to{opacity:1;translate:0 0;rotate:x 0deg}}
+.theme,.theme .hero,.panel{transition:background-color .5s,color .5s}
+.dark{background:#0E0F12!important;color:#ECEDEF!important}
+.dark .hero{background:#0E0F12}
+.dark .me{filter:drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 0 40px rgba(255,255,255,.08))}
+.dark .panel{background:#16171B!important;box-shadow:0 -24px 60px rgba(0,0,0,.5)!important}
+.dark [style*="color:#4A4F57"],.dark [style*="color:#2F333A"]{color:#A3A8B0!important}
+.dark [style*="#D9DAD6"]{border-color:#2A2C32!important}
+.dark .stat{border-top-color:#ECEDEF!important}
+.dark .nav a[style*="background:#111317"]{background:#ECEDEF!important;color:#0E0F12!important}
+.dark .tag,.dark .pill{background:#1B1C21!important;border-color:#2C2E35!important;color:#ECEDEF}
+.dark .tog{border-color:#3A3C43!important}
+.dark .spark path[fill="#111317"]{fill:#ECEDEF}
+.dark .front{color:#111317!important}
+.dark .back{box-shadow:0 0 0 1px #2C2E35,0 40px 70px -30px rgba(0,0,0,.7)!important}
+@property --n{syntax:'<integer>';initial-value:0;inherits:false}
+.intro{position:fixed;inset:0;z-index:100;overflow:hidden;animation:hideI 0s 3.8s forwards}
+.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr))}
+.tiles i{display:block;background:#0B0C0F;margin:-1px;animation:tileOut .25s steps(3) forwards}
+.icontent{position:absolute;inset:0;animation:fadeC .2s steps(2) 2.9s forwards}
+.px{opacity:0;animation:on .01s steps(1) forwards}
+.pq{opacity:0;animation:qblink .65s steps(1) forwards}
+.pspark{opacity:0;animation:on .01s steps(1) forwards}
+.blocks{display:flex;gap:4px}.blocks i{display:block;width:clamp(8px,1.6vw,14px);height:18px;background:rgba(255,255,255,.12);animation:blk .01s steps(1) forwards}
+.blink{animation:blinkc 1s steps(1) infinite}
+.count{animation:cnt 2.7s linear .2s forwards;counter-reset:n var(--n)}.count::after{content:counter(n,decimal-leading-zero)}
+@keyframes on{to{opacity:1}}
+@keyframes qblink{0%{opacity:1}100%{opacity:0}}
+@keyframes blk{to{background:{{accent}}}}
+@keyframes blinkc{50%{opacity:0}}
+@keyframes tileOut{to{transform:scale(0);opacity:0}}
+@keyframes fadeC{to{opacity:0}}
+@keyframes hideI{to{visibility:hidden}}
+.hero .word{animation-delay:3.3s!important}.hero .me{animation-delay:3.5s!important}.hero .rise{animation-delay:3.8s!important}.hero .pill{animation:rise .9s 4s both,floaty 6s 5s ease-in-out infinite!important}
+.num{animation:cnt2 linear both;animation-timeline:view();animation-range:entry 10% cover 45%;counter-reset:n var(--n)}.num::after{content:counter(n,decimal-leading-zero)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes look{to{transform:translate(4px,-5px)}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes ipIn{to{opacity:1;transform:none}}
+@keyframes spk{to{transform:scale(1) rotate(0)}}
+@keyframes qa{0%{opacity:0;transform:translateY(6px)}25%,75%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes bar{to{width:100%}}
+@keyframes cnt{to{--n:100}}
+@keyframes cnt2{to{--n:var(--to)}}
+@keyframes introOut{to{clip-path:inset(0 0 100% 0);visibility:hidden}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:themeReveal .75s cubic-bezier(.7,0,.2,1)}
+@keyframes themeReveal{from{clip-path:circle(0 at var(--tx) var(--ty))}to{clip-path:circle(var(--tr) at var(--tx) var(--ty))}}
+.vt *,.vt *::before,.vt *::after{transition:none!important}
+.tog svg{transition:transform .7s cubic-bezier(.7,0,.2,1)}
+.dark .tog svg{transform:rotate(180deg)}
+.tog:hover{transform:scale(1.06)}.tog{transition:transform .2s}
+.sw{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;align-items:start}
+.plist{display:flex;flex-direction:column;gap:2px;position:sticky;top:24px}
+.prow{display:grid;grid-template-columns:32px minmax(0,1fr) 16px;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border:0;border-bottom:1px solid #E4E4E0;background:transparent;color:#8A8E95;font:inherit;cursor:pointer;border-radius:0;transition:color .3s,background .3s,padding .3s}
+.prow:hover{color:#111317}
+.pname{font-family:'Instrument Serif',serif;font-size:23px;line-height:1.05;letter-spacing:-.01em}
+.parr{opacity:0;transform:translateX(-6px);transition:.3s}
+.prow.on{color:#111317;background:#FFFFFF;border-radius:14px;border-bottom-color:transparent;box-shadow:0 6px 20px -10px rgba(17,19,23,.18)}.prow.on .parr{opacity:1;transform:none;color:#E01E26}.prow.on span:first-child{color:#E01E26;opacity:1}
+.prow:focus-visible{outline:3px solid #2F5BEA;outline-offset:-3px}
+.pmain{min-width:0;display:flex;flex-direction:column;gap:28px}
+.stage{position:relative;border-radius:28px;height:540px;background-image:radial-gradient(60% 60% at 50% 40%,rgba(255,255,255,.7),transparent 70%);display:flex;align-items:center;justify-content:center;gap:28px;overflow:hidden;transition:background .6s}
+.bwin{width:84%;height:440px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -30px rgba(0,0,0,.45);display:flex;flex-direction:column;animation:winIn .6s cubic-bezier(.2,.8,.2,1)}
+.bbar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:38px;padding:0 14px;background:#F1F2F4;border-bottom:1px solid #E3E5E8;flex:none}
+.dots{display:flex;gap:6px;width:42px}.dots i{width:10px;height:10px;border-radius:50%;background:#D5D7DB}.dots i:first-child{background:#FF5F57}.dots i:nth-child(2){background:#FEBC2E}.dots i:nth-child(3){background:#28C840}
+.url{display:inline-flex;align-items:center;gap:6px;max-width:60%;padding:5px 14px;border-radius:999px;background:#fff;color:#4A4F57;font-size:12px;white-space:nowrap;overflow:hidden}
+.bview{position:relative;flex:1;overflow:hidden;background:#fff}
+.scrollshot{display:block;width:100%;height:auto;animation:shotScroll 20s ease-in-out infinite alternate}
+.stage:hover .scrollshot,.stage:hover .sl{animation-play-state:paused}
+.phone{position:relative;width:250px;height:500px;border-radius:42px;background:#111317;padding:7px;box-sizing:border-box;box-shadow:0 40px 80px -30px rgba(0,0,0,.5);animation:winIn .6s cubic-bezier(.2,.8,.2,1)}
+.pscreen{position:relative;width:100%;height:100%;border-radius:35px;overflow:hidden;background:#fff}
+.notch{position:absolute;left:50%;top:15px;width:76px;height:20px;border-radius:999px;background:#111317;transform:translateX(-50%)}
+.sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.sl3{animation:sl3 9s infinite}.sl4{animation:sl4 12s infinite}
+.ptag{position:absolute;right:20px;bottom:18px;color:rgba(17,19,23,.6)}
+.livedot{width:7px;height:7px;border-radius:50%;background:#E01E26;animation:ping2 1.4s ease-out infinite}
+.cm{opacity:0;transform:translateY(10px);animation:rise .5s ease forwards}
+.tchip{padding:5px 10px;border-radius:8px;background:#ECECE8;color:#3E4249;font-size:12px;white-space:nowrap}
+.pinfo2{display:flex;flex-direction:column;gap:18px}
+@supports (animation-timeline:view()){.swr{animation:srIn linear both;animation-timeline:view();animation-range:entry 0% entry 25%}}
+@keyframes shotScroll{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(calc(-100% + 402px))}}
+@keyframes sl3{0%{opacity:0}4%,30%{opacity:1}36%,100%{opacity:0}}
+@keyframes sl4{0%{opacity:0}3%,22%{opacity:1}27%,100%{opacity:0}}
+@keyframes winIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ping2{0%{box-shadow:0 0 0 0 rgba(224,30,38,.6)}100%{box-shadow:0 0 0 8px rgba(224,30,38,0)}}
+
+.dark .tchip{background:#25272D;color:#C9CCD2}.dark .prow.on{background:#1B1C21}.dark .prow{border-color:#25272D!important;color:#80848B}.dark .prow.on,.dark .prow:hover{color:#ECEDEF}.dark .plink{background:#ECEDEF!important;color:#0E0F12!important}
+.dark .ptag{color:rgba(255,255,255,.6)}
+@media (max-width:900px){.sw{grid-template-columns:minmax(0,1fr)}.plist{position:relative;top:auto;flex-direction:row;overflow-x:auto;border-top:0;gap:8px;padding-bottom:8px}.prow{flex:none;grid-template-columns:auto auto;border:1px solid #D9DAD6;border-radius:999px;min-height:44px;padding:0 16px}.prow .parr,.prow span:nth-child(2) span:last-child{display:none}.pname{font-size:18px;white-space:nowrap}.prow.on{box-shadow:none;background:#111317;color:#fff}.stage{height:500px;padding-top:40px;box-sizing:border-box}.bwin{width:92%;height:360px}.phone{width:200px;height:404px;border-radius:34px}.pscreen{border-radius:26px}.ptag{display:none}}
+.tlegend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:28px}
+.tleg{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#4A4F57}.tleg i{width:12px;height:12px;border-radius:4px;border:1px solid rgba(17,19,23,.08)}
+.tb{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start}
+.ptable{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;border-radius:14px;border:1px solid rgba(17,19,23,.06);background:var(--tint);color:#111317;font:inherit;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .3s,color .3s}
+.tile:hover{transform:translateY(-4px) rotate(-1.5deg);box-shadow:0 14px 26px -14px rgba(17,19,23,.35)}
+.tnum{position:absolute;left:9px;top:8px;font-family:Silkscreen,monospace;font-size:9px;opacity:.55}
+.tcnt{position:absolute;right:8px;top:7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:rgba(255,255,255,.75);font-size:10px;font-weight:600;line-height:18px;text-align:center}
+.tsym{font-family:'Instrument Serif',serif;font-size:36px;line-height:1;letter-spacing:-.02em}
+.tile .tname{margin-top:6px}
+.tname{max-width:100%;font-size:10.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}
+.tile.on{background:#111317;color:#fff;border-color:#111317;transform:translateY(-4px);box-shadow:0 18px 30px -14px rgba(17,19,23,.5)}.tile.on .tcnt{background:#E01E26;color:#fff}.tile.on .tsym{color:#fff}
+.tile:focus-visible,.tproj:focus-visible{outline:3px solid #2F5BEA;outline-offset:3px}
+.tpanel{position:sticky;top:24px;padding:28px;border-radius:28px;background:#FFFFFF;border:1px solid #E6E6E1;box-shadow:0 30px 60px -36px rgba(17,19,23,.3)}
+.tbig{position:relative;flex:none;width:112px;height:112px;border-radius:20px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(17,19,23,.06);animation:winIn .45s cubic-bezier(.2,.8,.2,1)}
+.tsel{font-family:'Instrument Serif',serif;font-size:clamp(32px,3.4vw,44px);line-height:1;letter-spacing:-.02em;margin:6px 0;animation:winIn .45s cubic-bezier(.2,.8,.2,1)}
+.tproj{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:16px;border:1px solid #EEEEEA;transition:transform .25s,border-color .25s;animation:winIn .45s cubic-bezier(.2,.8,.2,1) both}
+.tproj:hover{transform:translateX(4px);border-color:#111317}
+.tsw{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px}
+.tgo{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#4A4F57}.tproj:hover .tgo{color:#E01E26}
+.tcanvas{position:relative;padding:18px;border-radius:28px;background-color:#FFFFFF;background-image:radial-gradient(rgba(17,19,23,.09) 1px,transparent 1.2px);background-size:18px 18px;border:1px solid #E6E6E1;box-shadow:0 30px 60px -40px rgba(17,19,23,.25)}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.tseg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(241,241,238,.92);backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+.tchip2{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#4A4F57;font:500 12.5px Inter,sans-serif;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.tchip2 i{width:9px;height:9px;border-radius:3px;border:1px solid rgba(17,19,23,.12)}
+.tchip2:hover{color:#111317}.tchip2.on{background:#FFFFFF;color:#111317;box-shadow:0 2px 8px -2px rgba(17,19,23,.18)}
+.tile{background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%)!important;background-color:var(--tint)!important;justify-content:center;padding-bottom:16px}
+.tile.dim{opacity:.22;transform:scale(.96);filter:saturate(.4)}
+.tile.dim:hover{opacity:.6}
+.tmeter{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:2px}
+.tmeter i,.pmeter i{flex:1;height:3px;border-radius:2px;background:rgba(17,19,23,.1)}.tmeter i.f{background:rgba(17,19,23,.65)}
+.tile.on{background:#111317!important;background-image:none!important}.tile.on .tmeter i{background:rgba(255,255,255,.18)}.tile.on .tmeter i.f{background:#E01E26}
+.pmeter{display:flex;gap:4px;margin:4px 0 18px}.pmeter i{height:8px;border-radius:4px}.pmeter i.f{background:#E01E26}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #EEEEEA;border-radius:16px;margin-bottom:20px;overflow:hidden}
+.pstats div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#7A7F87}.pstats div+div{border-left:1px solid #EEEEEA}
+.pstats span{font-family:'Instrument Serif',serif;font-size:28px;line-height:1;letter-spacing:-.01em;text-transform:none;color:#111317;font-weight:400}
+.dark .tcanvas{background-color:#16171B;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);border-color:#2C2E35}
+.dark .tseg{background:rgba(37,39,45,.9)}.dark .tchip2{color:#A3A8B0}.dark .tchip2.on{background:#ECEDEF;color:#0E0F12}
+.dark .tile.on{background:#ECEDEF!important}.dark .tile.on .tmeter i{background:rgba(17,19,23,.15)}
+.dark .pstats,.dark .pstats div+div{border-color:#2C2E35}.dark .pstats span{color:#ECEDEF}.dark .pmeter i{background:rgba(255,255,255,.12)}.dark .pmeter i.f{background:#E01E26}
+@media (max-width:900px){.tcanvas{padding:12px;border-radius:22px}.tbar{flex-direction:column;align-items:stretch}.tmeter{left:6px;right:6px;bottom:5px}}
+.tile{overflow:hidden;isolation:isolate}
+.tile>span{position:relative;z-index:1}.tile>.tnum,.tile>.tcnt,.tile>.tmeter{position:absolute;z-index:1}
+.tile::before{content:"";position:absolute;inset:0;z-index:0;opacity:.55;-webkit-mask-image:linear-gradient(160deg,#000 0%,transparent 75%);mask-image:linear-gradient(160deg,#000 0%,transparent 75%);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.tile::after{content:"";position:absolute;z-index:0;width:70%;height:70%;right:-22%;top:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(255,255,255,0) 70%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tile:hover::before{transform:scale(1.15) rotate(3deg)}.tile:hover::after{transform:translate(-18%,18%)}
+.c0::before{background:repeating-linear-gradient(135deg,rgba(150,100,50,.22) 0 1px,transparent 1px 7px)}
+.c1::before{background-image:radial-gradient(rgba(60,90,180,.32) 1.2px,transparent 1.4px);background-size:9px 9px}
+.c2::before{background-image:linear-gradient(rgba(40,120,80,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(40,120,80,.2) 1px,transparent 1px);background-size:12px 12px}
+.c3::before{background:repeating-radial-gradient(circle at 100% 0%,rgba(110,80,200,.24) 0 1px,transparent 1px 8px)}
+.c4::before{background:repeating-radial-gradient(ellipse at 0% 100%,rgba(190,70,90,.22) 0 1px,transparent 1px 9px)}
+.c5::before{background:repeating-linear-gradient(0deg,rgba(60,65,80,.2) 0 1px,transparent 1px 6px)}
+.tile.on::before{opacity:.18;filter:invert(1)}.tile.on::after{opacity:.12}
+.tile.dim::before,.tile.dim::after{opacity:0}
+@media (max-width:900px){.tic{width:24px!important;height:24px!important}.tile .tname{margin-top:2px}.tmeter{bottom:4px!important}.tnum{display:none}.tcnt{right:4px;top:4px;min-width:15px;height:15px;line-height:15px;font-size:9px;padding:0 3px}.tsym{font-size:22px}.tile{padding:4px 4px 12px}}
+.ic-ai-agents{-webkit-mask-image:url(assets/icons/ai-agents.svg);mask-image:url(assets/icons/ai-agents.svg)}
+.ic-ar-3d{-webkit-mask-image:url(assets/icons/ar-3d.svg);mask-image:url(assets/icons/ar-3d.svg)}
+.ic-capacitor{-webkit-mask-image:url(assets/icons/capacitor.svg);mask-image:url(assets/icons/capacitor.svg)}
+.ic-claude-api{-webkit-mask-image:url(assets/icons/claude-api.svg);mask-image:url(assets/icons/claude-api.svg)}
+.ic-css{-webkit-mask-image:url(assets/icons/css.svg);mask-image:url(assets/icons/css.svg)}
+.ic-docker{-webkit-mask-image:url(assets/icons/docker.svg);mask-image:url(assets/icons/docker.svg)}
+.ic-eslint{-webkit-mask-image:url(assets/icons/eslint.svg);mask-image:url(assets/icons/eslint.svg)}
+.ic-express{-webkit-mask-image:url(assets/icons/express.svg);mask-image:url(assets/icons/express.svg)}
+.ic-google-gemini{-webkit-mask-image:url(assets/icons/google-gemini.svg);mask-image:url(assets/icons/google-gemini.svg)}
+.ic-html{-webkit-mask-image:url(assets/icons/html.svg);mask-image:url(assets/icons/html.svg)}
+.ic-javascript{-webkit-mask-image:url(assets/icons/javascript.svg);mask-image:url(assets/icons/javascript.svg)}
+.ic-leaflet{-webkit-mask-image:url(assets/icons/leaflet.svg);mask-image:url(assets/icons/leaflet.svg)}
+.ic-maplibre-gl{-webkit-mask-image:url(assets/icons/maplibre-gl.svg);mask-image:url(assets/icons/maplibre-gl.svg)}
+.ic-mediapipe{-webkit-mask-image:url(assets/icons/mediapipe.svg);mask-image:url(assets/icons/mediapipe.svg)}
+.ic-mongodb{-webkit-mask-image:url(assets/icons/mongodb.svg);mask-image:url(assets/icons/mongodb.svg)}
+.ic-network-tools{-webkit-mask-image:url(assets/icons/network-tools.svg);mask-image:url(assets/icons/network-tools.svg)}
+.ic-next-js{-webkit-mask-image:url(assets/icons/next-js.svg);mask-image:url(assets/icons/next-js.svg)}
+.ic-node-js{-webkit-mask-image:url(assets/icons/node-js.svg);mask-image:url(assets/icons/node-js.svg)}
+.ic-openai-api{-webkit-mask-image:url(assets/icons/openai-api.svg);mask-image:url(assets/icons/openai-api.svg)}
+.ic-opencv{-webkit-mask-image:url(assets/icons/opencv.svg);mask-image:url(assets/icons/opencv.svg)}
+.ic-openstreetmap{-webkit-mask-image:url(assets/icons/openstreetmap.svg);mask-image:url(assets/icons/openstreetmap.svg)}
+.ic-peerjs{-webkit-mask-image:url(assets/icons/peerjs.svg);mask-image:url(assets/icons/peerjs.svg)}
+.ic-postgresql{-webkit-mask-image:url(assets/icons/postgresql.svg);mask-image:url(assets/icons/postgresql.svg)}
+.ic-powershell{-webkit-mask-image:url(assets/icons/powershell.svg);mask-image:url(assets/icons/powershell.svg)}
+.ic-prisma{-webkit-mask-image:url(assets/icons/prisma.svg);mask-image:url(assets/icons/prisma.svg)}
+.ic-pwa{-webkit-mask-image:url(assets/icons/pwa.svg);mask-image:url(assets/icons/pwa.svg)}
+.ic-python{-webkit-mask-image:url(assets/icons/python.svg);mask-image:url(assets/icons/python.svg)}
+.ic-react{-webkit-mask-image:url(assets/icons/react.svg);mask-image:url(assets/icons/react.svg)}
+.ic-rest-api{-webkit-mask-image:url(assets/icons/rest-api.svg);mask-image:url(assets/icons/rest-api.svg)}
+.ic-scikit-learn{-webkit-mask-image:url(assets/icons/scikit-learn.svg);mask-image:url(assets/icons/scikit-learn.svg)}
+.ic-sentry{-webkit-mask-image:url(assets/icons/sentry.svg);mask-image:url(assets/icons/sentry.svg)}
+.ic-sqlite{-webkit-mask-image:url(assets/icons/sqlite.svg);mask-image:url(assets/icons/sqlite.svg)}
+.ic-supabase{-webkit-mask-image:url(assets/icons/supabase.svg);mask-image:url(assets/icons/supabase.svg)}
+.ic-svg-charts{-webkit-mask-image:url(assets/icons/svg-charts.svg);mask-image:url(assets/icons/svg-charts.svg)}
+.ic-tailscale{-webkit-mask-image:url(assets/icons/tailscale.svg);mask-image:url(assets/icons/tailscale.svg)}
+.ic-tensorflow{-webkit-mask-image:url(assets/icons/tensorflow.svg);mask-image:url(assets/icons/tensorflow.svg)}
+.ic-three-js{-webkit-mask-image:url(assets/icons/three-js.svg);mask-image:url(assets/icons/three-js.svg)}
+.ic-typescript{-webkit-mask-image:url(assets/icons/typescript.svg);mask-image:url(assets/icons/typescript.svg)}
+.ic-aws{-webkit-mask-image:url(assets/icons/aws.svg);mask-image:url(assets/icons/aws.svg)}
+.ic-cloudflare{-webkit-mask-image:url(assets/icons/cloudflare.svg);mask-image:url(assets/icons/cloudflare.svg)}
+.ic-vercel{-webkit-mask-image:url(assets/icons/vercel.svg);mask-image:url(assets/icons/vercel.svg)}
+.ic-vite{-webkit-mask-image:url(assets/icons/vite.svg);mask-image:url(assets/icons/vite.svg)}
+.ic-web-speech{-webkit-mask-image:url(assets/icons/web-speech.svg);mask-image:url(assets/icons/web-speech.svg)}
+.tic{display:block;width:34px;height:34px;background-color:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:icFloat 4.2s ease-in-out infinite;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.tile:hover .tic{transform:scale(1.18) rotate(-8deg)}
+.tile.on .tic{animation:icPop .5s cubic-bezier(.3,1.6,.5,1),icFloat 4.2s ease-in-out .5s infinite}
+.tbig .tic{width:54px;height:54px;color:#111317}
+.tile .tsym2{position:absolute;left:9px;bottom:16px;font-family:'Instrument Serif',serif;font-size:13px;opacity:.5}
+@keyframes icFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes icPop{0%{scale:.6}60%{scale:1.2}100%{scale:1}}
+@media (prefers-reduced-motion:reduce){.tic{animation:none!important}}
+
+.dark .tile{color:#111317}.dark .tile.on{background:#ECEDEF;color:#0E0F12}.dark .tile.on .tsym{color:#0E0F12}
+.dark .tpanel{background:#1B1C21;border-color:#2C2E35}.dark .tproj{border-color:#2C2E35}.dark .tproj:hover{border-color:#ECEDEF}.dark .tbig{color:#111317}.dark .tleg{color:#A3A8B0}
+@media (max-width:900px){.tb{grid-template-columns:minmax(0,1fr)}.tpanel{position:relative;top:auto;padding:22px}.ptable{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tsym{font-size:24px}.tname{font-size:9px}.tile{padding:6px;border-radius:12px}}
+.cwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:64px;align-items:end}
+.cavail{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E5E8;font-size:13px;font-weight:500;margin-bottom:28px}
+.cbig{margin:0 0 24px;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(56px,8vw,120px);line-height:.92;letter-spacing:-.035em}
+.cmail{display:flex;align-items:stretch;gap:8px;max-width:560px}
+.cmaillink{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center;padding:16px 24px;border-radius:20px;background:#111317;color:#fff;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.cmaillink:hover{transform:translateY(-3px);box-shadow:0 18px 36px -18px rgba(17,19,23,.55)}
+.cmailaddr{font-size:clamp(16px,1.8vw,21px);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccopy{flex:none;min-width:92px;padding:0 18px;border-radius:20px;border:1px solid #D9DAD6;background:#FFFFFF;color:#111317;font:600 13px Inter,sans-serif;cursor:pointer;transition:background .25s,border-color .25s}
+.ccopy:hover{border-color:#111317}
+.csocs{display:flex;flex-direction:column;gap:10px}
+.csoc{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;align-items:center;gap:16px;padding:14px 16px 14px 14px;border-radius:22px;background:#FFFFFF;border:1px solid #E6E6E1;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.csoc:hover{transform:translateX(6px);border-color:#111317;box-shadow:0 14px 30px -20px rgba(17,19,23,.4)}
+.cico{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:#F1F1EE}.cico svg{width:26px;height:26px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.csoc:hover .cico svg{transform:scale(1.15) rotate(-8deg)}
+.carr{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid #E3E5E8;transition:background .3s,color .3s,transform .3s}
+.csoc:hover .carr{background:#E01E26;border-color:#E01E26;color:#fff;transform:rotate(45deg)}
+.ctodo{white-space:nowrap;margin-left:6px;padding:2px 8px;border-radius:999px;background:#FDECEC;color:#B4161D;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.cmarq{margin-top:96px;overflow:hidden;border-top:1px solid #D9DAD6;border-bottom:1px solid #D9DAD6;padding:18px 0}
+.cmq{display:flex;width:max-content;animation:mq 34s linear infinite;font-family:'Instrument Serif',serif;font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.cmq span{padding-right:28px}.cmq i{color:#E01E26}.cmq b{font-weight:400;color:#E01E26;font-size:.6em;vertical-align:middle}
+.dark .cavail,.dark .csoc,.dark .ccopy{background:#1B1C21;border-color:#2C2E35;color:#ECEDEF}.dark .cico{background:#25272D}.dark .carr{border-color:#3A3C43}
+.dark .cmaillink{background:#ECEDEF;color:#0E0F12}.dark .cmarq{border-color:#2A2C32}.dark .ctodo{background:#3A1B1D;color:#FF8A8F}
+@media (max-width:900px){.cwrap{grid-template-columns:minmax(0,1fr);gap:40px}.csoc{grid-template-columns:48px minmax(0,1fr) 40px;gap:12px}.cico{width:48px;height:48px}.carr{width:40px;height:40px}.cmail{flex-direction:column}.ccopy{min-height:48px}.cmarq{margin-top:64px}}
+@keyframes reveal{from{clip-path:inset(100% 0 0 0);transform:translateY(60px)}to{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes meIn{from{opacity:0;transform:translateX(-50%) translateY(80px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes meInM{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@media (max-width:900px){.ed{display:none!important}.hero{position:relative!important;animation:none!important;height:auto;display:flex;flex-direction:column;padding-top:92px}.word,.me,.hi,.avail,.pill,.scroll{position:relative;left:auto;right:auto;bottom:auto;top:auto}.outline,.scroll,.spark{display:none!important}.tag{position:relative!important;left:auto!important;top:auto!important;order:3;align-self:flex-start;margin:20px 20px 0}.me{order:1;transform:none;width:72%;max-width:400px;margin:0 auto;animation-name:meInM}.word{order:2;z-index:1;margin:-27vw 16px 0;width:calc(100% - 32px)}.me{z-index:3}.hi{order:3;padding:28px 20px 8px}.avail{order:4;padding:0 20px 16px}.pill{order:5;align-self:flex-start;margin:0 20px 32px}.hd{padding:12px 16px!important}.nav a{padding:0 10px!important}}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes sway1{0%,100%{transform:translateX(0)}50%{transform:translateX(-24px)}}
+@keyframes sway2{0%,100%{transform:translateX(0)}50%{transform:translateX(32px)}}
+@keyframes ltr{from{opacity:0;transform:translateY(60%)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ltr{display:inline-block;animation:ltr .9s cubic-bezier(.2,.7,.2,1) both}
+.float{animation:floaty 7s ease-in-out infinite}
+.mq{animation:mq 30s linear infinite}
+@keyframes glow{0%,100%{opacity:.85}50%{opacity:1}}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.rise{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+.l1{animation:sway1 18s ease-in-out infinite}.l2{animation:sway2 22s ease-in-out infinite}.l3{animation:sway1 26s ease-in-out infinite}
+.sunx{animation:glow 7s ease-in-out infinite}.nudge{animation:nudge 1.8s ease-in-out infinite}
+@supports (animation-timeline:view()){
+.sr{animation:srIn linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+.srx{animation:srX linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+.idwrap .idcard{animation:srCard linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+.srz{animation:srZ linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+.hero{animation:heroOut linear both;animation-timeline:scroll(nearest);animation-range:0 760px}
+}
+@keyframes srIn{from{opacity:0;translate:0 70px}to{opacity:1;translate:0 0}}
+@keyframes srX{from{opacity:0;translate:-80px 0}to{opacity:1;translate:0 0}}
+@keyframes srZ{from{opacity:0;scale:.85;translate:0 60px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes heroOut{to{scale:.92;opacity:.35;filter:blur(2px)}}
+@keyframes paraW{to{translate:0 160px;scale:1.06}}
+@keyframes paraM{to{translate:0 -60px}}
+@media (prefers-reduced-motion:reduce){.rise,.l1,.l2,.l3,.sunx,.nudge,.ltr,.float,.mq,.word,.me,.pill,.spark,.dot,.sr,.srx,.srz,.holo,.idcard,.hero,.num,.cmq,.scrollshot,.sl,.livedot,.bwin,.phone,.swr{animation:none!important}.sl:first-child{opacity:1}.cm{opacity:1;transform:none}.intro{display:none!important}.num{--n:var(--to)}}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<script type="text/template" id="tpl"><div class="theme {{themeClass}}" style="width:100%;background:#FFFFFF;color:#111317;font-family:Inter,system-ui,sans-serif">
+<div class="intro" aria-hidden="true">
+<div class="tiles"><i style="animation-delay:3.17s"></i><i style="animation-delay:3.25s"></i><i style="animation-delay:3.22s"></i><i style="animation-delay:3.53s"></i><i style="animation-delay:3.57s"></i><i style="animation-delay:3.09s"></i><i style="animation-delay:3.11s"></i><i style="animation-delay:3.14s"></i><i style="animation-delay:3.14s"></i><i style="animation-delay:3.29s"></i><i style="animation-delay:3.35s"></i><i style="animation-delay:3.16s"></i><i style="animation-delay:3.00s"></i><i style="animation-delay:3.25s"></i><i style="animation-delay:3.22s"></i><i style="animation-delay:3.34s"></i><i style="animation-delay:3.57s"></i><i style="animation-delay:3.41s"></i><i style="animation-delay:3.31s"></i><i style="animation-delay:3.37s"></i><i style="animation-delay:3.41s"></i><i style="animation-delay:3.03s"></i><i style="animation-delay:3.54s"></i><i style="animation-delay:3.47s"></i><i style="animation-delay:3.52s"></i><i style="animation-delay:3.48s"></i><i style="animation-delay:3.24s"></i><i style="animation-delay:3.24s"></i><i style="animation-delay:3.06s"></i><i style="animation-delay:3.38s"></i><i style="animation-delay:3.04s"></i><i style="animation-delay:3.04s"></i><i style="animation-delay:3.13s"></i><i style="animation-delay:3.10s"></i><i style="animation-delay:3.20s"></i><i style="animation-delay:3.03s"></i><i style="animation-delay:3.00s"></i><i style="animation-delay:3.09s"></i><i style="animation-delay:3.06s"></i><i style="animation-delay:3.22s"></i><i style="animation-delay:3.02s"></i><i style="animation-delay:3.52s"></i><i style="animation-delay:3.37s"></i><i style="animation-delay:3.09s"></i><i style="animation-delay:3.15s"></i><i style="animation-delay:3.21s"></i><i style="animation-delay:3.22s"></i><i style="animation-delay:3.07s"></i><i style="animation-delay:3.51s"></i><i style="animation-delay:3.60s"></i><i style="animation-delay:3.28s"></i><i style="animation-delay:3.29s"></i><i style="animation-delay:3.05s"></i><i style="animation-delay:3.06s"></i><i style="animation-delay:3.21s"></i><i style="animation-delay:3.16s"></i><i style="animation-delay:3.50s"></i><i style="animation-delay:3.10s"></i><i style="animation-delay:3.01s"></i><i style="animation-delay:3.57s"></i><i style="animation-delay:3.32s"></i><i style="animation-delay:3.09s"></i><i style="animation-delay:3.33s"></i><i style="animation-delay:3.02s"></i><i style="animation-delay:3.32s"></i><i style="animation-delay:3.59s"></i><i style="animation-delay:3.52s"></i><i style="animation-delay:3.42s"></i><i style="animation-delay:3.16s"></i><i style="animation-delay:3.22s"></i><i style="animation-delay:3.10s"></i><i style="animation-delay:3.46s"></i><i style="animation-delay:3.32s"></i><i style="animation-delay:3.47s"></i><i style="animation-delay:3.20s"></i><i style="animation-delay:3.13s"></i><i style="animation-delay:3.49s"></i><i style="animation-delay:3.59s"></i><i style="animation-delay:3.51s"></i><i style="animation-delay:3.48s"></i><i style="animation-delay:3.49s"></i><i style="animation-delay:3.44s"></i><i style="animation-delay:3.14s"></i><i style="animation-delay:3.31s"></i><i style="animation-delay:3.21s"></i><i style="animation-delay:3.02s"></i><i style="animation-delay:3.02s"></i><i style="animation-delay:3.17s"></i><i style="animation-delay:3.16s"></i><i style="animation-delay:3.42s"></i><i style="animation-delay:3.57s"></i><i style="animation-delay:3.27s"></i><i style="animation-delay:3.56s"></i><i style="animation-delay:3.59s"></i><i style="animation-delay:3.57s"></i><i style="animation-delay:3.22s"></i><i style="animation-delay:3.13s"></i><i style="animation-delay:3.14s"></i><i style="animation-delay:3.12s"></i><i style="animation-delay:3.12s"></i><i style="animation-delay:3.37s"></i><i style="animation-delay:3.54s"></i><i style="animation-delay:3.50s"></i><i style="animation-delay:3.29s"></i><i style="animation-delay:3.39s"></i><i style="animation-delay:3.48s"></i><i style="animation-delay:3.05s"></i><i style="animation-delay:3.40s"></i><i style="animation-delay:3.55s"></i><i style="animation-delay:3.47s"></i><i style="animation-delay:3.45s"></i><i style="animation-delay:3.29s"></i><i style="animation-delay:3.11s"></i><i style="animation-delay:3.47s"></i><i style="animation-delay:3.20s"></i><i style="animation-delay:3.48s"></i><i style="animation-delay:3.58s"></i><i style="animation-delay:3.24s"></i><i style="animation-delay:3.24s"></i><i style="animation-delay:3.57s"></i><i style="animation-delay:3.43s"></i><i style="animation-delay:3.10s"></i><i style="animation-delay:3.08s"></i><i style="animation-delay:3.09s"></i><i style="animation-delay:3.54s"></i><i style="animation-delay:3.48s"></i><i style="animation-delay:3.09s"></i><i style="animation-delay:3.50s"></i><i style="animation-delay:3.59s"></i><i style="animation-delay:3.39s"></i><i style="animation-delay:3.21s"></i><i style="animation-delay:3.33s"></i><i style="animation-delay:3.08s"></i><i style="animation-delay:3.01s"></i><i style="animation-delay:3.58s"></i><i style="animation-delay:3.39s"></i><i style="animation-delay:3.32s"></i><i style="animation-delay:3.56s"></i><i style="animation-delay:3.26s"></i><i style="animation-delay:3.52s"></i><i style="animation-delay:3.50s"></i><i style="animation-delay:3.13s"></i><i style="animation-delay:3.15s"></i><i style="animation-delay:3.18s"></i><i style="animation-delay:3.14s"></i><i style="animation-delay:3.35s"></i><i style="animation-delay:3.16s"></i><i style="animation-delay:3.25s"></i><i style="animation-delay:3.08s"></i><i style="animation-delay:3.55s"></i><i style="animation-delay:3.21s"></i><i style="animation-delay:3.27s"></i><i style="animation-delay:3.35s"></i><i style="animation-delay:3.54s"></i><i style="animation-delay:3.25s"></i><i style="animation-delay:3.55s"></i><i style="animation-delay:3.30s"></i><i style="animation-delay:3.32s"></i><i style="animation-delay:3.31s"></i><i style="animation-delay:3.01s"></i></div>
+<div class="icontent">
+<div style="position:absolute;left:32px;right:32px;top:28px;display:flex;justify-content:space-between;font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)"><span>JL.exe</span><span>v.2026</span></div>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 24px">
+<svg viewBox="0 0 190 180" style="width:min(240px,60vw);height:auto;shape-rendering:crispEdges" aria-hidden="true"><rect class="px" x="0" y="50" width="9" height="9" fill="#fff" style="animation-delay:0.150s"/><rect class="px" x="10" y="50" width="9" height="9" fill="#fff" style="animation-delay:0.172s"/><rect class="px" x="10" y="40" width="9" height="9" fill="#fff" style="animation-delay:0.194s"/><rect class="px" x="20" y="40" width="9" height="9" fill="#fff" style="animation-delay:0.216s"/><rect class="px" x="10" y="30" width="9" height="9" fill="#fff" style="animation-delay:0.238s"/><rect class="px" x="20" y="30" width="9" height="9" fill="#fff" style="animation-delay:0.260s"/><rect class="px" x="30" y="30" width="9" height="9" fill="#fff" style="animation-delay:0.282s"/><rect class="px" x="20" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.304s"/><rect class="px" x="30" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.326s"/><rect class="px" x="40" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.348s"/><rect class="px" x="40" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.370s"/><rect class="px" x="50" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.392s"/><rect class="px" x="50" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.414s"/><rect class="px" x="60" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.436s"/><rect class="px" x="70" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.458s"/><rect class="px" x="70" y="0" width="9" height="9" fill="#fff" style="animation-delay:0.480s"/><rect class="px" x="80" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.502s"/><rect class="px" x="80" y="0" width="9" height="9" fill="#fff" style="animation-delay:0.524s"/><rect class="px" x="90" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.546s"/><rect class="px" x="90" y="0" width="9" height="9" fill="#fff" style="animation-delay:0.568s"/><rect class="px" x="100" y="0" width="9" height="9" fill="#fff" style="animation-delay:0.590s"/><rect class="px" x="100" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.612s"/><rect class="px" x="110" y="0" width="9" height="9" fill="#fff" style="animation-delay:0.634s"/><rect class="px" x="110" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.656s"/><rect class="px" x="120" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.678s"/><rect class="px" x="130" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.700s"/><rect class="px" x="140" y="10" width="9" height="9" fill="#fff" style="animation-delay:0.722s"/><rect class="px" x="130" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.744s"/><rect class="px" x="140" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.766s"/><rect class="px" x="150" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.788s"/><rect class="px" x="160" y="20" width="9" height="9" fill="#fff" style="animation-delay:0.810s"/><rect class="px" x="150" y="30" width="9" height="9" fill="#fff" style="animation-delay:0.832s"/><rect class="px" x="160" y="30" width="9" height="9" fill="#fff" style="animation-delay:0.854s"/><rect class="px" x="170" y="30" width="9" height="9" fill="#fff" style="animation-delay:0.876s"/><rect class="px" x="160" y="40" width="9" height="9" fill="#fff" style="animation-delay:0.898s"/><rect class="px" x="170" y="40" width="9" height="9" fill="#fff" style="animation-delay:0.920s"/><rect class="px" x="170" y="50" width="9" height="9" fill="#fff" style="animation-delay:0.942s"/><rect class="px" x="180" y="50" width="9" height="9" fill="#fff" style="animation-delay:0.964s"/><rect class="px" x="180" y="60" width="9" height="9" fill="#fff" style="animation-delay:0.986s"/><rect class="px" x="170" y="60" width="9" height="9" fill="#fff" style="animation-delay:1.008s"/><rect class="px" x="180" y="70" width="9" height="9" fill="#fff" style="animation-delay:1.030s"/><rect class="px" x="170" y="70" width="9" height="9" fill="#fff" style="animation-delay:1.052s"/><rect class="px" x="170" y="80" width="9" height="9" fill="#fff" style="animation-delay:1.074s"/><rect class="px" x="160" y="80" width="9" height="9" fill="#fff" style="animation-delay:1.096s"/><rect class="px" x="170" y="90" width="9" height="9" fill="#fff" style="animation-delay:1.118s"/><rect class="px" x="160" y="90" width="9" height="9" fill="#fff" style="animation-delay:1.140s"/><rect class="px" x="150" y="90" width="9" height="9" fill="#fff" style="animation-delay:1.162s"/><rect class="px" x="160" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.184s"/><rect class="px" x="150" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.206s"/><rect class="px" x="140" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.228s"/><rect class="px" x="140" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.250s"/><rect class="px" x="130" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.272s"/><rect class="px" x="130" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.294s"/><rect class="px" x="120" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.316s"/><rect class="px" x="110" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.338s"/><rect class="px" x="110" y="120" width="9" height="9" fill="#fff" style="animation-delay:1.360s"/><rect class="px" x="100" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.382s"/><rect class="px" x="100" y="120" width="9" height="9" fill="#fff" style="animation-delay:1.404s"/><rect class="px" x="90" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.426s"/><rect class="px" x="90" y="120" width="9" height="9" fill="#fff" style="animation-delay:1.448s"/><rect class="px" x="80" y="120" width="9" height="9" fill="#fff" style="animation-delay:1.470s"/><rect class="px" x="80" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.492s"/><rect class="px" x="70" y="120" width="9" height="9" fill="#fff" style="animation-delay:1.514s"/><rect class="px" x="70" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.536s"/><rect class="px" x="60" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.558s"/><rect class="px" x="50" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.580s"/><rect class="px" x="50" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.602s"/><rect class="px" x="40" y="110" width="9" height="9" fill="#fff" style="animation-delay:1.624s"/><rect class="px" x="40" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.646s"/><rect class="px" x="30" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.668s"/><rect class="px" x="20" y="100" width="9" height="9" fill="#fff" style="animation-delay:1.690s"/><rect class="px" x="30" y="90" width="9" height="9" fill="#fff" style="animation-delay:1.712s"/><rect class="px" x="20" y="90" width="9" height="9" fill="#fff" style="animation-delay:1.734s"/><rect class="px" x="10" y="90" width="9" height="9" fill="#fff" style="animation-delay:1.756s"/><rect class="px" x="20" y="80" width="9" height="9" fill="#fff" style="animation-delay:1.778s"/><rect class="px" x="10" y="80" width="9" height="9" fill="#fff" style="animation-delay:1.800s"/><rect class="px" x="10" y="70" width="9" height="9" fill="#fff" style="animation-delay:1.822s"/><rect class="px" x="0" y="70" width="9" height="9" fill="#fff" style="animation-delay:1.844s"/><rect class="px" x="0" y="60" width="9" height="9" fill="#fff" style="animation-delay:1.866s"/><rect class="px" x="10" y="60" width="9" height="9" fill="#fff" style="animation-delay:1.888s"/><rect class="px" x="40" y="150" width="9" height="9" fill="#fff" style="animation-delay:1.910s"/><rect class="px" x="50" y="140" width="9" height="9" fill="#fff" style="animation-delay:1.990s"/><rect class="px" x="20" y="170" width="9" height="9" fill="#fff" style="animation-delay:2.070s"/><rect class="px" x="40" y="140" width="9" height="9" fill="#fff" style="animation-delay:2.150s"/><rect class="px" x="50" y="150" width="9" height="9" fill="#fff" style="animation-delay:2.230s"/><rect class="pq" x="80" y="30" width="9" height="9" fill="#fff" style="animation-delay:1.32s"/><rect class="pq" x="90" y="30" width="9" height="9" fill="#fff" style="animation-delay:1.37s"/><rect class="pq" x="100" y="30" width="9" height="9" fill="#fff" style="animation-delay:1.51s"/><rect class="pq" x="70" y="40" width="9" height="9" fill="#fff" style="animation-delay:1.27s"/><rect class="pq" x="110" y="40" width="9" height="9" fill="#fff" style="animation-delay:1.38s"/><rect class="pq" x="110" y="50" width="9" height="9" fill="#fff" style="animation-delay:1.41s"/><rect class="pq" x="100" y="60" width="9" height="9" fill="#fff" style="animation-delay:1.52s"/><rect class="pq" x="90" y="70" width="9" height="9" fill="#fff" style="animation-delay:1.50s"/><rect class="pq" x="90" y="90" width="9" height="9" fill="#fff" style="animation-delay:1.51s"/><rect class="pspark" x="90" y="30" width="9" height="9" fill="{{accent}}" style="animation-delay:2.23s"/><rect class="pspark" x="90" y="40" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="80" y="50" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="90" y="50" width="9" height="9" fill="{{accent}}" style="animation-delay:2.11s"/><rect class="pspark" x="100" y="50" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="60" y="60" width="9" height="9" fill="{{accent}}" style="animation-delay:2.23s"/><rect class="pspark" x="70" y="60" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="80" y="60" width="9" height="9" fill="{{accent}}" style="animation-delay:2.11s"/><rect class="pspark" x="90" y="60" width="9" height="9" fill="{{accent}}" style="animation-delay:2.05s"/><rect class="pspark" x="100" y="60" width="9" height="9" fill="{{accent}}" style="animation-delay:2.11s"/><rect class="pspark" x="110" y="60" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="120" y="60" width="9" height="9" fill="{{accent}}" style="animation-delay:2.23s"/><rect class="pspark" x="80" y="70" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="90" y="70" width="9" height="9" fill="{{accent}}" style="animation-delay:2.11s"/><rect class="pspark" x="100" y="70" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="90" y="80" width="9" height="9" fill="{{accent}}" style="animation-delay:2.17s"/><rect class="pspark" x="90" y="90" width="9" height="9" fill="{{accent}}" style="animation-delay:2.23s"/></svg>
+<div style="font-family:Silkscreen,monospace;font-size:clamp(18px,2.6vw,26px);letter-spacing:.08em;color:#fff;text-align:center">Loading portfolio<span class="blink">_</span></div>
+<div class="blocks"><i style="animation-delay:0.20s"></i><i style="animation-delay:0.33s"></i><i style="animation-delay:0.46s"></i><i style="animation-delay:0.59s"></i><i style="animation-delay:0.72s"></i><i style="animation-delay:0.85s"></i><i style="animation-delay:0.98s"></i><i style="animation-delay:1.11s"></i><i style="animation-delay:1.24s"></i><i style="animation-delay:1.37s"></i><i style="animation-delay:1.50s"></i><i style="animation-delay:1.63s"></i><i style="animation-delay:1.76s"></i><i style="animation-delay:1.89s"></i><i style="animation-delay:2.02s"></i><i style="animation-delay:2.15s"></i><i style="animation-delay:2.28s"></i><i style="animation-delay:2.41s"></i><i style="animation-delay:2.54s"></i><i style="animation-delay:2.67s"></i></div>
+<div style="display:flex;align-items:baseline;gap:10px;font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)"><span class="count" style="font-family:Silkscreen,monospace;font-size:28px;color:#fff;letter-spacing:.05em"></span><span>% curiosity</span></div>
+</div>
+<div style="position:absolute;left:32px;right:32px;bottom:28px;display:flex;justify-content:space-between;font-family:Silkscreen,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4)"><span>J. Laurente</span><span>Please wait</span></div>
+</div>
+</div>
+<div id="top" class="hero">
+<header style="position:absolute;top:0;left:0;right:0;z-index:20"><div class="hd" style="max-width:1240px;margin:0 auto;padding:20px 40px;box-sizing:border-box;display:flex;gap:16px;align-items:center;justify-content:space-between">
+<a href="#top" aria-label="Home" style="display:inline-flex;align-items:center;min-height:44px;font-family:Anton,sans-serif;font-size:24px;letter-spacing:0.02em">JL</a>
+<nav class="nav" aria-label="Main" style="display:flex;gap:4px;align-items:center;font-size:14px;font-weight:500">
+<a href="#about" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px">About</a>
+<a href="#work" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px">Work</a>
+<a href="#tools" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px">Tools</a>
+<a href="#contact" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#111317;color:#fff">Contact</a>
+<button type="button" class="tog" onClick="{{toggleDark}}" aria-label="Toggle dark mode" aria-pressed="{{isDark}}" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid #CBCED3;background:transparent;color:inherit;cursor:pointer;margin-left:4px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+</nav></div></header>
+<svg class="word" aria-hidden="true" viewBox="0 -6 1000 262"><text x="0" y="246" textLength="1000" lengthAdjust="spacingAndGlyphs" font-family="Anton,'Archivo Black',sans-serif" font-size="280" fill="{{accent}}">PORTFOLIO</text></svg>
+
+<div class="tag rise" style="position:absolute;z-index:5;left:max(40px,calc((100% - 1240px)/2 + 40px));top:150px;display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;border:1px solid #E3E5E8;background:#fff;font-size:13px;font-weight:500;animation-delay:1s"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:#1FA463"></span>Available for projects</div>
+
+<svg class="spark" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;z-index:2;left:6%;top:236px;width:34px;height:34px;animation-delay:0s"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="{{accent}}"/></svg>
+<svg class="spark" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;z-index:2;right:7%;top:640px;width:26px;height:26px;animation-delay:1.2s"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#111317"/></svg>
+<svg class="spark" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;z-index:2;left:30%;top:250px;width:16px;height:16px;animation-delay:0.6s"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#111317"/></svg>
+<h1 style="position:absolute;left:-9999px">Joelito Laurente portfolio</h1>
+<img class="me" src="assets/me.webp" alt="Portrait of Joelito Laurente">
+<div class="ed rise" style="position:absolute;z-index:5;right:max(40px,calc((100% - 1240px)/2 + 40px));top:156px;text-align:right;line-height:1.7;animation-delay:1s;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57">(01) — Portfolio<br>Vol. 01 · 2026</div>
+<div class="hi rise" style="animation-delay:.9s">
+<div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:40px;line-height:1;color:{{accent}}">Hey, I'm</div>
+<div style="font-size:30px;font-weight:700;letter-spacing:-0.02em;margin:2px 0 8px">Joelito Laurente</div>
+
+</div>
+
+
+<div class="pill" style="padding:12px 18px;border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(17,19,23,0.16);font-size:14px;font-weight:600;line-height:1.35">IT Student &amp; Intern<br>Still learning, always curious</div>
+</div>
+
+<div class="panel" style="position:relative;z-index:10;background:#F5F5F2;border-radius:40px 40px 0 0;box-shadow:0 -24px 60px rgba(17,19,23,.07)">
+<div style="max-width:1240px;margin:0 auto;padding:0 40px;box-sizing:border-box">
+
+<div style="height:104px"></div>
+
+<div class="sr" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:40px 0 20px;border-bottom:1px solid #D9DAD6;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57"><span>(02) — About</span><span>Student ID</span><span>Joelito Laurente · 21</span></div>
+<section id="about" style="display:flex;flex-wrap:wrap;gap:64px;align-items:center;padding:96px 0 112px">
+<div class="idwrap sr" style="flex:1 1 520px;min-width:0;perspective:1400px;display:flex;justify-content:center">
+<div class="idcard" style="position:relative;width:100%;max-width:600px;aspect-ratio:1.586;container-type:inline-size">
+<div class="flipper" style="position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY({{flipDeg}})">
+<button type="button" class="face front" onClick="{{flip}}" aria-label="Student ID of Joelito Laurente. Flip to see social links" style="position:absolute;inset:0;border-radius:3.6cqw;overflow:hidden;background:linear-gradient(140deg,#FFFFFF 0%,#F4F5F7 55%,#ECEEF1 100%);border:1px solid #E3E5E8;box-shadow:0 40px 70px -30px rgba(17,19,23,.45),0 2px 6px rgba(17,19,23,.08);;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:block">
+<div aria-hidden="true" style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 0.9cqw,rgba(17,19,23,.025) 0.9cqw 1cqw)"></div>
+<div aria-hidden="true" style="position:absolute;right:-4cqw;bottom:-10cqw;font-family:Anton,sans-serif;font-size:46cqw;line-height:1;color:{{accent}};opacity:.05">ID</div>
+<div style="position:absolute;left:0;right:0;top:0;height:14cqw;background:#111317;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 5cqw">
+<div><div style="font-family:Anton,sans-serif;font-size:4.4cqw;letter-spacing:.06em;line-height:1">STUDENT ID</div><div style="font-size:1.7cqw;letter-spacing:.2em;text-transform:uppercase;opacity:.75;margin-top:.8cqw">Student &amp; intern identification · 2026</div></div>
+<svg viewBox="0 0 24 24" aria-hidden="true" style="width:6cqw;height:6cqw"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="{{accent}}"/></svg>
+</div>
+<div style="position:absolute;left:0;right:0;top:14cqw;height:1cqw;background:{{accent}}"></div>
+<div style="position:absolute;left:5cqw;top:19.5cqw;width:27cqw;height:28cqw;border-radius:2cqw;overflow:hidden;background:linear-gradient(180deg,#E7EAEE,#CDD3D9)"><img src="assets/me.webp" alt="ID photo of Joelito Laurente" style="width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block"></div>
+<div style="position:absolute;left:36cqw;right:4cqw;top:19.5cqw;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:2cqw 3cqw"><div style="grid-column:span 2;min-width:0"><div style="font-size:1.75cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87">Full name</div><div style="font-size:2.8cqw;font-weight:600;letter-spacing:-.01em;color:#111317;margin-top:.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-size:3.8cqw">Joelito Laurente</span></div></div><div style="min-width:0"><div style="font-size:1.75cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87">Age</div><div style="font-size:2.8cqw;font-weight:600;letter-spacing:-.01em;color:#111317;margin-top:.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="num" style="--to:21"></span></div></div><div style="min-width:0"><div style="font-size:1.75cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87">Role</div><div style="font-size:2.8cqw;font-weight:600;letter-spacing:-.01em;color:#111317;margin-top:.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">IT Student · Intern</div></div><div style="min-width:0"><div style="font-size:1.75cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87">Student no.</div><div style="font-size:2.8cqw;font-weight:600;letter-spacing:-.01em;color:#111317;margin-top:.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ST-2026-0001</div></div><div style="min-width:0"><div style="font-size:1.75cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87">Focus</div><div style="font-size:2.8cqw;font-weight:600;letter-spacing:-.01em;color:#111317;margin-top:.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Learning by building</div></div><div style="grid-column:span 2;min-width:0"><div style="font-size:1.75cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87">School</div><div style="font-size:2.8cqw;font-weight:600;letter-spacing:-.01em;color:#111317;margin-top:.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ACLC College of Mandaue</div></div></div>
+<div style="position:absolute;left:5cqw;bottom:3.6cqw;width:27cqw"><div style="font-family:'Mrs Saint Delafield',cursive;font-size:5.6cqw;line-height:1;white-space:nowrap;color:#1C2B5A">J. Laurente</div><div style="border-top:1px solid #9AA0A8;margin-top:.6cqw;padding-top:.5cqw;font-size:1.5cqw;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87">Signature</div></div>
+<div aria-hidden="true" style="position:absolute;right:5cqw;bottom:4cqw;width:28cqw;height:5cqw;background:repeating-linear-gradient(90deg,#111317 0 .35cqw,transparent .35cqw .7cqw,#111317 .7cqw 1.4cqw,transparent 1.4cqw 1.75cqw,#111317 1.75cqw 1.95cqw,transparent 1.95cqw 2.6cqw)"></div>
+<div aria-hidden="true" class="holo" style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 46%,rgba(255,170,190,.25) 50%,rgba(160,200,255,.25) 54%,transparent 64%);background-size:260% 100%;mix-blend-mode:screen"></div>
+<span aria-hidden="true" style="position:absolute;right:5cqw;top:16.6cqw;display:inline-flex;align-items:center;gap:.8cqw;font-size:1.6cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7F87"><svg viewBox="0 0 24 24" style="width:2cqw;height:2cqw"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tap to flip</span>
+</button>
+<div class="face back" style="position:absolute;inset:0;border-radius:3.6cqw;overflow:hidden;background:#111317;color:#fff;transform:rotateY(180deg);box-shadow:0 40px 70px -30px rgba(17,19,23,.45)">
+<div style="position:absolute;left:0;right:0;top:0;height:1cqw;background:{{accent}}"></div>
+<div style="position:absolute;left:5cqw;right:5cqw;top:5.5cqw;display:flex;justify-content:space-between;align-items:flex-start">
+<div><div style="font-family:Anton,sans-serif;font-size:4.4cqw;letter-spacing:.06em;line-height:1">SCAN TO CONNECT</div><div style="font-size:1.7cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-top:1cqw">Joelito Laurente · ST-2026-0001</div></div>
+<button type="button" onClick="{{flip}}" aria-label="Flip card back to the front" style="display:inline-flex;align-items:center;gap:1cqw;min-height:44px;padding:0 2.6cqw;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 1.9cqw Inter,sans-serif;cursor:pointer;letter-spacing:.08em;text-transform:uppercase">Flip back
+<svg viewBox="0 0 24 24" aria-hidden="true" style="width:2.4cqw;height:2.4cqw"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+<div style="position:absolute;left:5cqw;right:5cqw;top:15.5cqw;display:flex;justify-content:space-between;gap:3cqw;padding-bottom:2cqw;border-bottom:1px solid rgba(255,255,255,.15)"><div><div style="font-size:1.7cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.55">Email</div><div style="font-size:2.3cqw;font-weight:600;margin-top:.6cqw;white-space:nowrap"><a href="mailto:joelitolaurente7@gmail.com" style="color:#fff;text-decoration:underline;text-underline-offset:.4cqw">joelitolaurente7@gmail.com</a></div></div><div><div style="font-size:1.7cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.55">Status</div><div style="font-size:2.3cqw;font-weight:600;margin-top:.6cqw;white-space:nowrap">Student</div></div><div><div style="font-size:1.7cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.55">Focus</div><div style="font-size:2.3cqw;font-weight:600;margin-top:.6cqw;white-space:nowrap">Learning by building</div></div></div>
+<div style="position:absolute;left:5cqw;right:5cqw;bottom:4.5cqw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.4cqw">
+<a href="https://www.facebook.com/" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:1.8cqw;padding:2cqw;border-radius:2.4cqw;background:#fff;color:#111317;text-decoration:none">
+<span style="display:flex;width:17cqw;height:17cqw;border:1.5px dashed #B8BCC2;border-radius:1.6cqw;align-items:center;justify-content:center;font-size:1.7cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#7A7F87;text-align:center">QR</span>
+<span style="display:inline-flex;align-items:center;gap:1.2cqw;font-size:2.4cqw;font-weight:600"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:2.8cqw;height:2.8cqw"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v6h4v-6h3l1-4h-4V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Facebook</span></a>
+<a href="https://www.linkedin.com/" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:1.8cqw;padding:2cqw;border-radius:2.4cqw;background:#fff;color:#111317;text-decoration:none">
+<span style="display:flex;width:17cqw;height:17cqw;border:1.5px dashed #B8BCC2;border-radius:1.6cqw;align-items:center;justify-content:center;font-size:1.7cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#7A7F87;text-align:center">QR</span>
+<span style="display:inline-flex;align-items:center;gap:1.2cqw;font-size:2.4cqw;font-weight:600"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:2.8cqw;height:2.8cqw"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5a2.5 2.5 0 0 1 5 0V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>LinkedIn</span></a>
+<a href="https://github.com/" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:1.8cqw;padding:2cqw;border-radius:2.4cqw;background:#fff;color:#111317;text-decoration:none">
+<span style="display:flex;width:17cqw;height:17cqw;border:1.5px dashed #B8BCC2;border-radius:1.6cqw;align-items:center;justify-content:center;font-size:1.7cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#7A7F87;text-align:center">QR</span>
+<span style="display:inline-flex;align-items:center;gap:1.2cqw;font-size:2.4cqw;font-weight:600"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:2.8cqw;height:2.8cqw"><path d="M9 19c-4 1.3-4-2-6-2.5m12 4.5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>GitHub</span></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sr" style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<div style="font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase">Who I am</div>
+<h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,4.6vw,64px);line-height:1.02;letter-spacing:-.02em">Meet the <i style="color:{{accent}}">student</i> behind the work.</h2>
+<p style="margin:0;font-size:17px;line-height:1.6;color:#4A4F57">I'm Joelito, a 21-year-old IT student at ACLC College of Mandaue who's still learning. I'm always curious, and that curiosity keeps pulling me toward new ideas, even the imaginary ones I can't stop thinking about. I'm working toward becoming a UI/UX designer or a software engineer, one project at a time.</p>
+<div style="display:flex;gap:24px"><div class="stat" style="flex:1 1 0;min-width:0;padding:22px 0 0;border-top:1px solid #111317;animation-delay:0s"><div style="font-family:'Instrument Serif',serif;font-size:clamp(48px,5vw,72px);line-height:.9;letter-spacing:-.03em"><span class="num" style="--to:2"></span></div><div style="margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57;line-height:1.5">Projects<br>built</div></div><div class="stat" style="flex:1 1 0;min-width:0;padding:22px 0 0;border-top:1px solid #111317;animation-delay:.15s"><div style="font-family:'Instrument Serif',serif;font-size:clamp(48px,5vw,72px);line-height:.9;letter-spacing:-.03em">21</div><div style="margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57;line-height:1.5">Years of<br>curiosity</div></div><div class="stat" style="flex:1 1 0;min-width:0;padding:22px 0 0;border-top:1px solid #111317;animation-delay:.3s"><div style="font-family:'Instrument Serif',serif;font-size:clamp(48px,5vw,72px);line-height:.9;letter-spacing:-.03em"><span style="color:{{accent}};font-family:Inter,sans-serif;font-weight:300">∞</span></div><div style="margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57;line-height:1.5">Ideas in<br>progress</div></div></div>
+</div>
+</section>
+<div class="sr" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:40px 0 20px;border-bottom:1px solid #D9DAD6;border-top:1px solid #D9DAD6;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57"><span>(03) — Work</span><span>Selected projects</span><span>08 projects · from GitHub</span></div>
+<section id="work" style="padding:96px 0 120px">
+<div class="sr" style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:56px">
+<h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,6vw,88px);line-height:.98;letter-spacing:-.025em;max-width:760px">Things I've <i style="color:{{accent}}">built</i> while learning.</h2>
+<p style="margin:0;max-width:320px;font-size:15px;line-height:1.6;color:#4A4F57">Pick a project to see it running. Every preview was captured from the real app.</p>
+</div>
+<div class="sw swr">
+<div class="plist" role="tablist" aria-label="Projects">
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="7">
+<button type="button" role="tab" class="prow {{p.on}}" aria-selected="{{p.sel}}" onClick="{{p.pick}}">
+<span style="font-family:Silkscreen,monospace;font-size:12px;opacity:.6">{{p.no}}</span>
+<span style="display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left"><span class="pname">{{p.name}}</span><span style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:10px;opacity:.6">{{p.cat}}</span></span>
+<span class="parr" aria-hidden="true">→</span>
+</button>
+</sc-for>
+</div>
+<div class="pmain">
+<div class="stage" style="background:{{cur.bg}}">
+<div style="position:absolute;left:20px;top:18px;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#111317;font-size:10px;font-weight:600;letter-spacing:.16em;z-index:3;border:1px solid rgba(17,19,23,.06)"><span class="livedot"></span>LIVE</div>
+<sc-if value="{{cur.isBrowser}}" hint-placeholder-val="{{true}}">
+<div class="bwin">
+<div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>{{cur.url}}</span></span><span style="width:42px"></span></div>
+<div class="bview"><sc-if value="{{cur.isMock}}" hint-placeholder-val="{{false}}"><div style="height:100%;background:#EEF0F5;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:24px;box-sizing:border-box"><div class="cm" style="align-self:flex-end;max-width:70%;padding:10px 14px;border-radius:16px 16px 4px 16px;background:#111317;color:#fff;font-size:13px;animation-delay:.2s">Summarize this PDF for me</div><div class="cm" style="align-self:flex-start;max-width:80%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#111317;font-size:13px;animation-delay:1.2s">Sure. Here are the 3 key points from your document…</div><div class="cm" style="align-self:flex-end;max-width:70%;padding:10px 14px;border-radius:16px 16px 4px 16px;background:#111317;color:#fff;font-size:13px;animation-delay:2.4s">Now switch to the other model</div><div class="cm" style="align-self:flex-start;display:flex;gap:6px;animation-delay:3.2s"><span style="padding:5px 10px;border-radius:999px;background:#fff;font-size:11px;border:1px solid #D9DCE3">Claude</span><span style="padding:5px 10px;border-radius:999px;background:#fff;font-size:11px;border:1px solid #D9DCE3">GPT</span><span style="padding:5px 10px;border-radius:999px;background:#fff;font-size:11px;border:1px solid #D9DCE3">Voice</span><span style="padding:5px 10px;border-radius:999px;background:#fff;font-size:11px;border:1px solid #D9DCE3">Upload</span></div></div></sc-if><sc-if value="{{cur.isSlides}}" hint-placeholder-val="{{false}}"><sc-for list="{{cur.shots}}" as="sh" hint-placeholder-count="4"><img class="sl {{cur.slc}}" src="{{sh.src}}" alt="{{sh.alt}}" style="animation-delay:{{sh.delay}};object-position:0 0"></sc-for></sc-if><sc-if value="{{cur.hasImg}}" hint-placeholder-val="{{true}}"><img class="scrollshot" src="{{cur.img}}" alt="{{cur.alt}}" style="animation-duration:{{cur.dur}}"></sc-if></div>
+</div>
+</sc-if>
+<sc-if value="{{cur.isPhone}}" hint-placeholder-val="{{false}}">
+<div class="phone"><div class="pscreen"><sc-for list="{{cur.shots}}" as="sh" hint-placeholder-count="3"><img class="sl {{cur.slc}}" src="{{sh.src}}" alt="{{sh.alt}}" style="animation-delay:{{sh.delay}}"></sc-for></div><span class="notch"></span></div>
+</sc-if>
+</div>
+<div class="pinfo2">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57"><span>{{cur.cat}}</span><span>{{cur.no}} / 08 · {{cur.year}}</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-start;justify-content:space-between">
+<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<h3 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(40px,4.4vw,60px);line-height:1;letter-spacing:-.02em">{{cur.name}}</h3>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#4A4F57">{{cur.desc}}</p>
+<div><sc-if value="{{cur.hasLink}}" hint-placeholder-val="{{true}}"><a href="{{cur.link}}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#111317;color:#fff;font-size:14px;font-weight:500" class="plink">{{cur.linkLabel}} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></sc-if><sc-if value="{{cur.isPrivate}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:#4A4F57"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Private repo · preview captured locally</span></sc-if></div>
+</div>
+<div style="flex:1 1 300px;min-width:0">
+<div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#4A4F57;margin-bottom:12px">Built with · {{cur.toolCount}} tools</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{cur.tools}}" as="t" hint-placeholder-count="8"><span class="tchip">{{t}}</span></sc-for></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="sr" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:40px 0 20px;border-bottom:1px solid #D9DAD6;border-top:1px solid #D9DAD6;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57"><span>(04) — Toolbox</span><span>Tap a tool</span><span>{{toolTotal}} tools · 08 projects</span></div>
+<section id="tools" style="padding:96px 0 120px">
+<div class="sr" style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:56px">
+<h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(44px,6vw,88px);line-height:.98;letter-spacing:-.025em;max-width:760px">Tools I've <i style="color:{{accent}}">learned</i> by building.</h2>
+<p style="margin:0;max-width:320px;font-size:15px;line-height:1.6;color:#4A4F57">Tap any tool to see the projects where I used it, then jump straight to them.</p>
+</div>
+<div class="tb">
+<div class="tcanvas">
+<div class="tbar">
+<div class="tseg" role="tablist" aria-label="Filter tools by category">
+<sc-for list="{{toolCats}}" as="c" hint-placeholder-count="7"><button type="button" role="tab" class="tchip2 {{c.on}}" aria-selected="{{c.sel}}" onClick="{{c.pick}}"><i style="background:{{c.tint}}"></i>{{c.cat}}</button></sc-for>
+</div>
+<span style="font-family:Silkscreen,monospace;font-size:11px;color:#7A7F87;white-space:nowrap">{{toolShown}} / {{toolTotal}}</span>
+</div>
+<div class="ptable" role="group" aria-label="Tools">
+<sc-for list="{{toolTiles}}" as="t" hint-placeholder-count="41">
+<button type="button" class="tile {{t.cc}} {{t.on}} {{t.dim}}" aria-pressed="{{t.sel}}" aria-label="{{t.name}}, used in {{t.count}} projects" onClick="{{t.pick}}" style="--tint:{{t.tint}}">
+<span class="tnum">{{t.no}}</span><span class="tcnt">{{t.count}}</span>
+<span class="tic ic-{{t.ic}}" aria-hidden="true" style="animation-delay:{{t.delay}}"></span>
+<span class="tname">{{t.name}}</span>
+<span class="tmeter"><sc-for list="{{t.meter}}" as="m" hint-placeholder-count="8"><i class="{{m.f}}"></i></sc-for></span>
+</button>
+</sc-for>
+</div>
+</div>
+<aside class="tpanel" aria-live="polite">
+<div style="display:flex;align-items:center;gap:20px;margin-bottom:24px">
+<div class="tbig" style="background:{{selTool.tint}}"><span class="tnum">{{selTool.no}}</span><span class="tic ic-{{selTool.ic}}" aria-hidden="true"></span></div>
+<div style="min-width:0"><div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#4A4F57">{{selTool.cat}}</div><div class="tsel">{{selTool.name}}</div><div style="font-size:14px;color:#4A4F57">{{selTool.line}}</div></div>
+</div>
+<div class="pmeter"><sc-for list="{{selTool.meter}}" as="m" hint-placeholder-count="8"><i class="{{m.f}}"></i></sc-for></div>
+<div class="pstats"><div><span>{{selTool.count}}</span>Projects</div><div><span>{{selTool.pct}}</span>Of my work</div><div><span>{{selTool.no}}</span>Tool no.</div></div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#4A4F57;padding-top:16px;border-top:1px solid #EEEEEA;margin-bottom:12px">Jump to project</div>
+<sc-if value="{{selTool.none}}" hint-placeholder-val="{{false}}"><div style="padding:18px;border-radius:16px;border:1px dashed #D9DAD6;font-size:14px;line-height:1.5;color:#4A4F57">Not in a portfolio project yet. It's part of what I'm learning and using on the side.</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{selTool.projects}}" as="q" hint-placeholder-count="3">
+<a href="#work" class="tproj" onClick="{{q.go}}"><span class="tsw" style="background:{{q.bg}}"><span style="font-family:Silkscreen,monospace;font-size:10px;color:#111317">{{q.no}}</span></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:'Instrument Serif',serif;font-size:22px;line-height:1.05">{{q.name}}</span><span style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:9.5px;color:#7A7F87">{{q.cat}}</span></span><span class="tgo">View <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+</sc-for>
+</div>
+</aside>
+</div>
+</section>
+<div class="sr" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:40px 0 20px;border-bottom:1px solid #D9DAD6;border-top:1px solid #D9DAD6;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57"><span>(05) — Contact</span><span>Say hi</span><span>Cebu, Philippines · GMT+8</span></div>
+<section id="contact" style="padding:96px 0 112px">
+<div class="cwrap">
+<div class="sr" style="min-width:0">
+<div class="cavail"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:#1FA463"></span>Open to internships · student projects · collabs</div>
+<h2 class="cbig">Got an idea?<br><i style="color:{{accent}}">Let's build it.</i></h2>
+<p style="margin:0 0 36px;max-width:440px;font-size:17px;line-height:1.6;color:#4A4F57">I'm always curious about new things. If you have a project, an internship, or just a question, my inbox is open.</p>
+<div class="cmail">
+<a href="mailto:joelitolaurente7@gmail.com" class="cmaillink"><span style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:10px;opacity:.6">Email me</span><span class="cmailaddr">joelitolaurente7@gmail.com</span></a>
+<button type="button" class="ccopy" onClick="{{copyEmail}}" aria-label="Copy email address"><span>{{copyLabel}}</span></button>
+</div>
+</div>
+<div class="csocs sr">
+<div style="font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#4A4F57;margin-bottom:4px">Find me online</div>
+<a href="https://github.com/123jols" target="_blank" rel="noopener" class="csoc"><span class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:Silkscreen,monospace;font-size:10px;color:#7A7F87">01</span><span style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1">GitHub</span><span style="font-size:13px;color:#4A4F57">github.com/123jols</span></span><span class="carr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+<a href="https://www.linkedin.com/" target="_blank" rel="noopener" class="csoc"><span class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:Silkscreen,monospace;font-size:10px;color:#7A7F87">02</span><span style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1">LinkedIn</span><span style="font-size:13px;color:#4A4F57">Joelito Laurente <span class="ctodo">add link</span></span></span><span class="carr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+<a href="https://www.facebook.com/" target="_blank" rel="noopener" class="csoc"><span class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.6 4.5 4"/></svg></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:Silkscreen,monospace;font-size:10px;color:#7A7F87">03</span><span style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1">Facebook</span><span style="font-size:13px;color:#4A4F57">Joelito Laurente <span class="ctodo">add link</span></span></span><span class="carr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
+</div>
+</div>
+<div class="cmarq" aria-hidden="true"><div class="cmq"><span>Let's build something <i>curious</i> <b>✦</b> </span><span>Let's build something <i>curious</i> <b>✦</b> </span><span>Let's build something <i>curious</i> <b>✦</b> </span><span>Let's build something <i>curious</i> <b>✦</b> </span><span>Let's build something <i>curious</i> <b>✦</b> </span><span>Let's build something <i>curious</i> <b>✦</b> </span></div></div>
+</section>
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:20px 0 40px;border-top:1px solid #D9DAD6;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#4A4F57"><span>© 2026 Joelito Laurente</span><a href="#top" style="display:inline-flex;align-items:center;gap:8px;min-height:44px">Back to top <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a></div>
+
+</div>
+</div>
+</div></script>
+<script>
+
+class Component {
+componentDidMount() { try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) this.setState({ dark: true }); } catch (e) {} }
+renderVals() {
+const PROJ = [{"name": "TransitGo", "cat": "Mobile app · PWA", "year": "2026", "type": "phone", "bg": "#E8F1EB", "desc": "A transit planner for Metro Cebu. It finds jeepney and bus routes between landmarks, estimates fares with rider discounts, maps the trip, sends ride notifications, and has an AI chat assistant for quick route questions. It installs as an app on Android and the web.", "tools": ["React 19", "Vite 8", "Leaflet", "MapLibre GL", "OpenStreetMap", "OSRM routing", "Nominatim", "Supabase Auth", "PostgreSQL", "Google Gemini AI", "Vercel Functions", "Capacitor · Android", "PWA · Workbox", "Web Push", "Three.js", "MediaPipe", "face-api.js", "Sentry", "Open-Meteo", "Tabler Icons", "ESLint"], "shots": [{"src": "assets/tg0.webp", "alt": "TransitGo home map"}, {"src": "assets/tg1.webp", "alt": "TransitGo trip results"}, {"src": "assets/tg2.webp", "alt": "TransitGo trip details"}, {"src": "assets/tg3.webp", "alt": "TransitGo explore"}], "link": null}, {"name": "SignBridge", "cat": "Capstone · Team project", "year": "2026", "type": "phone", "bg": "#EEEBFA", "desc": "A Filipino Sign Language to text prototype for short face-to-face talks. A trained model reads hand signs through the camera and shows the meaning in English, Filipino and Cebuano. Spoken replies become live captions, and two phones can chat together.", "tools": ["React", "Vite", "MediaPipe Tasks Vision", "TensorFlow.js", "Python", "TensorFlow · Keras", "LSTM / GRU model", "OpenCV", "pandas", "scikit-learn", "Web Speech API", "PeerJS", "Capacitor · Android APK", "Speech recognition", "Haptics", "PWA", "Vercel"], "shots": [{"src": "assets/sb0.webp", "alt": "SignBridge welcome screen"}, {"src": "assets/sb1.webp", "alt": "SignBridge choose your profile"}, {"src": "assets/sb2.webp", "alt": "SignBridge name step"}], "link": ["Live demo", "https://signbridge-iota-two.vercel.app"]}, {"name": "BAI Network Monitor", "cat": "Internship · Team project", "year": "2026", "type": "slides", "bg": "#E5EBF8", "url": "localhost:5500 · network monitoring", "desc": "A self-hosted dashboard that watches an office internet line, router and connected devices for BAI Philippines. It checks the connection every 30 seconds, runs speed tests, logs outages for ISP tickets, and emails alerts, so non-technical staff can see what is wrong.", "tools": ["Node.js", "Zero npm packages", "HTML", "CSS", "JavaScript", "Hand-drawn SVG charts", "REST JSON API", "Custom SMTP client", "JSON file storage", "Python 3.12", "tplinkrouterc6u", "ICMP ping · traceroute", "DNS forwarder", "Cloudflare speed test", "Router admin APIs", "Windows netsh", "PowerShell"], "shots": [{"src": "assets/bai0.webp", "alt": "BAI Network Monitor overview dashboard"}, {"src": "assets/bai1.webp", "alt": "BAI Network Monitor speed test"}, {"src": "assets/bai2.webp", "alt": "BAI Network Monitor outage history"}, {"src": "assets/bai3.webp", "alt": "BAI Network Monitor branches"}], "link": null}, {"name": "Heart Anatomy AR", "cat": "Augmented reality · Prototype", "year": "2026", "type": "browser", "bg": "#F6E9EA", "url": "heart-anatomy-ar.vercel.app", "img": "assets/ha-d.webp", "dur": "26s", "desc": "An interactive AR learning system for human heart anatomy. Scan a QR card and a 3D heart appears on your desk, with a step-by-step blood circulation guide.", "tools": ["React", "Vite", "Three.js", "model-viewer", "AR Quick Look · USDZ", "MediaPipe", "QR codes", "Vercel"], "link": ["Live demo", "https://heart-anatomy-ar.vercel.app"]}, {"name": "Low Tide©", "cat": "Web design · Storefront", "year": "2026", "type": "browser", "bg": "#F4EDE4", "url": "low-tide · drop 01", "img": "assets/lt-d.webp", "dur": "24s", "desc": "A storefront for a small Cebu streetwear drop, with an animated hero, a scrolling brand ticker, product pages, a cart drawer and a lookbook.", "tools": ["HTML", "CSS", "JavaScript", "Vercel"], "link": ["View code", "https://github.com/123jols/low-tide"]}, {"name": "Nova", "cat": "AI tool · Personal", "year": "2026", "type": "browser", "bg": "#E9EAEE", "url": "localhost:3000 · nova", "img": "assets/nv-d.webp", "dur": "10s", "desc": "My own AI coding assistant that runs on my PC. It answers questions, reads and edits my code projects, and I can open it from my phone anywhere.", "tools": ["Node.js", "SQLite", "Hermes Agent", "OmniRoute", "Tailscale", "Docker"], "link": null}, {"name": "My AI Chat", "cat": "AI web app", "year": "2026", "type": "mock", "bg": "#EAEDF4", "url": "my-ai-chat · vercel", "desc": "A personal ChatGPT-style app. Switch AI models mid-chat, upload documents to ask about, and talk with voice in and out. It remembers past conversations.", "tools": ["Next.js", "TypeScript", "Prisma", "Turso · libSQL", "Claude API", "OpenAI API", "Vercel"], "link": ["View code", "https://github.com/123jols/edonlano-my-ai-chat"]}, {"name": "Mobile Store CRUD", "cat": "Web app · School project", "year": "2026", "type": "browser", "bg": "#F2EBE1", "url": "localhost:3000 · mobile store", "img": "assets/ms-d.webp", "dur": "14s", "desc": "An inventory dashboard for a phone store. Add, edit, search and delete items, with stock and inventory value totals. Shown with sample data.", "tools": ["Node.js", "Express", "MongoDB Atlas", "HTML", "CSS", "JavaScript"], "link": null}];
+const sel = (this.state && typeof this.state.pi === 'number') ? this.state.pi : 0;
+const projects = PROJ.map((q, i) => ({ no: String(i + 1).padStart(2, '0'), name: q.name, cat: q.cat, on: i === sel ? 'on' : '', sel: i === sel ? 'true' : 'false', pick: () => this.setState({ pi: i }) }));
+const q = PROJ[sel];
+const n = q.shots ? q.shots.length : 0;
+const cur = { no: String(sel + 1).padStart(2, '0'), name: q.name, cat: q.cat, year: q.year, desc: q.desc, bg: q.bg, url: q.url || '', tools: q.tools, toolCount: q.tools.length,
+  isBrowser: q.type === 'browser' || q.type === 'mock' || q.type === 'slides', isSlides: q.type === 'slides', isMock: q.type === 'mock', hasImg: q.type === 'browser', img: q.img || '', alt: 'Live preview of ' + q.name, dur: q.dur || '20s',
+  isPhone: q.type === 'phone', count: n, slc: n === 4 ? 'sl4' : 'sl3', shots: (q.shots || []).map((x, k) => ({ src: x.src, alt: x.alt, delay: (k * (n === 4 ? 3 : 3)) + 's' })),
+  hasLink: !!q.link, isPrivate: !q.link, link: q.link ? q.link[1] : '', linkLabel: q.link ? q.link[0] : '' };
+const TOOLKIT = [
+ ['Languages', [['HTML',['HTML','React','React 19','Next.js']],['CSS',['CSS','React','React 19','Next.js']],['JavaScript',['JavaScript','React','React 19','Node.js']],['TypeScript',['TypeScript']],['Python',['Python','Python 3.12']]]],
+ ['Frontend', [['React',['React','React 19']],['Next.js',['Next.js']],['Vite',['Vite','Vite 8']],['Three.js',['Three.js']],['PWA',['PWA','PWA · Workbox']],['SVG charts',['Hand-drawn SVG charts']]]],
+ ['Backend & data', [['Node.js',['Node.js']],['Express',['Express']],['REST API',['REST JSON API','Vercel Functions']],['Supabase',['Supabase Auth']],['PostgreSQL',['PostgreSQL']],['MongoDB',['MongoDB Atlas']],['Prisma',['Prisma']],['SQLite',['SQLite','Turso · libSQL']]]],
+ ['AI & machine learning', [['Google Gemini',['Google Gemini AI']],['Claude API',['Claude API']],['OpenAI API',['OpenAI API']],['TensorFlow',['TensorFlow.js','TensorFlow · Keras']],['MediaPipe',['MediaPipe','MediaPipe Tasks Vision']],['OpenCV',['OpenCV']],['scikit-learn',['scikit-learn']],['AI agents',['Hermes Agent','OmniRoute']]]],
+ ['Maps, mobile & AR', [['Leaflet',['Leaflet']],['MapLibre GL',['MapLibre GL']],['OpenStreetMap',['OpenStreetMap','OSRM routing','Nominatim']],['Capacitor',['Capacitor · Android','Capacitor · Android APK']],['AR · 3D',['model-viewer','AR Quick Look · USDZ']],['Web Speech',['Web Speech API','Speech recognition']],['PeerJS',['PeerJS']]]],
+ ['Networking & hosting', [['Vercel',['Vercel','Vercel Functions']],['AWS',['AWS']],['Cloudflare',['Cloudflare speed test','Cloudflare']],['Network tools',['ICMP ping · traceroute','DNS forwarder','Cloudflare speed test','Windows netsh']],['PowerShell',['PowerShell']],['Tailscale',['Tailscale']],['Docker',['Docker']],['Sentry',['Sentry']],['ESLint',['ESLint']]]]
+];
+const TINTS = ['#F4EDE4','#E5EBF8','#E8F1EB','#EEEBFA','#F6E9EA','#E9EAEE'];
+const SYM = {'HTML':'Ht','CSS':'Cs','JavaScript':'Js','TypeScript':'Ts','Python':'Py','React':'Re','Next.js':'Nx','Vite':'Vi','Three.js':'Th','PWA':'Pw','SVG charts':'Sv','Node.js':'No','Express':'Ex','REST API':'Ra','Supabase':'Sb','PostgreSQL':'Pg','MongoDB':'Mg','Prisma':'Pr','SQLite':'Sq','Google Gemini':'Ge','Claude API':'Cl','OpenAI API':'Oa','TensorFlow':'Tf','MediaPipe':'Mp','OpenCV':'Cv','scikit-learn':'Sk','AI agents':'Ag','Leaflet':'Lf','MapLibre GL':'Ml','OpenStreetMap':'Os','Capacitor':'Ca','AR · 3D':'Ar','Web Speech':'Ws','PeerJS':'Pj','Vercel':'Ve','AWS':'Aw','Cloudflare':'Cf','Network tools':'Nt','PowerShell':'Ps','Tailscale':'Tl','Docker':'Dk','Sentry':'Se','ESLint':'Es'};
+const tsel = (this.state && this.state.tool) || 'React';
+const tcat = (this.state && typeof this.state.tcat === 'number') ? this.state.tcat : -1;
+const toolCats = [{ cat: 'All', tint: '#FFFFFF', on: tcat === -1 ? 'on' : '', sel: tcat === -1 ? 'true' : 'false', pick: () => this.setState({ tcat: -1 }) }].concat(TOOLKIT.map((g, gi) => ({ cat: g[0], tint: TINTS[gi], on: tcat === gi ? 'on' : '', sel: tcat === gi ? 'true' : 'false', pick: () => this.setState({ tcat: gi }) })));
+const meterOf = (c) => PROJ.map((_, k) => ({ f: k < c ? 'f' : '' }));
+let toolShown = 0;
+let tn = 0, selTool = null; const toolTiles = [];
+TOOLKIT.forEach((g, gi) => g[1].forEach(([nm, m]) => {
+  tn++;
+  const used = PROJ.map((q, i) => ({ q, i })).filter(({ q }) => q.tools.some((t) => m.includes(t)));
+  const tile = { no: String(tn).padStart(2, '0'), ic: nm.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), delay: ((tn * 0.37) % 4).toFixed(2) + 's', name: nm, sym: SYM[nm] || nm.slice(0, 2), tint: TINTS[gi], cat: g[0], count: used.length, cc: 'c' + gi, meter: meterOf(used.length), dim: (tcat === -1 || tcat === gi) ? '' : 'dim', on: nm === tsel ? 'on' : '', sel: nm === tsel ? 'true' : 'false', pick: () => { this.setState({ tool: nm }); if (window.innerWidth < 900) { const tp = document.querySelector('.tpanel'); if (tp) setTimeout(() => tp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); } } };
+  if (tcat === -1 || tcat === gi) toolShown++;
+  toolTiles.push(tile);
+  if (nm === tsel) selTool = { name: nm, ic: tile.ic, sym: tile.sym, no: tile.no, tint: tile.tint, cat: g[0], count: used.length, pct: Math.round(used.length / PROJ.length * 100) + '%', meter: meterOf(used.length), none: used.length === 0, line: used.length ? 'Used in ' + used.length + ' of ' + PROJ.length + ' projects' : 'Learning it outside these projects', projects: used.map(({ q, i }) => ({ no: String(i + 1).padStart(2, '0'), name: q.name, cat: q.cat, bg: q.bg, go: (e) => { if (e) e.preventDefault(); this.setState({ pi: i }); const w = document.getElementById('work'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); } })) };
+}));
+const toolTotal = tn;
+const copyLabel = (this.state && this.state.copied) ? 'Copied ✓' : 'Copy';
+const copyEmail = () => { try { navigator.clipboard.writeText('joelitolaurente7@gmail.com'); } catch (e) {} this.setState({ copied: true }); clearTimeout(this._ct); this._ct = setTimeout(() => this.setState({ copied: false }), 1800); };
+const dark = !!(this.state && this.state.dark);
+return { copyLabel, copyEmail, projects, cur, toolTiles, toolCats, selTool, toolTotal, toolShown, accent: this.props.accent ?? '#E01E26', themeClass: dark ? 'dark' : '', isDark: dark ? 'true' : 'false', toggleDark: (e) => {
+  const next = !dark;
+  const d = document.documentElement;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce) { this.setState({ dark: next }); return; }
+  const r = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : { left: innerWidth - 40, top: 40, width: 0, height: 0 };
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  d.style.setProperty('--tx', x + 'px'); d.style.setProperty('--ty', y + 'px');
+  d.style.setProperty('--tr', Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 'px');
+  d.classList.add('vt');
+  const t = document.startViewTransition(() => new Promise((res) => this.setState({ dark: next }, res)));
+  t.finished.finally(() => d.classList.remove('vt'));
+}, flipDeg: (this.state && this.state.flipped) ? '180deg' : '0deg', flip: () => this.setState({ flipped: !(this.state && this.state.flipped) }) };
+}
+}
+
+
+(function(){
+const TPL=document.getElementById('tpl').textContent;
+const ROOT=document.getElementById('app');
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function get(ctx,p){if(p==='true')return true;if(p==='false')return false;let v=ctx;for(const k of p.split('.')){v=(v!=null&&typeof v==='object')?v[k]:undefined}return v}
+let H=[];
+function render(t,ctx){let out='',i=0;for(;;){const a=t.indexOf('<sc-for',i),b=t.indexOf('<sc-if',i);const c=[a,b].filter(x=>x!==-1);if(!c.length){out+=t.slice(i);break}
+const st=Math.min(...c),tag=st===a?'sc-for':'sc-if';out+=t.slice(i,st);const gt=t.indexOf('>',st),head=t.slice(st,gt+1);let d=1,j=gt+1;
+while(d){const no=t.indexOf('<'+tag,j),nc=t.indexOf('</'+tag+'>',j);if(no!==-1&&no<nc){d++;j=no+1}else{d--;j=nc+tag.length+3}}
+const body=t.slice(gt+1,j-tag.length-3);
+if(tag==='sc-for'){const p=head.match(/list="\{\{\s*([\w.$]+)/)[1],nm=head.match(/as="(\w+)"/)[1];(get(ctx,p)||[]).forEach((it,k)=>{const c2=Object.assign({},ctx);c2[nm]=it;c2.$index=k;out+=render(body,c2)})}
+else{const p=head.match(/value="\{\{\s*([\w.$]+)/)[1];if(get(ctx,p))out+=render(body,ctx)}i=j}
+out=out.replace(/\son([A-Z]\w*)="\{\{\s*([\w.$]+)\s*\}\}"/g,(m0,ev,p)=>{const f=get(ctx,p);if(typeof f!=='function')return '';H.push(f);return ' data-on-'+ev.toLowerCase()+'="'+(H.length-1)+'"'});
+return out.replace(/\{\{\s*([\w.$]+)\s*\}\}/g,(m0,p)=>{const v=get(ctx,p);return v==null?'':esc(v)})}
+function morph(o,n){if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n.cloneNode(true));return}
+if(o.nodeType===3||o.nodeType===8){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
+if(o.nodeType===1){for(const at of [...o.attributes])if(!n.hasAttribute(at.name))o.removeAttribute(at.name);
+for(const at of [...n.attributes])if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value)}
+const oc=[...o.childNodes],nc=[...n.childNodes];
+for(let k=0;k<nc.length;k++){if(k<oc.length)morph(oc[k],nc[k]);else o.appendChild(nc[k].cloneNode(true))}
+for(let k=nc.length;k<oc.length;k++)oc[k].remove()}
+const comp=new Component();comp.props={};comp.state=comp.state||{};
+let pending=null,cbs=[];
+function paint(first){H=[];const html=render(TPL,comp.renderVals());const box=document.createElement('div');box.innerHTML=html;
+if(first){ROOT.innerHTML='';while(box.firstChild)ROOT.appendChild(box.firstChild)}else morph(ROOT,(()=>{const r=ROOT.cloneNode(false);while(box.firstChild)r.appendChild(box.firstChild);return r})())}
+comp.setState=function(p,cb){Object.assign(this.state,typeof p==='function'?p(this.state):p);if(cb)cbs.push(cb);if(!pending)pending=Promise.resolve().then(()=>{pending=null;paint(false);const c=cbs;cbs=[];c.forEach(f=>f())})};
+comp.forceUpdate=function(cb){this.setState({},cb)};
+ROOT.addEventListener('click',e=>{const el=e.target.closest('[data-on-click]');if(!el||!ROOT.contains(el))return;const f=H[+el.getAttribute('data-on-click')];if(f)f({currentTarget:el,target:e.target,preventDefault:()=>e.preventDefault(),stopPropagation:()=>e.stopPropagation()})});
+paint(true);if(comp.componentDidMount)comp.componentDidMount();
+})();
+
+</script>
+</body>
+</html>
