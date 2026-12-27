@@ -25,15 +25,15 @@
   const all = [
     {
       id: 'hospital', title: 'Hospital', year: 2026, genre: 'Horror', kinds: ['experiment'], featured: true, published: true, dateAdded: '2026-12-27',
-      description: 'One flashlight, one long corridor in an abandoned hospital, and something waiting at the end of the walk.',
-      note: 'Contains a sudden jump scare.',
+      description: 'One flashlight, one long corridor in an abandoned hospital, and something waiting at the end of it.',
+      note: 'There is a sudden jump scare.',
       duration: 15, resolution: '1920x1080', fps: 24, audio: true, stills: 4,
       credits: { ...EDIT.credits, 'Production status': 'Preview cut' }, tools: EDIT.tools,
       productionProcess: {
-        idea: 'A complete horror beat in fifteen seconds: walk in, look around, realise you are not alone.',
-        direction: 'First person, 24 frames a second, widescreen. The flashlight is the only thing you control, so the frame hides more than it shows. Sick green walls and a red light far down the hall pull the eye forward while the open doors on both sides keep it nervous.',
+        idea: 'One horror scene in fifteen seconds: walk in, look around, find out you are not alone.',
+        direction: 'First person, 24 frames a second, widescreen. The flashlight leaves most of the frame dark. A red light at the far end of the hall gives you somewhere to look, and the open doors on both sides give you something to worry about.',
         ai: EDIT.ai,
-        post: 'Fast turns are motion-blurred so the cut to the reveal stays hidden. The sound sits at −14 LUFS, loud enough for the scare to land without clipping.'
+        post: 'Fast turns are motion-blurred to hide the cut to the reveal. The sound is mixed to −14 LUFS.'
       }
     },
     {
@@ -42,12 +42,23 @@
       duration: 71.533, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: ENGINE.credits, tools: [...ENGINE.tools, 'NumPy'],
       productionProcess: {
-        idea: 'Start with what people do by instinct, which is grab the spine and pull, then show from the inside why it snaps. The ending turns the story around: the urchin never saw you coming.',
+        idea: 'Start with what people do by instinct, which is grab the spine and pull, then show from the inside why it snaps. At the end the story flips to the urchin, which never saw you coming.',
         direction: 'A golden-hour beach above, a clear reef below, and a cutaway deep in the skin. The camera stays close, low and always moving.',
         ai: ENGINE.ai,
-        engineering: ENGINE.engineering + ' The hero is a 46,000-point model with real toes, because this story is mostly about a foot. Skin, rock and tissue get their colour, bumps and shine from noise written into the shaders.',
+        engineering: ENGINE.engineering + ' The hero is a 46,000-point model with real toes, because most of the film is about a foot. Skin, rock and tissue get their colour, bumps and shine from noise written into the shaders.',
         post: ENGINE.post + ' The splashes, crunches and waves are synthesised in Python with NumPy, then mixed under the voice. The last word leads back into the first, so the film loops.'
-      }
+      },
+      // One film taken apart step by step. `still` is a still number, 0 is the thumbnail. Numbers come from its timing sheet and project files.
+      breakdown: [
+        { step: 'Concept', still: 2, title: 'Find the mistake first', tools: ['Claude'], text: 'I look for the thing people do by instinct that makes it worse. The film opens on that mistake and then explains it.', data: [['Instinct', 'grab the spine and pull'], ['Reality', 'it snaps and the tip stays in'], ['Question', 'so what should you do?']] },
+        { step: 'Storyboard', still: 1, title: 'Every beat gets a time', tools: ['Claude'], text: 'The script is cut into beats, each with one job. The first scene lasts five seconds and stops before the answer.', data: [['0:00.00', 'hook, foot above the urchin'], ['0:05.00', 'crunch'], ['0:07.20', 'grab, pull, snap'], ['0:11.45', 'the tip is still inside']] },
+        { step: 'Assets', still: 4, title: 'Build the foot properly', tools: ['Three.js', 'WebGL', 'Python'], text: 'Sets, props and the hero are made in code. This story is about a foot, so the model has real toes and paler soles.', data: [['Hero', '46,000 points'], ['Surfaces', 'colour, bumps and shine from noise'], ['Sets', 'reef, beach, inside the skin']] },
+        { step: 'Animation', still: 0, title: 'Motion is a function of time', tools: ['Three.js'], text: 'Ask the film for any moment and it draws exactly that picture. Nothing is random, so a shot looks the same every time it is rendered.', data: [['Frame rate', '30 a second'], ['Frames', '2,146 in the film']] },
+        { step: 'Editing', still: 3, title: 'Cut to the voice', tools: ['Speech recognition', 'Python'], text: 'Speech recognition finds when each word is said. Cuts and on-screen words are placed from those times.', data: [['0:00.96', 'ball'], ['0:01.24', 'of'], ['0:01.44', 'needles!'], ['0:02.28', 'And']] },
+        { step: 'Sound', still: 2, title: 'Sound effects written in Python', tools: ['NumPy', 'ElevenLabs'], text: 'Waves, splashes and crunches are short Python functions, mixed under the narration.', data: [['Voice', 'synthetic, ElevenLabs'], ['Effects', 'synthesised in NumPy'], ['Level', '−15.9 LUFS']] },
+        { step: 'Rendering', still: 4, title: 'One frame at a time', tools: ['Playwright', 'FFmpeg'], text: 'A script steps a headless browser through the film and pipes each frame to FFmpeg. If one shot is wrong, only that part is rendered again.', data: [['Each part', '60 frames'], ['Parts', '36, joined into one film']] },
+        { step: 'Final film', still: 0, title: 'It ends where it begins', tools: ['FFmpeg'], text: 'The last word runs into the first, so the film can loop. Then it is encoded for the web at its full size.', data: [['Size', '1080 × 1920'], ['Length', '1:11, 2,146 frames'], ['Captions', 'English']] }
+      ]
     },
     {
       id: 'jyn-commercial', title: 'JYN: Pisces / Capricorn', year: 2026, genre: 'Product film', kinds: ['experiment'], project: 'jyn', published: true, dateAdded: '2026-12-27',
@@ -55,19 +66,19 @@
       duration: 10, resolution: '1080x1920', fps: 30, audio: false, stills: 4,
       credits: EDIT.credits, tools: EDIT.tools,
       productionProcess: {
-        idea: 'A ten-second commercial for JYN, the streetwear label whose online store is also one of my code projects. The shirt gets the entrance a statue would.',
-        direction: 'One unbroken move: down from the clouds, a half turn of the shirt, then a slow push toward the print. Everything is antique gold except the tee, so the black fabric owns the frame.',
+        idea: 'A ten-second commercial for JYN, the streetwear label whose online store is also one of my code projects. The shirt stands where a statue would.',
+        direction: 'One unbroken move: down from the clouds, a half turn of the shirt, then a slow push toward the print. Everything is gold except the tee, so the black fabric stands out.',
         ai: EDIT.ai,
-        post: 'A silent film, made to loop and to sit under any music.'
+        post: 'It is silent and made to loop, so any music can go over it.'
       }
     },
     {
       id: 'volcano', title: 'The Volcano Just Exploded', year: 2026, genre: 'Survival explainer', kinds: ['animation'], published: true, dateAdded: '2026-12-27',
-      description: 'Your brain is screaming run. The film gives you a stranger rule: do not turn your back on it.',
+      description: 'Your brain is screaming run. The film explains why you should not turn your back on it.',
       duration: 71.5, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: ENGINE.credits, tools: ENGINE.tools,
       productionProcess: {
-        idea: 'Running is the obvious answer, and turning around means you never see the rock coming. Four moves follow from that one idea.',
+        idea: 'Running is the obvious answer, but if you turn around you never see the rock coming. The four moves in the film follow from that.',
         direction: 'Ash, lava light and a tiny hiker in yellow, so you can always find him against the mountain. A plain green studio breaks the tension for the baseball comparison.',
         ai: ENGINE.ai, engineering: ENGINE.engineering + ' The ash column, sparks and falling rock are particle systems in the same scene.', post: ENGINE.post
       }
@@ -80,7 +91,7 @@
       productionProcess: {
         idea: 'A real penguin at a zoo in Scotland holds a rank in Norway’s King’s Guard. The short tells it from the side of the soldier who keeps losing to him.',
         direction: 'Everyone plays it completely straight. The flags, medals and drill lines are serious, and the penguin is the only joke in the frame.',
-        ai: EDIT.ai, post: 'Big on-screen words land with the punchlines, and the 1972 flashback drops to faded sepia.'
+        ai: EDIT.ai, post: 'Big on-screen words come in with the punchlines, and the 1972 flashback is in faded sepia.'
       }
     },
     {
@@ -89,7 +100,7 @@
       duration: 77.9, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: ENGINE.credits, tools: ENGINE.tools,
       productionProcess: {
-        idea: 'The safest thing in a burning jet is a rocket under your chair. The film earns that sentence, then shows the one detail that matters: sit up straight.',
+        idea: 'The way out of a burning jet is a rocket under your chair. The film shows how that works, and why the pilot has to sit up straight.',
         direction: 'Sunset clouds outside, a dark X-ray studio inside. A soda can stands in for the spine, straight and then dented.',
         ai: ENGINE.ai, engineering: ENGINE.engineering, post: ENGINE.post
       }
@@ -100,7 +111,7 @@
       duration: 113.533, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: EDIT.credits, tools: EDIT.tools,
       productionProcess: {
-        idea: 'A small unfairness everyone has felt, paid back exactly. She pushed in front, so she was customer 999,999.',
+        idea: 'Everyone has had someone cut in front of them. She pushed in, so she was customer 999,999.',
         direction: 'A bright supermarket where every character has one colour, so you can follow the whole queue at a glance.',
         ai: EDIT.ai, post: 'The checkout beep opens the story, starts the twist and closes the loop.'
       }
@@ -112,7 +123,7 @@
       credits: EDIT.credits, tools: EDIT.tools,
       productionProcess: {
         idea: 'Everyone knows not to do it. Few people know why it sticks: metal takes heat away far faster than a tongue can bring it back.',
-        direction: 'A cheerful snowy street outside, and a macro world of ice crystals and warm blood where the real story happens.',
+        direction: 'A cheerful snowy street outside, and close-ups of ice crystals and warm blood to explain what is going on.',
         ai: EDIT.ai, post: 'One spoken word on screen at a time, with a green tick or red cross for what to do and what to avoid.'
       }
     },
@@ -123,7 +134,7 @@
       credits: EDIT.credits, tools: EDIT.tools,
       productionProcess: {
         idea: 'He signs without reading. The whole story is built so that signature comes back to him.',
-        direction: 'One sunny street, three doors. The teal box is the brightest thing in every shot, so you never lose track of who has it.',
+        direction: 'One sunny street, three doors. The box is bright teal so you can always see who has it.',
         ai: EDIT.ai, post: 'It opens on the throw, jumps back to “earlier that day”, and keeps a running score between the two men.'
       }
     },
@@ -133,7 +144,7 @@
       duration: 80.2, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: ENGINE.credits, tools: ENGINE.tools,
       productionProcess: {
-        idea: 'Shouting for help is the instinct, and it fills your lungs with dust. The scariest moment, when everything goes silent, turns out to be the rescuers listening for you.',
+        idea: 'Shouting for help is the instinct, and it fills your lungs with dust. When everything goes silent, it is because the rescuers are listening for you.',
         direction: 'A tight pocket of concrete with one hole of light. A cross-section of the rubble shows how close the rescuers are.',
         ai: ENGINE.ai, engineering: ENGINE.engineering, post: ENGINE.post
       }
@@ -144,7 +155,7 @@
       duration: 81.3, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: EDIT.credits, tools: EDIT.tools,
       productionProcess: {
-        idea: 'Fire is hot and water is cold, so water should work. The film slows down the half second that proves it does not.',
+        idea: 'Fire is hot and water is cold, so water should work. The film slows down the half second where it goes wrong.',
         direction: 'The fire lights the room, so the kitchen turns orange as the danger grows. The pan is cut in half to show water sinking under burning oil.',
         ai: EDIT.ai, post: 'The mistake plays out first, then the film rewinds and does it properly in four numbered steps.'
       }
@@ -155,8 +166,8 @@
       duration: 59.7, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: EDIT.credits, tools: EDIT.tools,
       productionProcess: {
-        idea: 'The oldest riddle about chickens, asked as a time-travel accident. The answer is that there was never one first chicken.',
-        direction: 'Warm rice fields for the past and flat blue studio for the ideas. A clock squeezes 195 million years into one day.',
+        idea: 'The chicken and egg question, told as a time-travel accident. The answer is that there was never one first chicken.',
+        direction: 'Warm rice fields for the past and a flat blue studio for the ideas. A clock fits 195 million years into one day.',
         ai: EDIT.ai, post: 'The last line stops on “because”, which runs straight into the opening question.'
       }
     },
@@ -166,7 +177,7 @@
       duration: 45.6, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
       credits: EDIT.credits, tools: EDIT.tools,
       productionProcess: {
-        idea: 'The hollow under a can looks like a way to sell you less soda. Take it away and you learn it was holding the soda in.',
+        idea: 'The hollow under a can looks like a way to sell you less soda. The film takes it away to show it was holding the soda in.',
         direction: 'A small workshop for the experiment and a teal cutaway for the physics. A curved dam explains the shape in one shot.',
         ai: EDIT.ai, post: 'Pressure gauges count up on the numbers, and the ending loops into the first line.'
       }
@@ -211,7 +222,7 @@
     'Three.js': 'Sets, characters, lights and camera moves',
     'WebGL': 'Shaders for skin, rock, fire and X-ray looks',
     'Python': 'Runs the renders and mixes the sound',
-    'NumPy': 'Splashes, hits and waves made from maths',
+    'NumPy': 'Splashes, crunches and waves, written as functions',
     'Playwright': 'Steps a browser through the film one frame at a time',
     'FFmpeg': 'Joins, encodes and prepares every film for the web',
     'ElevenLabs': 'The narrator’s voice',
