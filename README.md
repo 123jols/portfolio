@@ -24,15 +24,16 @@ python -m http.server 4173
 | What | Where |
 | --- | --- |
 | Projects, bio, experience | `assets/data/projects.js`, see [Adding a project](docs/ADDING-PROJECTS.md) |
+| Films | `assets/data/films.js`, see [Adding a film](docs/ADDING-FILMS.md) |
 | Tools | `assets/data/tools.js` |
 | Colours, fonts and timing | `assets/base.css` |
-| Classic portfolio | `site.html`, `assets/site/` |
+| Classic portfolio | `site.html` |
 | Joelito OS | `index.html`, `assets/os/` |
 | The 3D desk | `assets/desk3d.js`, `assets/desk/` |
 
 [How the site is put together](docs/ARCHITECTURE.md) explains how the parts talk to each other.
 
-After changing data or project images, run `node scripts/check-data.mjs`.
+After changing data, films or project images, run `node scripts/check-data.mjs`.
 
 ## Deploy
 

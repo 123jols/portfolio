@@ -94,7 +94,7 @@
     w.remove();
   }
   async function minimize(w) {
-    if (w._busy) return; w._busy = true; JOS.sound('close');
+    if (w._busy) return; w._busy = true; w._pause && w._pause(); JOS.sound('close');
     await play(w, [{ opacity: 1, transform: 'none' }, { opacity: .9, offset: .5 }, { opacity: 0, transform: towards(w, w._id) }], 380);
     w.hidden = true; w._busy = false; mark(w._id); const n = top(); focus(n || null, true); (dockIcon(w._id) || n || desk).focus({ preventScroll: true });
   }

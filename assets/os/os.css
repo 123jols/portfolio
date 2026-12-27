@@ -319,6 +319,8 @@ body{background:#101011;color:var(--ink);font:14px/1.45 var(--sans);-webkit-font
 .start button:hover span:last-child{color:var(--accent)}
 
 /* ---------- afterglow (keeps its own dark, warm look in both themes) ---------- */
+.win.w-cinema{--surface:#0F0D0C;--bg:#0F0D0C;--sunk:#1B1715;--accent:#FF5A67;--on-accent:#0F0D0C;--ink:#F2ECE2;--ink-2:#B9B0A4;--ink-3:#A89F93;--line:rgba(242,236,226,.14);color:var(--ink);color-scheme:dark}
+.w-cinema .wb{position:relative;overflow:hidden}
 .win.w-afterglow{--surface:#1C0E13;--bg:#1C0E13;--sunk:#2A161D;--ink:#F8EEE8;--ink-2:#D3BDB8;--ink-3:#B09791;--line:rgba(255,235,228,.15);--accent:#F29B7C;--on-accent:#1C0E13;color:var(--ink);color-scheme:dark}
 .ag{display:grid;grid-template-columns:minmax(0,44%) 1fr;height:100%}
 .cov{min-height:0;background:#33111C;overflow:hidden;border-radius:0 0 0 11px}
@@ -357,6 +359,7 @@ body{background:#101011;color:var(--ink);font:14px/1.45 var(--sans);-webkit-font
 .screen .sres p{padding:14px 12px;color:var(--ink-2)}
 .sr-i{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;height:46px;padding:0 12px;border-radius:7px;cursor:pointer}
 .sr-i>svg{width:32px;height:32px}
+.sr-i>img{width:36px;height:30px;border-radius:4px;object-fit:cover}
 .sr-i .th{width:36px;height:30px;border-radius:4px;font-size:0;padding:0}.sr-i .th.phone{padding-top:3px}
 .sr-i b{font-weight:550;font-size:15px}
 .sr-i small{font-size:13px;color:var(--ink-3)}

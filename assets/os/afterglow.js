@@ -15,6 +15,9 @@
   };
   const emit = () => JOS.emit('music');
   ['play', 'pause'].forEach(e => au.addEventListener(e, emit)); au.addEventListener('ended', () => M.next());
+  // one thing plays at a time: a film pauses the music, and music pauses the film
+  au.addEventListener('play', () => window.Cinema && window.Cinema.hushOthers(au, 'music'));
+  addEventListener('joelito:pause-media', e => { if (e.detail.source !== 'music') au.pause(); });
   const time = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 
   apps.afterglow = {

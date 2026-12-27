@@ -398,11 +398,6 @@
       resumeUrl: null // add a path such as 'assets/resume.pdf' and the résumé link appears
     },
     projects,
-    // AI video and cinema. Only add films you made and are happy to have public. `project` links to a case study.
-    films: [
-      { slug: 'jyn-commercial', title: 'JYN commercial', text: 'A ten-second product film for the Pisces × Capricorn tee, set in a sunlit ruin.', kind: 'Product film', length: '0:10', w: 720, h: 1280, project: 'jyn', src: 'assets/films/jyn-commercial.mp4', poster: 'assets/films/jyn-commercial.webp', alt: 'A black JYN shirt on a stone pedestal in front of a winged statue at sunset' },
-      { slug: 'midnight-drive', title: 'Midnight Drive', text: 'The music video that plays full screen behind the Midnight Drive demo in Afterglow.', kind: 'Music video', length: '1:04', w: 960, h: 540, project: 'afterglow', src: 'assets/films/midnight-drive.mp4', poster: 'assets/films/midnight-drive.webp', alt: 'An illustrated bridge at dusk leading to a city skyline under a low orange sun' }
-    ],
     experience: [
       { when: '2026', title: 'IT Intern', org: 'BAI Philippines', text: 'Built a self-hosted network monitor with my team: connection checks every 30 seconds, speed tests, outage logs for provider tickets and email alerts.', projects: ['bai-network-monitor'] },
       { when: '2026', title: 'Capstone Developer', org: 'SignBridge', text: 'Worked on a Filipino Sign Language to text prototype that reads hand signs through the camera, with live captions and two-phone chat.', projects: ['signbridge'] },

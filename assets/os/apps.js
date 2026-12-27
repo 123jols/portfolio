@@ -132,6 +132,7 @@
       const y = s => `<i class="y">${s}</i>`, dim = s => `<i class="d">${esc(s)}</i>`, hd = s => `<b>${esc(s)}</b>`, pad = (s, n) => esc(String(s).padEnd(n));
       const link = (u, t) => `<a href="${esc(u)}" ${/^http/.test(u) ? 'target="_blank" rel="noopener"' : ''}>${esc(t)}</a>`;
       const find = q => { const n = parseInt(q, 10); return n ? P[n - 1] : P.find(p => p.slug === q) || P.find(p => p.name.toLowerCase().startsWith(q)); };
+      const FILMS = apps.cinema ? window.JoelitoFilms.published : [];
       const appIds = Object.keys(apps), walls = () => JOS.walls.map(x => x.id);
       const C = {
         help: ['this list', () => [hd('Commands'), ...Object.entries(C).filter(c => c[1][0]).map(([k, v]) => `  ${y(pad(k, 12))}${esc(v[0])}`), '', dim('Tab completes, the up arrow brings back what you typed.')]],
@@ -145,6 +146,16 @@
           const p = find(a); if (p) { JOS.act('proj:' + p.slug); return [`opening ${hd(p.name)}`]; }
           return [`open: nothing called ${esc(a)}`];
         }],
+        ...(FILMS.length ? {
+          cinema: ['open the Cinema app', () => { JOS.act('open:cinema'); return ['opening Cinema']; }],
+          films: ['my films (also: filmography)', () => [...FILMS.map((f, i) => `  ${dim(String(i + 1).padStart(2))}  ${hd(f.title.padEnd(39))}${dim(`${window.Cinema.clock(f.duration)}  ${f.genre}`)}`), '', `${y('watch 1')} ${dim('or')} ${y('watch ' + FILMS[0].id)} ${dim('plays one of them')}`]],
+          watch: ['play a film, e.g. watch ' + FILMS[0].id, a => {
+            if (!a) return [dim('usage: watch <number or name>')];
+            const f = /^\d+$/.test(a) ? FILMS[a - 1] : FILMS.find(x => x.id === a) || FILMS.find(x => (x.id + ' ' + x.title).toLowerCase().includes(a));
+            if (!f) return [`watch: no film called ${esc(a)}. ${dim('Type films to see them.')}`];
+            JOS.act('film:' + f.id); return [`playing ${hd(f.title)}`];
+          }]
+        } : {}),
         skills: ['what I work with', () => window.TOOLS.categories.map(c => `${hd(c.name)}\n  ${esc(c.tools.map(t => t.name).join(', '))}`)],
         experience: ['internship and capstone', () => arr(D.experience).filter(e => e.org !== ME.school).flatMap(e => [`${hd(e.title || e.role || e.name)} ${dim([e.org || e.organization, e.period || e.when || e.year].filter(Boolean).join(', '))}`, ...arr(e.text || e.description).map(t => '  ' + esc(t))])],
         education: ['where I study', () => [`${hd(ME.program)}, ${esc(ME.school)}`]],
@@ -160,14 +171,14 @@
         exit: ['close the terminal', () => { wm.close(w); return []; }],
         sudo: ['', a => { if (a !== 'hire-me') return ['joelito is not in the sudoers file. This will be reported to nobody.']; setTimeout(() => wm.open('mail', { subject: 'Internship opportunity' }), 900); return ['[sudo] password for recruiter: ********', '<i class="g">access granted.</i> opening a message to Joelito']; }]
       };
-      C.ls = ['', C.projects[1]];
+      C.ls = ['', C.projects[1]]; if (C.films) C.filmography = ['', C.films[1]];
       function run(raw) {
         const cmd = raw.trim(); print(`${PS} ${esc(cmd)}`); if (!cmd) return;
         if (hist[hist.length - 1] !== cmd) hist.push(cmd); hi = hist.length;
         const [c, ...r] = cmd.split(/\s+/), k = c.toLowerCase(), a = r.join(' ');
         if (Object.hasOwn(C, k)) C[k][1](k === 'echo' ? a : a.toLowerCase()).forEach(print); else print(`command not found: ${esc(c)}. ${dim('Try')} ${y('help')}`);
       }
-      const ARGS = { open: () => [...P.map(p => p.slug), ...appIds], wallpaper: walls, theme: () => ['light', 'dark'], sudo: () => ['hire-me'] };
+      const ARGS = { watch: () => FILMS.map(f => f.id), open: () => [...P.map(p => p.slug), ...appIds], wallpaper: walls, theme: () => ['light', 'dark'], sudo: () => ['hire-me'] };
       function complete() {
         const v = inp.value, sp = v.indexOf(' '), pre = sp < 0 ? '' : v.slice(0, sp + 1), word = v.slice(pre.length).toLowerCase();
         const m = (sp < 0 ? Object.keys(C) : (ARGS[v.slice(0, sp)] || (() => []))()).filter(x => x.startsWith(word));

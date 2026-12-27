@@ -12,6 +12,8 @@
       about: tile('#D6C7B2', '<path d="M10 64c0-14 9-21 22-21s22 7 22 21z" fill="#1B1B1E"/><path d="M22 45l10 15 10-15-4-3H26z" fill="#C8102E"/><path d="M26.5 42h11L32 51z" fill="#FBF9F5"/><path d="M28 35h8v7.500l-4 4-4-4z" fill="#B27F5C"/><path d="M22.5 25a9.5 10.5 0 0 1 19 0v3a9.5 11 0 0 1-19 0z" fill="#C8936D"/><path d="M20.5 27c-2-12 4-17 11.5-17s13.5 5 11.5 17l-2.5-1c0-4-1.5-6-4-6.5-4 2-9 2-13 .5-1.5 1.5-1.5 3.5-1.5 6z" fill="#1B1B1E"/>'),
       terminal: tile('#1B1B1E', '<path d="M8 17.500h48" stroke="#3A3A3F" stroke-width="1.5"/><circle cx="13" cy="12.5" r="1.6" fill="#5A5A60"/><circle cx="18.5" cy="12.5" r="1.6" fill="#5A5A60"/><path d="M15 27l8 7-8 7" fill="none" stroke="#F4EDE1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="38.5" width="13" height="4" rx="1" fill="#F0475F"/>'),
       mail: tile('#46606F', '<rect x="10" y="18" width="44" height="30" rx="3" fill="#F7F2E8"/><path d="M11 46.5 27 32M53 46.5 37 32" stroke="#D6CCBA" stroke-width="1.8"/><path d="M10.5 20 29 35.500a4.7 4.7 0 0 0 6 0L53.5 20a3 3 0 0 0-2.5-2H13a3 3 0 0 0-2.5 2z" fill="#E6DCCA"/><circle cx="32" cy="35.5" r="4.5" fill="#C8102E"/>'),
+      // a cinema seen from the back row
+      cinema: tile('#1B1412', '<path d="M14 15h36v22H14z" fill="#F4EDE1"/><path d="M29 21.500v9l8-4.500z" fill="#C8102E"/><path d="M14 37h36l5 6H9z" fill="#F4EDE1" opacity=".13"/><path d="M7 64V53a5 5 0 0 1 10 0v11zM20 64V51a5.500 5.500 0 0 1 11 0v13zM33 64V51a5.500 5.500 0 0 1 11 0v13zM47 64V53a5 5 0 0 1 10 0v11z" fill="#C8102E"/>'),
       // a record going down like the sun
       afterglow: tile('#33111C', '<path d="M13 40a19 19 0 0 1 38 0z" fill="#EF8A57"/><path d="M19 40a13 13 0 0 1 26 0" fill="none" stroke="#C95F3C" stroke-width="1.4"/><path d="M24 40a8 8 0 0 1 16 0z" fill="#F7D9B5"/><circle cx="32" cy="38.5" r="1.8" fill="#33111C"/><path d="M13 44.500h38M18 49h28M24 53.500h16" stroke="#EF8A57" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>'),
       github: tile('#29292D', '<path transform="translate(11 10.5) scale(1.75)" fill="#F4EDE1" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/>'),
@@ -21,6 +23,7 @@
     folder: {
       work: folder('<rect x="16" y="12" width="15" height="20" fill="#C8102E"/><rect x="34" y="12" width="14" height="20" fill="#29292D"/>'),
       about: folder('<path d="M23 36c0-8 4-13 9-13s9 5 9 13z" fill="#29292D"/><circle cx="32" cy="17" r="5" fill="#29292D"/>'),
+      films: folder('<rect x="16" y="11" width="32" height="21" fill="#1B1412"/><path d="M29 16.500v9l7-4.500z" fill="#F0475F"/>'),
       lab: folder('<path d="M28.5 11.5h7M30 12v6l-7 13h18l-7-13v-6" fill="none" stroke="#46606F" stroke-width="2" stroke-linejoin="round"/><path d="M27 23.5h10l4 7.5H23z" fill="#C8102E"/>')
     },
     ui: {

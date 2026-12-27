@@ -17,6 +17,7 @@
 <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/os/os.css">
+<link rel="stylesheet" href="assets/cinema/cinema.css">
 <link rel="stylesheet" href="assets/desk/desk.css">
 </head>
 <body>
@@ -49,6 +50,7 @@
             <button role="menuitem" data-act="closeAll">Close all windows</button>
           </div></div>
         <div class="mm"><button role="menuitem" aria-haspopup="menu" aria-expanded="false">Work</button><div class="dd wide" id="projMenu" role="menu"></div></div>
+        <div class="mm"><button role="menuitem" aria-haspopup="menu" aria-expanded="false">Films</button><div class="dd wide" id="filmMenu" role="menu"></div></div>
         <div class="mm"><button role="menuitem" aria-haspopup="menu" aria-expanded="false">View</button>
           <div class="dd" role="menu">
             <button role="menuitem" data-act="theme">Switch light and dark<kbd>Ctrl D</kbd></button>
@@ -84,7 +86,7 @@
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="spot" id="spot" hidden><div class="sbox" role="dialog" aria-modal="true" aria-label="Search">
-      <div class="sin"><input id="sq" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list" aria-label="Search apps and projects" placeholder="Search apps and projects" autocomplete="off" spellcheck="false"><button class="tbb" id="spotX" aria-label="Close search"></button></div>
+      <div class="sin"><input id="sq" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list" aria-label="Search apps, projects and films" placeholder="Search apps, projects and films" autocomplete="off" spellcheck="false"><button class="tbb" id="spotX" aria-label="Close search"></button></div>
       <div class="sres" id="sres" role="listbox" aria-label="Results"></div>
     </div></div>
     <div class="lock" id="lock" role="button" tabindex="0" aria-label="Unlock Joelito OS">
@@ -106,6 +108,7 @@
 <noscript><p class="nojs">Joelito OS needs JavaScript. The <a href="site.html">classic portfolio</a> has the same work.</p></noscript>
 
 <script src="assets/data/projects.js"></script>
+<script src="assets/data/films.js"></script>
 <script src="assets/data/tools.js"></script>
 <script src="assets/data/activity.js"></script>
 <script src="assets/wall/walls.js"></script>
@@ -114,6 +117,8 @@
 <script src="assets/os/apps.js"></script>
 <script src="assets/os/browser.js"></script>
 <script src="assets/os/afterglow.js"></script>
+<script src="assets/cinema/cinema.js"></script>
+<script src="assets/cinema/os-cinema.js"></script>
 <script src="assets/os/os.js"></script>
 <!-- the import map must come before desk.js, which imports the 3D scene -->
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js","three/addons/":"./assets/vendor/three/addons/"}}</script>

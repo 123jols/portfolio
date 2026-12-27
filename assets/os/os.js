@@ -1,7 +1,7 @@
 // Joelito OS shell: preferences, wallpaper, widgets, menus, dock, search, lock screen and the desk contract.
 (() => {
   const { $, $$, esc, root, scr, desk, pref, calm, isPhone, I, apps, wm } = JOS, D = window.PORTFOLIO, P = D.projects, ME = D.person;
-  const dockApps = ['portfolio', 'projects', 'about', 'terminal', 'mail', 'afterglow', 'github', 'settings'], PHONE_DOCK = ['portfolio', 'projects', 'about', 'mail'];
+  const dockApps = ['portfolio', 'projects', 'about', 'terminal', 'mail', 'cinema', 'afterglow', 'github', 'settings'].filter(id => id !== 'cinema' || apps.cinema), PHONE_DOCK = ['portfolio', 'projects', 'about', 'mail'];
   const bus = {}; JOS.on = (k, f) => (bus[k] ||= new Set()).add(f); JOS.off = (k, f) => bus[k] && bus[k].delete(f); JOS.emit = k => (bus[k] || []).forEach(f => f());
   const full = () => document.body.classList.contains('full');
 
@@ -45,7 +45,7 @@
   };
 
   // ---------- desktop: folders, dock, phone home screen ----------
-  const FOLDERS = [['work', 'Selected Work', 'folder:work'], ['about', 'About Joelito', 'open:about'], ['lab', 'Experiments', 'folder:creative']];
+  const FOLDERS = [['work', 'Selected Work', 'folder:work'], ['about', 'About Joelito', 'open:about'], ['lab', 'Experiments', 'folder:creative'], ...(apps.cinema ? [['films', 'Films', 'films:all']] : [])];
   const icon = (id, art, name, attrs) => id === 'github' ? `<a href="${esc(ME.github)}" target="_blank" rel="noopener" ${attrs}>${art}${name}</a>` : `<button ${attrs}>${art}${name}</button>`;
   const nameOf = id => id === 'github' ? 'GitHub' : apps[id].name;
   $('#folders').innerHTML = FOLDERS.map(([k, n, a]) => `<button class="fo f-${k}" data-act="${a}">${I.folder[k]}<span>${n}</span></button>`).join('') +
@@ -98,6 +98,8 @@
       case 'open': if (v === 'github') return window.open(ME.github, '_blank', 'noopener'); if (!apps[v]) return; if (v === 'portfolio' && isPhone()) return JOS.goSite(); return wm.open(v);
       case 'proj': return wm.open('projects', { project: v });
       case 'folder': return wm.open('projects', { set: v });
+      case 'film': return wm.open('cinema', { film: v });
+      case 'films': return wm.open('cinema', { view: v });
       case 'case': return isPhone() ? JOS.goSite('project=' + v) : wm.open('portfolio', { q: 'project=' + v });
       case 'page': return isPhone() ? JOS.goSite('', v) : wm.open('portfolio', { hash: v });
       case 'site': return JOS.goSite();
@@ -123,6 +125,9 @@
 
   // ---------- menus ----------
   $('#projMenu').innerHTML = P.map(p => `<button role="menuitem" data-act="proj:${esc(p.slug)}">${esc(p.name)}<small>${esc(p.category)}</small></button>`).join('') + '<hr><button role="menuitem" data-act="open:projects">Browse all projects</button>';
+  const FILMS = apps.cinema ? window.JoelitoFilms.published : [];
+  $('#filmMenu').innerHTML = FILMS.map(f => `<button role="menuitem" data-act="film:${esc(f.id)}">${esc(f.title)}<small>${esc(f.genre)}</small></button>`).join('') + '<hr><button role="menuitem" data-act="films:watching">Continue watching</button><button role="menuitem" data-act="films:favs">Favorites</button>';
+  if (!FILMS.length) $('#filmMenu').closest('.mm').remove();
   const mms = $$('.mm').filter(m => $('.dd', m)), ctx = $('#ctx'); let ctxFrom;
   const openM = () => mms.find(m => m.classList.contains('open'));
   JOS.hideToast = () => $('#toast').classList.remove('on');
@@ -155,7 +160,8 @@
   const ITEMS = [
     ...dockApps.map(id => ({ n: nameOf(id), k: id === 'github' ? 'Link' : 'App', art: I.app[id], a: 'open:' + id })),
     ...P.map(p => ({ n: p.name, k: p.category, x: [...(p.technologies || []), p.description].join(' '), art: JOS.thumb(p), a: 'proj:' + p.slug })),
-    ...[['Currently building', '#building'], ['Experience', '#experience'], ['Tools I work with', '#skills'], ['Contact', '#contact']].map(([n, h]) => ({ n, k: 'Portfolio section', art: I.app.portfolio, a: 'page:' + h })),
+    ...FILMS.map(f => ({ n: f.title, k: f.genre, x: 'film video cinema ' + f.description, art: `<img src="${esc(f.thumb)}" alt="" loading="lazy">`, a: 'film:' + f.id })),
+    ...[['Currently building', '#building'], ['Motion and film', '#films'], ['Experience', '#experience'], ['Tools I work with', '#skills'], ['Contact', '#contact']].map(([n, h]) => ({ n, k: 'Portfolio section', art: I.app.portfolio, a: 'page:' + h })),
     ...[['Switch light and dark', 'theme'], ['Next wallpaper', 'wall'], ['Copy email address', 'copy'], ['Help', 'open:help'], ['Classic portfolio', 'site'], ['Lock screen', 'lock'], ['Go back to the desk', 'desk']].map(([n, a]) => ({ n, k: 'Command', art: I.app.settings, a }))
   ];
   function paintSpot() {
@@ -199,7 +205,7 @@
     if (lk.classList.contains('out')) return; lk.classList.add('out'); guard(); desk.focus({ preventScroll: true });
     if (!pref.get('osSeen')) { pref.set('osSeen', '1'); if (!isPhone()) setTimeout(() => wm.top() || JOS.toast('Welcome to my desktop', 'Start with Selected Work, or press Ctrl K to search.'), 900); }
   }
-  function lock() { closeMenus(); if (!spot.hidden) closeSpot(false); lk.classList.remove('out'); guard(); full() && lk.focus({ preventScroll: true }); }
+  function lock() { Object.values(wm.wins).forEach(w => w._pause && w._pause()); closeMenus(); if (!spot.hidden) closeSpot(false); lk.classList.remove('out'); guard(); full() && lk.focus({ preventScroll: true }); }
   lk.addEventListener('click', () => full() && unlock());
   if (matchMedia('(hover: none)').matches) $('#lHint').textContent = 'Tap to open';
   function startBoot() { boot.classList.remove('done', 'run'); void boot.offsetWidth; boot.classList.add('run'); clearTimeout(startBoot.t); startBoot.t = setTimeout(() => boot.classList.add('done'), calm() ? 300 : 1500); }

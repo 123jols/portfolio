@@ -5,7 +5,7 @@ A static site with no build step. Serve the folder (`python -m http.server 4173`
 | Page | What it is | Its files |
 | --- | --- | --- |
 | `index.html` | The desk, then Joelito OS inside the monitor | `assets/desk/*`, `assets/desk3d.js`, `assets/os/*` |
-| `site.html` | The classic portfolio | `assets/site/*` |
+| `site.html` | The classic portfolio | styles and script are inside the page, films in `assets/cinema/*` |
 
 Shared by both: `assets/base.css` (tokens, fonts), `assets/data/*` (all content), `assets/work/*` (project images), `assets/wall/*`, `assets/icons/*`, `assets/wordmark.svg`.
 
@@ -37,7 +37,7 @@ A project:
 | `role`, `problem`, `approach`, `features`, `challenges`, `progress` | Case study text. Leave out what is not known. |
 | `visibility` | `public` or `private` (private: no repository link is shown) |
 
-`films` in the same file fills the AI video and cinema section: `{ slug, title, text, kind, length, w, h, project, src, poster, alt }`. With no entries the section hides itself.
+`assets/data/films.js` sets `window.JoelitoFilms = { all, published, featured, get(id), next(film) }`. Media lives in `assets/films/<id>/`. The fields are explained in [Adding a film](ADDING-FILMS.md). `assets/cinema/cinema.js` is the player and case study used by both pages, `film-section.js` draws the Films section of `site.html`, and `os-cinema.js` is the Cinema app. A film that starts sends the event `joelito:pause-media`, which pauses Afterglow, and the other way round.
 
 `assets/data/tools.js` sets `window.TOOLS = { categories: [{ id, name, tools: [{ name, icon, core, color }] }], usedIn(name) }`. `core: true` marks the 10 to 12 shown first. `usedIn` returns the projects that list the tool.
 
@@ -55,9 +55,9 @@ A project:
 ## Links that must keep working
 
 - `site.html#home #work #building #more #films #about #experience #skills #contact` and every `#p-…` anchor.
-- `site.html?project=<slug>` opens a case study. `site.html?from=os` shows the way back to the OS.
+- `site.html?project=<slug>` opens a case study, `site.html?film=<id>` a film. `site.html?from=os` shows the way back to the OS.
 - `index.html?open` goes straight to the desktop. `index.html?open=<app>` also opens an app.
 
 ## Preferences (localStorage, always in try/catch)
 
-`theme` (`dark` or `light`), `osWall`, `osAccent`, `osMotion`, `osSound`, `osQuality`, `joelito.activity`.
+`theme` (`dark` or `light`), `cinema.*` (progress, favorites, captions, volume), `osWall`, `osAccent`, `osMotion`, `osSound`, `osQuality`, `joelito.activity`.

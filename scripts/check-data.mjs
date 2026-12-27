@@ -20,7 +20,7 @@ const KINDS = ['desktop', 'phone', 'art'];
 
 const box = { Intl, Date }; box.window = box;
 vm.createContext(box);
-for (const f of ['assets/data/projects.js', 'assets/data/tools.js', 'assets/data/activity.js']) {
+for (const f of ['assets/data/projects.js', 'assets/data/films.js', 'assets/data/tools.js', 'assets/data/activity.js']) {
   const code = read(f);
   need(!/SKELETON|placeholder/i.test(code), `${f}: still has a skeleton or placeholder marker`);
   vm.runInContext(code, box, { filename: f });
@@ -84,12 +84,19 @@ experience.flatMap(e => e.projects).forEach(s => need(projects.some(p => p.slug 
 need(exists(person.photo), `${person.photo} does not exist`);
 need(!person.resumeUrl || exists(person.resumeUrl), `${person.resumeUrl} does not exist`);
 
+for (const f of box.JoelitoFilms.published) {
+  const at = m => `film ${f.id}: ${m}`;
+  for (const k of ['title', 'genre', 'description', 'year', 'duration', 'resolution', 'fps', 'dateAdded']) need(f[k], at(`${k} is missing`));
+  for (const x of [f.videoUrl, f.preview, f.poster, f.thumb, f.sprite, f.captions, ...f.stills]) need(!x || /^https?:/.test(x) || exists(x), at(`${x} does not exist`));
+  need(!f.project || projects.some(p => p.slug === f.project), at(`unknown project "${f.project}"`));
+}
+
 const alone = tools.filter(t => !box.TOOLS.usedIn(t.name).length).map(t => t.name);
 if (alone.length) notes.push(`tools with no project linked: ${alone.join(', ')}`);
 const work = box.ACTIVITY.build();
 notes.push(`${work.heading}, ${work.label}: ${work.items.map(i => `${i.day} ${i.project.name}`).join(', ')}`);
 
-console.log(`${projects.length} projects, ${projects.reduce((n, p) => n + p.screenshots.length, 0)} screenshots, ${tools.length} tools`);
+console.log(`${projects.length} projects, ${projects.reduce((n, p) => n + p.screenshots.length, 0)} screenshots, ${tools.length} tools, ${box.JoelitoFilms.published.length} films`);
 notes.forEach(n => console.log('note  ' + n));
 errors.forEach(e => console.log('FAIL  ' + e));
 console.log(errors.length ? `${errors.length} to fix` : 'All checks passed');

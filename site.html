@@ -321,14 +321,7 @@ body.locked{overflow:hidden}
 #work .pdesc{margin-top:14px}
 #work .pmeta{margin-top:12px}
 #work #more{margin-top:var(--gap)}
-#work #more h3,#work #films summary{font-weight:700;letter-spacing:-.03em;font-size:clamp(22px,2.4vw,30px);margin:0 0 20px}
-#work #films{margin-top:34px;border-bottom:1px solid var(--line)}
-#work #films summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
-#work #films summary::after{content:'+';color:var(--accent)}
-#work #films[open] summary::after{content:'−'}
-#work #films summary::-webkit-details-marker{display:none}
-#work .flist{padding-bottom:36px}
-#work .film video{border-radius:var(--radius)}
+#work #more h3{font-weight:700;letter-spacing:-.03em;font-size:clamp(22px,2.4vw,30px);margin:0 0 20px}
 #work .mono{font-variant-numeric:tabular-nums}
 #case h1,#case h2{font-weight:700;overflow-wrap:anywhere}
 #case .chead .lede{margin-top:28px}
@@ -401,10 +394,6 @@ body.locked{overflow:hidden}
 #work .peek.on{opacity:1}
 #work .peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 #work .peek img.tall{object-fit:contain}
-#work .flist{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,80px);align-items:end}
-#work .film video{display:block;width:100%;height:auto;background:#000}
-#work .film h3{margin:20px 0 6px;font-size:1.35rem}
-#work .film p{max-width:46ch;margin:0 0 12px;color:var(--ink-2)}
 #skills .tcat{border-top:1px solid var(--line);padding:22px 0 24px}
 #skills .tcat:last-of-type{border-bottom:1px solid var(--line)}
 #skills .tcat[hidden]{display:none}
@@ -480,7 +469,6 @@ body.locked{overflow:hidden}
 #work .w-forme .shot img{height:auto}
 :is(#work,#case) .phone img{height:auto}
 #case .cgal .shot img{height:auto}
-#work .film video{max-width:100%}
 #work .pair{margin-top:52px}
 #work .w-signbridge .cover{aspect-ratio:1.22}
 #work .w-afterglow{border-radius:18px;padding-block:clamp(24px,3.2vw,48px)}
@@ -515,8 +503,7 @@ body.locked{overflow:hidden}
   #work .w-transitgo .phone{width:46%}
   #work .w-afterglow .ptext{display:block}
   #work .w-afterglow .pcopy{margin-top:16px}
-  #work .flist,#case .wide{grid-template-columns:1fr}
-  #work .film.tall video{width:min(100%,360px)}
+  #case .wide{grid-template-columns:1fr}
   #case .cfacts{grid-row:auto;margin-top:30px}
   #case .phones{overflow-x:auto;justify-content:flex-start;scroll-snap-type:x mandatory}
   #case .phones :is(figure,.phone){flex:0 0 min(62vw,260px);scroll-snap-align:center}
@@ -608,7 +595,9 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
   .tile{padding:20px}.stat{padding:1.5px}.t-intro,.t-quote,.t-cta{padding:24px}
   .stat>div{padding:16px}
 }
-@media (max-width:380px){.pill a{padding:8px 9px}}
+@media (max-width:430px){.pill a{padding:8px 8px;font-size:12.5px}}
+@media (max-width:380px){.pill a{padding:8px 6px}.pill .cv{display:none}}
+@media (max-width:340px){.pill a{padding:8px 4px;font-size:12px}.top .wrap{padding:0 12px}}
 @media (max-width:520px){.pdl small{display:none}.pdl img,.pdl .tx{width:32px;height:32px}.pdl b{font-size:12.5px}.pdrop .os small{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -616,6 +605,7 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
   html{scroll-behavior:auto}
 }
 </style>
+<link rel="stylesheet" href="assets/cinema/cinema.css">
 </head>
 <body>
 
@@ -647,6 +637,7 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
           <a class="all" href="#work">See all projects <span>→</span></a>
         </div>
       </div>
+      <a href="#films">Films</a>
       <a href="#contact">Contact</a>
     </nav>
     <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">
@@ -862,12 +853,14 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
         <ul class="arch" id="arch"></ul>
       </div>
       <div class="peek" id="peek" aria-hidden="true"></div>
-      <details id="films" hidden>
-        <summary>Films</summary>
-        <div class="flist" id="flist"></div>
-      </details>
       <noscript><a href="https://github.com/123jols">View my projects on GitHub</a></noscript>
     </div>
+  </section>
+
+  <!-- ============ FILMS ============ -->
+  <section class="cx-film" id="films" aria-labelledby="h-films">
+    <div data-film-section></div>
+    <noscript><p style="padding:80px 20px;text-align:center">The film library needs JavaScript. You can still watch <a href="assets/films/hospital/film.mp4"><u>the featured film</u></a>.</p></noscript>
   </section>
 
   <!-- ============ CONTACT ============ -->
@@ -893,12 +886,12 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
 <footer>
   <div class="wrap">
     <p class="fbig" aria-hidden="true">FROM IDEA TO <span>APP.</span></p>
-    <div class="fbar"><span>© 2026 Joelito Laurente · Cebu, PH</span><nav><a href="#about">About</a><a href="#work">Projects</a><a href="index.html" target="_top" class="os-only-out">Joelito OS 🖥</a><a href="#home">Back to top ↑</a></nav></div>
+    <div class="fbar"><span>© 2026 Joelito Laurente · Cebu, PH</span><nav><a href="#about">About</a><a href="#work">Projects</a><a href="#films">Films</a><a href="index.html" target="_top" class="os-only-out">Joelito OS 🖥</a><a href="#home">Back to top ↑</a></nav></div>
   </div>
 </footer>
 
 <dialog class="case" id="case" aria-labelledby="caseTitle"></dialog>
-<script src="assets/data/projects.js?v=studio-2"></script>
+<script src="assets/data/projects.js?v=studio-3"></script>
 <script src="assets/data/tools.js?v=studio-2"></script>
 <script>
 (() => {
@@ -1112,7 +1105,7 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
     ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px';
     beam.style.left = (a.offsetLeft + a.offsetWidth * .2) + 'px'; beam.style.width = (a.offsetWidth * .6) + 'px';
   };
-  const map = { home: 'home', about: 'about', experience: 'experience', skills: 'experience', work: 'work', contact: 'contact' };
+  const map = { home: 'home', about: 'about', experience: 'experience', skills: 'experience', work: 'work', films: 'films', contact: 'contact' };
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) moveTo(links.find(l => l.getAttribute('href') === '#' + map[e.target.id]));
   }), { rootMargin: '-45% 0px -50% 0px' });
@@ -1259,17 +1252,6 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
     addEventListener('scroll', () => peek.classList.remove('on'), { passive: true });
   }
 
-  // ---------- films ----------
-  const F = window.PORTFOLIO.films || [];
-  $('#films').hidden = !F.length;
-  $('#flist').innerHTML = F.map(f => {
-    const p = P.find(q => q.slug === f.project);
-    return `<article class="film ${f.h > f.w ? 'tall' : ''}"><video controls playsinline preload="none" poster="${esc(f.poster)}" width="${f.w}" height="${f.h}" src="${esc(f.src)}" aria-label="${esc(f.title)}: ${esc(f.alt)}"></video>
-      <div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="pmeta"><span>${esc(f.kind)}</span><span>${esc(f.length)}</span></p>${p ? `<a class="link" data-case="${p.slug}" href="${link(p)}">About ${esc(p.name)}</a>` : ''}</div></article>`;
-  }).join('');
-  // one film at a time
-  $('#flist').addEventListener('play', e => $$('video', $('#flist')).forEach(v => v !== e.target && v.pause()), true);
-
   // ---------- tools ----------
   const lum = c => { const n = parseInt((c || '#777777').slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
   const tidx = $('#tidx'), cats = window.TOOLS.categories;
@@ -1388,18 +1370,12 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
   box.addEventListener('cancel', e => { e.preventDefault(); leave(); });
   addEventListener('popstate', sync);
 
-  const films = $('#films');
-  films.addEventListener('toggle', () => {
-    if (!films.open) $$('video', films).forEach(v => v.pause());
-  });
-  function revealFilmLink() {
-    if (location.hash === '#films') films.open = true;
-  }
-  revealFilmLink();
-  addEventListener('hashchange', revealFilmLink);
   if (location.hash.startsWith('#p-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   sync();
 })();
 </script>
+<script src="assets/data/films.js"></script>
+<script src="assets/cinema/cinema.js"></script>
+<script src="assets/cinema/film-section.js"></script>
 </body>
 </html>
