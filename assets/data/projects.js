@@ -69,7 +69,7 @@
         shot('signbridge/early-welcome', 'phone', 390, 844, 'Earlier lavender version of the SignBridge welcome screen', 'An earlier design'),
         shot('signbridge/early-role', 'phone', 390, 844, 'Earlier SignBridge screen asking if you are Deaf, hearing or learning', 'Setup in the earlier design')
       ],
-      tone: { bg: '#ECEAF2', ink: '#17151F', accent: '#5F4FC4' },
+      tone: { bg: '#C7FF34', ink: '#11130A', accent: '#11130A' },
       githubUrl: null, demoUrl: 'https://signbridge-iota-two.vercel.app', demoLabel: 'Open the live demo',
       updatedAt: null,
       role: 'Capstone developer, working with a team.',

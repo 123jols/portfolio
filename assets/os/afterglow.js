@@ -22,6 +22,7 @@
     get time() { return au.currentTime; }, get duration() { return isFinite(au.duration) ? au.duration : cur.len || 0; },
     get shuffle() { return shuffle; }, set shuffle(v) { shuffle = !!v; pref.set('osShuffle', shuffle ? '1' : null); order(); emit(); },
     get repeat() { return repeat; }, set repeat(v) { repeat = v; pref.set('osRepeat', v); emit(); },
+    get volume() { return au.volume; }, set volume(v) { au.volume = Math.min(1, Math.max(0, v)); pref.set('osVolume', au.volume); emit(); },
     pick(n, start = true) { set(T[(n + T.length) % T.length], start); },
     play() { on = true; if (!au.src) au.src = cur.src; au.play().catch(e => { if (e.name !== 'AbortError') JOS.toast('That track would not play', 'The file may be in a format this browser cannot read.'); }); emit(); },
     toggle() { au.paused ? M.play() : au.pause(); }, next() { set(step(1), true); }, prev() { au.currentTime > 4 ? au.currentTime = 0 : set(step(-1), true); },
