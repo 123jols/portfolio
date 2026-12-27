@@ -29,164 +29,70 @@
   </picture></div>
   <!-- desk:end -->
   <div class="screen" id="screen">
-      <!-- wallpaper -->
-      <div class="wall" id="wall">
-        <i style="width:40%;height:50%;left:-8%;top:-10%;background:#fff"></i>
-        <i style="width:35%;height:45%;right:-5%;bottom:-10%;background:#FF4D5E;animation-delay:-6s"></i>
-        <svg viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
-          <g fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.4">
-            <path d="M-50 720C300 560 520 860 860 640S1360 380 1680 520"/>
-            <path d="M-50 760C320 600 540 900 880 680S1380 420 1680 560" stroke-opacity=".6"/>
-            <path d="M-50 800C340 640 560 940 900 720S1400 460 1680 600" stroke-opacity=".4"/>
-            <path d="M-50 260C260 380 560 120 900 300S1400 540 1680 360" stroke-opacity=".35"/>
-          </g>
-        </svg>
+    <div class="wall" id="wall" aria-hidden="true"></div>
+
+    <header class="mb" id="mb">
+      <div class="menus" role="menubar" aria-label="Joelito OS">
+        <div class="mm"><button class="mark" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-label="Joelito OS menu"><span class="wordmark"></span></button>
+          <div class="dd" role="menu">
+            <button role="menuitem" data-act="open:about">About Joelito</button>
+            <button role="menuitem" data-act="open:settings">Settings</button>
+            <hr>
+            <button role="menuitem" data-act="site">Classic portfolio</button>
+            <button role="menuitem" data-act="lock">Lock screen</button>
+            <button role="menuitem" data-act="desk">Go back to the desk</button>
+          </div></div>
+        <div class="mm"><button id="appName" class="an" role="menuitem" aria-haspopup="menu" aria-expanded="false">Desktop</button>
+          <div class="dd" role="menu">
+            <button role="menuitem" data-act="cycle">Next window<kbd>F6</kbd></button>
+            <button role="menuitem" data-act="closeTop">Close window<kbd>Esc</kbd></button>
+            <button role="menuitem" data-act="closeAll">Close all windows</button>
+          </div></div>
+        <div class="mm"><button role="menuitem" aria-haspopup="menu" aria-expanded="false">Work</button><div class="dd wide" id="projMenu" role="menu"></div></div>
+        <div class="mm"><button role="menuitem" aria-haspopup="menu" aria-expanded="false">View</button>
+          <div class="dd" role="menu">
+            <button role="menuitem" data-act="theme">Switch light and dark<kbd>Ctrl D</kbd></button>
+            <button role="menuitem" data-act="wall">Next wallpaper</button>
+            <button role="menuitem" data-act="open:settings">All appearance settings</button>
+          </div></div>
+        <div class="mm"><button role="menuitem" aria-haspopup="menu" aria-expanded="false">Contact</button>
+          <div class="dd" role="menu">
+            <button role="menuitem" data-act="open:mail">New message</button>
+            <button role="menuitem" data-act="copy">Copy email address</button>
+            <button role="menuitem" data-act="github">GitHub</button>
+          </div></div>
+        <div class="mm"><button role="menuitem" aria-haspopup="menu" aria-expanded="false" data-act="open:help" data-plain>Help</button></div>
       </div>
+      <div class="r"><button id="mbSearch" data-act="spot" aria-label="Search"></button><time id="mbClock"></time></div>
+    </header>
 
-      <!-- menu bar -->
-      <header class="mb" id="mb">
-        <div class="l">
-          <div class="mm"><button class="logo-b" aria-label="Joelito OS menu"><span class="logo">J</span></button>
-            <div class="dd">
-              <button class="it" data-act="open:about">About Joelito OS</button>
-              <div class="sep"></div>
-              <button class="it" data-act="theme">Toggle Dark Mode <span class="k">⌘D</span></button>
-              <button class="it" data-act="wall">Change Wallpaper</button>
-              <button class="it" data-act="spot">Search… <span class="k">Ctrl K</span></button>
-              <div class="sep"></div>
-              <button class="it" data-act="lock">Lock Screen</button>
-              <button class="it" data-act="desk">Step Away from Desk</button>
-              <a class="it" href="site.html">Classic Website</a>
-            </div>
-          </div>
-          <div class="mm"><button id="appName">Finder</button>
-            <div class="dd">
-              <button class="it" data-act="open:portfolio">Open Portfolio</button>
-              <button class="it" data-act="closeTop">Close Window <span class="k">Esc</span></button>
-              <button class="it" data-act="closeAll">Close All Windows</button>
-            </div>
-          </div>
-          <span class="menus">
-            <div class="mm"><button>Portfolio</button>
-              <div class="dd">
-                <button class="it" data-act="open:portfolio">Open in Window</button>
-                <a class="it" href="site.html" target="_blank" rel="noopener">Open in New Tab <span class="k">↗</span></a>
-                <div class="sep"></div>
-                <div class="hd">Jump to</div>
-                <button class="it" data-act="page:#about">About</button>
-                <button class="it" data-act="page:#experience">Journey</button>
-                <button class="it" data-act="page:#skills">Skills</button>
-                <button class="it" data-act="page:#work">Projects</button>
-                <button class="it" data-act="page:#contact">Contact</button>
-              </div>
-            </div>
-            <div class="mm"><button>Projects</button>
-              <div class="dd wide" id="projMenu"></div>
-            </div>
-            <div class="mm"><button>Wallpaper</button>
-              <div class="dd wp">
-                <div class="hd">Choose a wallpaper</div>
-                <div class="wps" id="wps"></div>
-                <div class="sep"></div>
-                <button class="it" data-act="wall">Next Wallpaper</button>
-                <button class="it" data-act="theme">Toggle Dark Mode <span class="k">⌘D</span></button>
-              </div>
-            </div>
-            <div class="mm"><button>Contact</button>
-              <div class="dd">
-                <button class="it" data-act="open:mail">New Message <span class="k">✉</span></button>
-                <button class="it" data-act="copy">Copy Email Address</button>
-                <div class="sep"></div>
-                <a class="it" href="https://github.com/123jols" target="_blank" rel="noopener">GitHub · 123jols <span class="k">↗</span></a>
-              </div>
-            </div>
-            <div class="mm"><button>Help</button>
-              <div class="dd">
-                <button class="it" data-act="open:terminal">Open Terminal (type “help”)</button>
-                <button class="it" data-act="tip">Show Tips</button>
-              </div>
-            </div>
-          </span>
-        </div>
-        <div class="r">
-          <button class="st hide-s" data-act="spot" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-          <span class="st hide-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>
-          <span class="st batt"><span></span>100%</span>
-          <span id="mbClock">--</span>
-        </div>
-      </header>
+    <main class="desk" id="desk" tabindex="-1" aria-label="Desktop">
+      <section class="wdg" id="widgets" aria-label="At a glance"></section>
+      <div class="folders" id="folders"></div>
+      <div id="windows"></div>
+    </main>
 
-      <!-- desktop -->
-      <div class="desk" id="desk">
-        <div class="widgets">
-          <div class="wdg">
-            <div class="wl">Cebu, Philippines</div>
-            <div class="wt" id="wTime">--:--<small id="wAm"></small></div>
-            <div class="wsub" id="wDate">—</div>
-            <span class="pill"><i></i>Open to internships</span>
-          </div>
-          <div class="wdg">
-            <div class="wl">Now building</div>
-            <div style="margin-top:4px;font-weight:800;font-size:17px;letter-spacing:-.02em">TransitGo</div>
-            <div class="bar"><i></i></div>
-            <div class="wsub">Metro Cebu transit app · PWA</div>
-          </div>
-          <div class="wdg">
-            <div class="prof"><img src="assets/me.webp" alt=""><div><b>Joelito Laurente</b><span>IT Student · Intern</span></div></div>
-            <button class="wbtn" data-act="open:mail" style="width:100%">Say hi 👋</button>
-          </div>
-        </div>
+    <nav class="dock" id="dock" aria-label="Dock"></nav>
 
-        <div class="icons" id="icons">
-          <button class="dicon" data-app="portfolio"><span class="ap a-port" data-ico="port"></span><span>Safari</span></button>
-          <button class="dicon" data-app="projects"><span class="ap a-proj" data-ico="proj"></span><span>Projects</span></button>
-          <button class="dicon" data-app="terminal"><span class="ap a-term" data-ico="term"></span><span>Terminal</span></button>
-          <button class="dicon" data-app="mail"><span class="ap a-mail" data-ico="mail"></span><span>Mail</span></button>
-          <button class="dicon" data-app="about"><span class="ap a-about" data-ico="about"></span><span>About Me</span></button>
-          <a class="dicon" href="https://github.com/123jols" target="_blank" rel="noopener"><span class="ap a-gh" data-ico="gh"></span><span>GitHub</span></a>
-          <a class="dicon" href="https://transitgo-ashy.vercel.app" target="_blank" rel="noopener"><span class="ap a-tg" data-ico="tg"></span><span>TransitGo</span></a>
-        </div>
-      </div>
-
-      <!-- dock -->
-      <nav class="dock" id="dock" aria-label="Dock">
-        <button class="dk" data-app="portfolio"><span class="ap a-port" data-ico="port"></span><span class="tip">Safari · my portfolio</span></button>
-        <button class="dk" data-app="projects"><span class="ap a-proj" data-ico="proj"></span><span class="tip">Projects</span></button>
-        <button class="dk" data-app="terminal"><span class="ap a-term" data-ico="term"></span><span class="tip">Terminal</span></button>
-        <button class="dk" data-app="mail"><span class="ap a-mail" data-ico="mail"></span><span class="tip">Mail</span></button>
-        <button class="dk dhide" data-app="about"><span class="ap a-about" data-ico="about"></span><span class="tip">About Me</span></button>
-        <span class="dsep dhide"></span>
-        <a class="dk dhide" href="https://github.com/123jols" target="_blank" rel="noopener"><span class="ap a-gh" data-ico="gh"></span><span class="tip">GitHub ↗</span></a>
-        <a class="dk" href="https://transitgo-ashy.vercel.app" target="_blank" rel="noopener"><span class="ap a-tg" data-ico="tg"></span><span class="tip">TransitGo · live app ↗</span></a>
-        <button class="dk dhide" data-act="theme"><span class="ap a-theme" data-ico="theme"></span><span class="tip">Light / Dark</span></button>
-        <a class="dk dhide" href="site.html"><span class="ap a-web" data-ico="web"></span><span class="tip">Classic Website</span></a>
-      </nav>
-
-      <!-- overlays -->
-      <div class="toast" id="toast"><button class="xb" id="toastX" aria-label="Close notification">×</button><span class="ap a-port" data-ico="port"></span><div><b id="toastT">Welcome to Joelito OS 👋</b><span id="toastB">Double-click icons, drag windows, or press Ctrl K to search.</span></div></div>
-      <div class="ctx" id="ctx">
-        <div class="xrow">Desktop<button class="xb" id="ctxX" aria-label="Close menu">×</button></div>
-        <button class="it" data-act="open:portfolio">Open Portfolio</button>
-        <button class="it" data-act="open:terminal">Open Terminal</button>
-        <div class="sep"></div>
-        <button class="it" data-act="wall">Change Wallpaper</button>
-        <button class="it" data-act="theme">Toggle Dark Mode</button>
-      </div>
-      <div class="spot" id="spot"><div class="sbox" role="dialog" aria-label="Search">
-        <div class="sin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" placeholder="Search apps and projects…" autocomplete="off" spellcheck="false"><button class="xb" id="spotX" aria-label="Close search">×</button></div>
-        <div class="sres" id="sres"></div>
-      </div></div>
-      <div class="boot" id="boot" aria-hidden="true"><span class="logo">J</span><div class="bbar"><i></i></div></div>
-      <div class="lock" id="lock" role="button" tabindex="0" aria-label="Unlock">
-        <div class="ldate" id="lDate">—</div>
-        <div class="ltime" id="lTime">--:--</div>
-        <div class="lwho">
-          <img src="assets/me.webp" alt="">
-          <b>Joelito Laurente</b>
-          <span class="hint">Click or press any key to unlock ↑</span>
-        </div>
-      </div>
+    <div class="ctx" id="ctx" role="menu" aria-label="Desktop menu" hidden>
+      <button role="menuitem" data-act="open:projects">Open Projects</button>
+      <button role="menuitem" data-act="open:terminal">Open Terminal</button>
+      <hr>
+      <button role="menuitem" data-act="wall">Next wallpaper</button>
+      <button role="menuitem" data-act="theme">Switch light and dark</button>
+      <button role="menuitem" data-act="open:settings">Settings</button>
     </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="spot" id="spot" hidden><div class="sbox" role="dialog" aria-modal="true" aria-label="Search">
+      <div class="sin"><input id="sq" role="combobox" aria-expanded="true" aria-controls="sres" aria-autocomplete="list" aria-label="Search apps and projects" placeholder="Search apps and projects" autocomplete="off" spellcheck="false"><button class="tbb" id="spotX" aria-label="Close search"></button></div>
+      <div class="sres" id="sres" role="listbox" aria-label="Results"></div>
+    </div></div>
+    <div class="lock" id="lock" role="button" tabindex="0" aria-label="Unlock Joelito OS">
+      <div class="lwhen"><div id="lDate"></div><div id="lTime"></div></div>
+      <div class="lwho"><img src="assets/me.webp" alt=""><b>Joelito Laurente</b><span id="lHint">Click or press any key</span></div>
+    </div>
+    <div class="boot" id="boot" aria-hidden="true"><span class="wordmark"></span><i></i></div>
+  </div>
   <!-- desk-ui:start (owned by assets/desk) -->
   <div class="desk-ui" id="deskUi">
     <a href="site.html">View portfolio</a>
@@ -196,71 +102,37 @@
   <!-- desk-ui:end -->
 </div>
 
-<!-- ============ window templates ============ -->
-<template id="t-portfolio"><div class="win cr" data-id="portfolio">
-  <div class="tb"><div class="lights"><button class="c" aria-label="Close">×</button><button class="n" aria-label="Minimize">−</button><button class="x" aria-label="Zoom">+</button></div>
-    <div class="tabs" role="tablist"><button class="tadd" aria-label="New tab" title="New tab">+</button></div>
-  </div>
-  <div class="ctb">
-    <button class="cb" data-nav="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-    <button class="cb hide-s" data-nav="fwd" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <button class="cb" data-nav="reload" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
-    <button class="cb hide-s" data-nav="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></button>
-    <form class="omni"><span class="lk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><input aria-label="Address bar" placeholder="Search my projects or type an address" autocomplete="off" spellcheck="false"><button type="button" class="cb star" aria-label="Bookmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button></form>
-    <button class="cb hide-s" data-nav="ext" aria-label="Open in a real browser tab" title="Open in a real tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4M14 4h6v6M20 4l-9 9"/></svg></button>
-    <button class="me-av" data-act="open:about" aria-label="About Joelito"><img src="assets/me.webp" alt=""></button>
-    <span class="loadbar"></span>
-  </div>
-  <div class="wb"><div class="cpages"></div></div>
-</div></template>
-
-<template id="t-projects"><div class="win" data-id="projects">
-  <div class="tb"><div class="lights"><button class="c" aria-label="Close">×</button><button class="n" aria-label="Minimize">−</button><button class="x" aria-label="Zoom">+</button></div><span class="ttl">Projects</span></div>
-  <div class="wb"><div class="fd">
-    <aside class="side"><div class="hd">Collections</div></aside>
-    <div class="pmain"></div>
-  </div></div>
-</div></template>
-
-<template id="t-terminal"><div class="win tw" data-id="terminal">
-  <div class="tb"><div class="lights"><button class="c" aria-label="Close">×</button><button class="n" aria-label="Minimize">−</button><button class="x" aria-label="Zoom">+</button></div><span class="ttl">joelito — zsh</span></div>
-  <div class="wb"><div class="term"></div></div>
-</div></template>
-
-<template id="t-mail"><div class="win" data-id="mail">
-  <div class="tb"><div class="lights"><button class="c" aria-label="Close">×</button><button class="n" aria-label="Minimize">−</button><button class="x" aria-label="Zoom">+</button></div><span class="ttl">New Message</span></div>
-  <div class="wb"><form class="mail">
-    <div class="mrow"><label>To:</label><span class="to">Joelito Laurente · joelitolaurente7@gmail.com</span></div>
-    <div class="mrow"><label for="mName">From:</label><input id="mName" name="name" placeholder="Your name" required></div>
-    <div class="mrow"><label for="mSub">Subject:</label><input id="mSub" name="subject" placeholder="Internship, project, or just hi" required></div>
-    <textarea name="body" aria-label="Message" placeholder="Write your message…" required></textarea>
-    <div class="mfoot"><span>Opens in your email app</span><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-act="copy">Copy email</button><button class="btn red" type="submit">Send ➤</button></div></div>
-  </form></div>
-</div></template>
-
-<template id="t-about"><div class="win" data-id="about">
-  <div class="tb"><div class="lights"><button class="c" aria-label="Close">×</button><button class="n" aria-label="Minimize">−</button><button class="x" aria-label="Zoom">+</button></div><span class="ttl">About Me</span></div>
-  <div class="wb"><div class="about">
-    <img src="assets/me.webp" alt="Joelito Laurente">
-    <h2>Joelito Laurente</h2>
-    <div class="v">IT Student · Version 21 (2026)</div>
-    <dl class="spec">
-      <dt>Chip</dt><dd>Curiosity Pro</dd>
-      <dt>School</dt><dd>ACLC College of Mandaue</dd>
-      <dt>Location</dt><dd>Cebu, Philippines (GMT+8)</dd>
-      <dt>Projects</dt><dd>8 built · 3 with a team</dd>
-      <dt>Focus</dt><dd>UI/UX design · Software engineering</dd>
-      <dt>Status</dt><dd>Open to internships 🟢</dd>
-    </dl>
-    <div class="acts" style="justify-content:center"><button class="btn red" data-act="open:portfolio">View portfolio</button><button class="btn ghost" data-act="open:mail">Contact</button></div>
-  </div></div>
-</div></template>
+<div class="veil" aria-hidden="true"><span class="wordmark"></span></div>
+<noscript><p class="nojs">Joelito OS needs JavaScript. The <a href="site.html">classic portfolio</a> has the same work.</p></noscript>
 
 <script src="assets/data/projects.js"></script>
 <script src="assets/data/tools.js"></script>
 <script src="assets/data/activity.js"></script>
+<script src="assets/wall/walls.js"></script>
+<script src="assets/os/icons.js"></script>
+<script src="assets/os/wm.js"></script>
+<script src="assets/os/apps.js"></script>
+<script src="assets/os/browser.js"></script>
+<script src="assets/os/afterglow.js"></script>
 <script src="assets/os/os.js"></script>
-<script src="assets/desk/desk.js"></script>
+<!-- the import map must come before desk.js, which imports the 3D scene -->
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<!-- desktop only: phones keep the still image and never need these. Must stay after the import map. -->
+<link rel="modulepreload" href="assets/desk3d.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/three.module.min.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/loaders/GLTFLoader.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/utils/BufferGeometryUtils.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/geometries/RoundedBoxGeometry.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/EffectComposer.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/Pass.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/ShaderPass.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/MaskPass.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/RenderPass.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/UnrealBloomPass.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/postprocessing/OutputPass.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/shaders/CopyShader.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/shaders/LuminosityHighPassShader.js" media="(min-width: 761px) and (pointer: fine)">
+<link rel="modulepreload" href="assets/vendor/three/addons/shaders/OutputShader.js" media="(min-width: 761px) and (pointer: fine)">
+<script src="assets/desk/desk.js"></script>
 </body>
 </html>

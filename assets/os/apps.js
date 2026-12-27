@@ -13,10 +13,9 @@
   };
 
   // ---------- Projects ----------
-  const NAMES = { web: 'Web Applications', mobile: 'Mobile Applications', ai: 'AI and Machine Learning', creative: 'Creative Experiments', '3d': '3D and AR', team: 'Team Projects' };
   const SETS = [
     { id: 'work', name: 'Selected Work', list: featured }, { id: 'all', name: 'All Projects', list: () => P }, { id: 'recent', name: 'Recently Updated', list: () => recent().slice(0, 6) },
-    ...Object.entries(NAMES).map(([id, name]) => ({ id, name, list: () => P.filter(p => arr(p.collections).includes(id)) })).filter(s => s.list().length)
+    ...arr(D.collections).map(({ id, name }) => ({ id, name, list: () => P.filter(p => arr(p.collections).includes(id)) })).filter(s => s.list().length)
   ];
   apps.projects = {
     name: 'Projects', w: 1060, h: 680,
@@ -54,8 +53,8 @@
           ${shots.length ? `<div class="shots" style="${tone(p)}" tabindex="0" role="group" aria-label="${esc(p.name)} screenshots">${shots.map(s => `<figure class="${s.kind || ''}"><img src="${esc(s.src)}" alt="${esc(s.alt || p.name + ' screenshot')}" loading="lazy" ${s.w ? `width="${s.w}" height="${s.h}"` : ''}></figure>`).join('')}</div>` : `<div class="shots none" style="${tone(p)}"><span>${esc(p.name)}</span></div>`}
           <div class="dcols"><div class="dmain"><h3 tabindex="-1">${esc(p.name)}</h3><p class="lead">${esc(p.description)}</p>${sec('Overview', arr(p.longDescription).filter(t => t !== p.description))}${sec('My part', p.role)}
             ${feats.length ? `<section><h4>What it does</h4><ul>${feats.map(f => `<li>${esc(typeof f === 'string' ? f : f.title || f.name || '')}</li>`).join('')}</ul></section>` : ''}${sec('Where it is now', p.progress)}</div>
-            <aside><dl><div><dt>Type</dt><dd>${esc(p.category)}</dd></div><div><dt>Status</dt><dd>${esc(p.status)}</dd></div><div><dt>Year</dt><dd>${esc(p.year)}</dd></div>${p.updatedAt ? `<div><dt>Updated</dt><dd>${day(p.updatedAt)}</dd></div>` : ''}<div><dt>Built with</dt><dd>${esc([...arr(p.technologies), ...arr(p.alsoUses)].join(', '))}</dd></div></dl>
-            <div class="acts">${p.demoUrl ? JOS.ext(p.demoUrl, p.demoLabel || 'Open live site', 'btn main') : ''}${p.githubUrl && p.visibility !== 'private' ? JOS.ext(p.githubUrl, 'View code') : ''}<button class="btn" data-act="case:${esc(p.slug)}">Full case study</button></div>
+            <aside><div class="acts">${p.demoUrl ? JOS.ext(p.demoUrl, p.demoLabel || 'Open live site', 'btn main') : ''}${p.githubUrl && p.visibility !== 'private' ? JOS.ext(p.githubUrl, 'View code') : ''}<button class="btn" data-act="case:${esc(p.slug)}">Full case study</button></div>
+            <dl><div><dt>Type</dt><dd>${esc(p.category)}</dd></div>${p.status ? `<div><dt>Status</dt><dd>${esc(p.status)}</dd></div>` : ''}<div><dt>Year</dt><dd>${esc(p.year)}</dd></div>${p.updatedAt ? `<div><dt>Updated</dt><dd>${day(p.updatedAt)}</dd></div>` : ''}<div><dt>Built with</dt><dd>${esc([...arr(p.technologies), ...arr(p.alsoUses)].join(', '))}</dd></div></dl>
             ${p.visibility === 'private' ? '<p class="note">The code for this one is private.</p>' : ''}</aside></div>`;
         body.scrollTop = 0; stat.textContent = n > 1 ? `${i + 1} of ${n}` : '';
         $('h3', body).focus({ preventScroll: true });
@@ -147,7 +146,7 @@
           return [`open: nothing called ${esc(a)}`];
         }],
         skills: ['what I work with', () => window.TOOLS.categories.map(c => `${hd(c.name)}\n  ${esc(c.tools.map(t => t.name).join(', '))}`)],
-        experience: ['internship and capstone', () => arr(D.experience).filter(e => !/school|educat|student/i.test(e.type || e.kind || '')).flatMap(e => [`${hd(e.title || e.role || e.name)} ${dim([e.org || e.organization, e.period || e.when || e.year].filter(Boolean).join(', '))}`, ...arr(e.description || e.summary).map(t => '  ' + esc(t))])],
+        experience: ['internship and capstone', () => arr(D.experience).filter(e => e.org !== ME.school).flatMap(e => [`${hd(e.title || e.role || e.name)} ${dim([e.org || e.organization, e.period || e.when || e.year].filter(Boolean).join(', '))}`, ...arr(e.text || e.description).map(t => '  ' + esc(t))])],
         education: ['where I study', () => [`${hd(ME.program)}, ${esc(ME.school)}`]],
         contact: ['how to reach me', () => [`${pad('email', 9)}${link('mailto:' + ME.email, ME.email)}`, `${pad('github', 9)}${link(ME.github, ME.github.replace('https://', ''))}`, `${y('mail')} ${dim('starts a message here')}`]],
         mail: ['write to me', () => { JOS.act('open:mail'); return ['opening Mail']; }],

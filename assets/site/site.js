@@ -18,7 +18,7 @@
 
   // ---------- selected work: one composition per project ----------
   const title = p => `<h3 class="pname">${esc(p.name)}</h3>`;
-  const copy = p => `<p class="pdesc">${esc(p.description)}</p><p class="pmeta"><span>${esc(p.category)}</span><span>${esc(p.year)}</span><span>${esc(p.status)}</span></p>`;
+  const copy = p => `<p class="pdesc">${esc(p.description)}</p><p class="pmeta"><span>${esc(p.category)}</span><span>${esc(p.year)}</span>${p.status ? `<span>${esc(p.status)}</span>` : ''}</p>`;
   const demo = p => p.demoUrl ? `<a class="link" href="${esc(p.demoUrl)}" target="_blank" rel="noopener">${esc(p.demoLabel || 'Open live site')}<span class="sr"> for ${esc(p.name)}, opens in a new tab</span></a>` : '';
   const acts = p => `<div class="pacts"><a class="link" data-case="${p.slug}" href="${link(p)}">Read case study<span class="sr">: ${esc(p.name)}</span></a>${demo(p)}</div>`;
   const cover = (p, inner, cls = '', st = '') => `<a class="cover ${cls}" ${st ? `style="${st}"` : ''} data-case="${p.slug}" href="${link(p)}" tabindex="-1" aria-hidden="true">${inner}</a>`;
@@ -70,6 +70,17 @@
     addEventListener('scroll', () => peek.classList.remove('on'), { passive: true });
   }
 
+  // ---------- films ----------
+  const F = window.PORTFOLIO.films || [];
+  $('#films').hidden = !F.length;
+  $('#flist').innerHTML = F.map(f => {
+    const p = P.find(q => q.slug === f.project);
+    return `<article class="film ${f.h > f.w ? 'tall' : ''}"><video controls playsinline preload="none" poster="${esc(f.poster)}" width="${f.w}" height="${f.h}" src="${esc(f.src)}" aria-label="${esc(f.title)}: ${esc(f.alt)}"></video>
+      <div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="pmeta"><span>${esc(f.kind)}</span><span>${esc(f.length)}</span></p>${p ? `<a class="link" data-case="${p.slug}" href="${link(p)}">About ${esc(p.name)}</a>` : ''}</div></article>`;
+  }).join('');
+  // one film at a time
+  $('#flist').addEventListener('play', e => $$('video', $('#flist')).forEach(v => v !== e.target && v.pause()), true);
+
   // ---------- currently building ----------
   window.ACTIVITY.watch(a => {
     $('#building').hidden = !a.items.length;
@@ -80,16 +91,17 @@
   // ---------- tools ----------
   const lum = c => { const n = parseInt((c || '#777777').slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
   const tidx = $('#tidx'), cats = window.TOOLS.categories;
-  const tool = t => `<li><button class="tool" type="button" aria-pressed="false" data-tool="${esc(t.name)}" style="--i:url('${new URL(t.icon, document.baseURI)}');--brand:${t.color && lum(t.color) < .82 ? t.color : 'var(--ink)'};--brand-d:${t.color && lum(t.color) > .3 ? t.color : 'var(--ink)'}"><i></i>${esc(t.name)}</button></li>`;
+  const tool = t => `<li${t.core ? '' : ' class="x"'}><button class="tool" type="button" aria-pressed="false" data-tool="${esc(t.name)}" style="--i:url('${new URL(t.icon, document.baseURI)}');--brand:${t.color && lum(t.color) < .82 ? t.color : 'var(--ink)'};--brand-d:${t.color && lum(t.color) > .3 ? t.color : 'var(--ink)'}"><i></i>${esc(t.name)}</button></li>`;
   tidx.innerHTML = cats.map(c => {
     const core = c.tools.filter(t => t.core), extra = c.tools.filter(t => !t.core);
     return `<div class="tcat" data-extra="${extra.length}"><h3 class="tw">${extra.length ? `<button class="thead" type="button" aria-expanded="false" aria-controls="tm-${c.id}"><b>${esc(c.name)}</b><span></span></button>` : `<span class="thead"><b>${esc(c.name)}</b></span>`}</h3>
-      ${core.length ? `<ul class="tset">${core.map(tool).join('')}</ul>` : ''}${extra.length ? `<div class="more" id="tm-${c.id}"><ul class="tset">${extra.map(tool).join('')}</ul></div>` : ''}<div class="used" role="status"></div></div>`;
+      <ul class="tset" id="tm-${c.id}">${[...core, ...extra].map(tool).join('')}</ul><div class="used" role="status"></div></div>`;
   }).join('') + '<button class="link tall" type="button" id="tall" aria-expanded="false"></button>';
   const tcats = $$('.tcat', tidx), total = cats.reduce((n, c) => n + c.tools.length, 0);
   const setCat = (el, o) => {
     if (!+el.dataset.extra) return;
     el.classList.toggle('open', o);
+    const gone = !o && $('.x .tool[aria-pressed=true]', el); if (gone) { gone.setAttribute('aria-pressed', 'false'); $('.used', el).innerHTML = ''; }
     const b = $('.thead', el); b.setAttribute('aria-expanded', o); $('span', b).textContent = o ? 'Show fewer' : `${el.dataset.extra} more`;
   };
   const syncAll = () => { const o = tcats.every(c => !+c.dataset.extra || c.classList.contains('open')); $('#tall').textContent = o ? 'Show core tools only' : `View all ${total} tools`; $('#tall').setAttribute('aria-expanded', o); };
@@ -104,7 +116,7 @@
       $$('.tool', tidx).forEach(x => x.setAttribute('aria-pressed', on && x === t)); $$('.used', tidx).forEach(u => u.innerHTML = '');
       if (!on) return;
       const n = t.dataset.tool, u = window.TOOLS.usedIn(n);
-      $('.used', t.closest('.tcat')).innerHTML = `<p>${u.length ? `${esc(n)} is used in ${names(u)}.` : `None of the projects on this page use ${esc(n)}.`}</p>`;
+      $('.used', t.closest('.tcat')).innerHTML = `<p>${u.length ? `${esc(n)} is used in ${names(u)}.` : `No project on this page is linked to ${esc(n)}.`}</p>`;
     }
   });
 
@@ -115,17 +127,20 @@
   const paras = v => (Array.isArray(v) ? v : v ? [v] : []);
   const block = (h, v, list) => { const a = paras(v); return !a.length ? '' : `<section class="wrap grid cs"><h2>${h}</h2><div class="t">${list ? `<ul>${a.map(f => `<li>${f && f.title ? `<b>${esc(f.title)}</b>${esc(f.text || '')}` : esc(f)}</li>`).join('')}</ul>` : a.map(x => `<p>${esc(x)}</p>`).join('')}</div></section>`; };
   const fig = (s, inner) => `<figure>${inner}${s.caption ? `<figcaption>${esc(s.caption)}</figcaption>` : ''}</figure>`;
-  // phones sit side by side, everything else runs full width; very tall captures are cropped to their first screen
+  // phones sit in a row; the rest go two across, with the first one full width when the count is odd
   const gallery = list => {
-    const ph = list.filter(s => s.kind === 'phone'), d = list.filter(s => s.kind !== 'phone');
+    const ph = list.filter(s => s.kind === 'phone'), d = list.filter(s => s.kind === 'desktop').concat(list.filter(s => s.kind === 'art'));
     if (!list.length) return '';
-    return `<div class="wrap cgal">${d.map(s => fig(s, `<div class="shot ${s.h > s.w * 1.2 ? 'crop' : ''}">${img(s)}</div>`)).join('')}${ph.length ? `<div class="phones" ${ph.length > 1 ? 'tabindex="0" role="group" aria-label="Phone screenshots"' : ''}>${ph.map(s => fig(s, phone(s, { sizes: '290px' }))).join('')}</div>` : ''}</div>`;
+    return `<div class="wrap cgal">${d.length ? `<div class="wide">${d.map(s => fig(s, `<div class="shot">${img(s, { sizes: d.length > 1 ? '(max-width:820px) 95vw, 50vw' : '96vw' })}</div>`)).join('')}</div>` : ''}${ph.length ? `<div class="phones" ${ph.length > 1 ? 'tabindex="0" role="group" aria-label="Phone screenshots"' : ''}>${ph.map(s => fig(s, phone(s, { sizes: '290px' }))).join('')}</div>` : ''}</div>`;
   };
   function render(p) {
     const i = order.indexOf(p), prev = order[(i - 1 + order.length) % order.length], next = order[(i + 1) % order.length];
     const all = p.screenshots || [], c = p.coverImage || all[0];
     const lead = c && c.kind === 'phone' ? shots(p, 'phone').slice(0, 3) : c ? [c] : [];
-    const left = all.filter(s => !lead.some(l => l.src === s.src)), mid = Math.ceil(left.length / 2);
+    const left = all.filter(s => !lead.some(l => l.src === s.src));
+    // two groups of images break up the text; phones always stay together
+    const big = left.filter(s => s.kind !== 'phone'), ph = left.filter(s => s.kind === 'phone'), mid = Math.ceil(big.length / 2);
+    const groups = big.length ? [big.slice(0, mid), [...big.slice(mid), ...ph]] : [ph, []];
     const leadHTML = !lead.length ? '' : `<div class="wrap ccover">${lead[0].kind === 'phone' ? `<div class="phones">${lead.map(s => phone(s, { eager: 1, sizes: '290px' })).join('')}</div>` : `<div class="shot ${lead[0].h > lead[0].w * 1.2 ? 'crop' : ''}">${img(lead[0], { eager: 1 })}</div>`}</div>`;
     const kind = { personal: 'Personal project', capstone: 'Capstone, built with a team', internship: 'Internship, built with a team', school: 'School project' }[p.projectType];
     const tools = [...(p.technologies || []), ...(p.alsoUses || [])];
@@ -134,7 +149,7 @@
     box.innerHTML = `<div class="cbar"><div class="wrap"><button type="button" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>All work</button><a data-step href="${link(prev)}" data-case="${prev.slug}" aria-label="Previous project: ${esc(prev.name)}">Previous</a><a data-step href="${link(next)}" data-case="${next.slug}" aria-label="Next project: ${esc(next.name)}">Next</a></div></div>
       <article><header class="toned" style="${tone(p)}"><div class="wrap grid chead"><h1 id="caseTitle" tabindex="-1">${esc(p.name)}</h1><p class="lede">${esc(p.description)}</p>
         <dl class="cfacts">${fact('Type', p.category)}${fact('Context', kind)}${fact('Year', p.year)}${fact('Status', p.status)}</dl></div>${leadHTML}</header>
-      <div class="cbody">${block('Overview', p.longDescription)}${block('My part', p.role)}${block('The problem', p.problem)}${gallery(left.slice(0, mid))}${block('Approach', p.approach)}${block('What it does', p.features, 1)}${gallery(left.slice(mid))}${block('What was hard', p.challenges)}${block('Where it is now', p.progress)}
+      <div class="cbody">${block('Overview', p.longDescription)}${block('My part', p.role)}${block('The problem', p.problem)}${gallery(groups[0])}${block('Approach', p.approach)}${block('What it does', p.features, 1)}${gallery(groups[1])}${block('What was hard', p.challenges)}${block('Where it is now', p.progress)}
         ${tools.length ? `<section class="wrap grid cs"><h2>Built with</h2><p class="t tl">${tools.map(esc).join(', ')}</p></section>` : ''}
         <section class="wrap grid cs"><h2>Links</h2><div class="t"><div class="pacts" style="margin:0">${demo(p)}${code}</div>${!code ? `<p>The code for this project is private.</p>` : ''}${!p.demoUrl ? '<p>There is no public demo.</p>' : ''}</div></section></div>
       <nav class="cnext" aria-label="Next project"><div class="wrap"><a data-step data-case="${next.slug}" href="${link(next)}"><span>Next project</span><strong>${esc(next.name)}</strong></a></div></nav></article>`;

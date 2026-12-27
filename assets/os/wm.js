@@ -67,7 +67,7 @@
   const play = (w, frames, ms) => { if (calm()) return Promise.resolve(); const a = w.animate(frames, { duration: ms, easing: 'cubic-bezier(.22,.7,.2,1)' }); return a.finished.catch(() => { }); };
 
   function open(id, opt = {}) {
-    const a = JOS.apps[id]; let w = wins[id];
+    const a = JOS.apps[id]; let w = wins[id]; JOS.hideToast();
     if (!w) {
       w = document.createElement('section');
       w.className = 'win w-' + id; w.tabIndex = -1; w._id = id; w._from = document.activeElement;
