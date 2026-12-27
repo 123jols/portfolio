@@ -70,6 +70,17 @@
     addEventListener('scroll', () => peek.classList.remove('on'), { passive: true });
   }
 
+  // ---------- films ----------
+  const F = window.PORTFOLIO.films || [];
+  $('#films').hidden = !F.length;
+  $('#flist').innerHTML = F.map(f => {
+    const p = P.find(q => q.slug === f.project);
+    return `<article class="film ${f.h > f.w ? 'tall' : ''}"><video controls playsinline preload="none" poster="${esc(f.poster)}" width="${f.w}" height="${f.h}" src="${esc(f.src)}" aria-label="${esc(f.title)}: ${esc(f.alt)}"></video>
+      <div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="pmeta"><span>${esc(f.kind)}</span><span>${esc(f.length)}</span></p>${p ? `<a class="link" data-case="${p.slug}" href="${link(p)}">About ${esc(p.name)}</a>` : ''}</div></article>`;
+  }).join('');
+  // one film at a time
+  $('#flist').addEventListener('play', e => $$('video', $('#flist')).forEach(v => v !== e.target && v.pause()), true);
+
   // ---------- currently building ----------
   window.ACTIVITY.watch(a => {
     $('#building').hidden = !a.items.length;

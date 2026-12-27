@@ -106,6 +106,10 @@
     } else if (s) C.study(s.dataset.study, { opener: s });
   });
 
+  // the floating header turns dark while it sits on this section
+  const top = document.querySelector('.top');
+  if (top) new IntersectionObserver(es => top.classList.toggle('on-film', es[0].isIntersecting), { rootMargin: `-42px 0px ${50 - innerHeight}px 0px` }).observe(host.closest('section'));
+
   // site.html?film=<id> opens that film's page directly
   const want = F.get(new URLSearchParams(location.search).get('film'));
   if (want) { document.getElementById('films').scrollIntoView(); C.study(want); }

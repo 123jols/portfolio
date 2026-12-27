@@ -27,7 +27,7 @@ python -m http.server 4173
 | Films | `assets/data/films.js`, see [Adding a film](docs/ADDING-FILMS.md) |
 | Tools | `assets/data/tools.js` |
 | Colours, fonts and timing | `assets/base.css` |
-| Classic portfolio | `site.html`, `assets/site/` |
+| Classic portfolio | `site.html` |
 | Joelito OS | `index.html`, `assets/os/` |
 | The 3D desk | `assets/desk3d.js`, `assets/desk/` |
 

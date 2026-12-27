@@ -5,7 +5,7 @@ A static site with no build step. Serve the folder (`python -m http.server 4173`
 | Page | What it is | Its files |
 | --- | --- | --- |
 | `index.html` | The desk, then Joelito OS inside the monitor | `assets/desk/*`, `assets/desk3d.js`, `assets/os/*` |
-| `site.html` | The classic portfolio | `assets/site/*` |
+| `site.html` | The classic portfolio | styles and script are inside the page, films in `assets/cinema/*` |
 
 Shared by both: `assets/base.css` (tokens, fonts), `assets/data/*` (all content), `assets/work/*` (project images), `assets/wall/*`, `assets/icons/*`, `assets/wordmark.svg`.
 
