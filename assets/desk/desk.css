@@ -1,6 +1,7 @@
 /* The desk before logging in. Everything inside #screen belongs to assets/os. */
 .room{position:fixed;inset:0;overflow:hidden;background:#0d0b0a}
-.desk-stage{position:absolute;inset:0;overflow:hidden;cursor:pointer;transform-origin:0 0}
+.desk-stage{position:absolute;inset:0;overflow:hidden;transform-origin:0 0}
+.desk-hot,.desk-hot *{cursor:pointer}
 .desk-stage img,.desk-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .desk-stage img{object-fit:cover}
 .desk-stage canvas{opacity:0;transition:opacity .7s linear}
@@ -16,14 +17,40 @@ body:not(.full) .screen::after{content:"";position:absolute;inset:0;z-index:9000
 .full .screen.desk-in{animation:deskIn .5s ease-out}
 @keyframes deskIn{from{opacity:.2}}
 
-.desk-ui{position:absolute;left:0;right:0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 18px));z-index:5;display:flex;justify-content:center;align-items:center;gap:6px;padding:0 16px;transition:opacity .25s;font:500 14px/1 var(--sans);pointer-events:none}
-.desk-ui>*{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;white-space:nowrap;border:0;border-radius:8px;background:none;color:rgba(247,246,243,.82);font:inherit;text-decoration:none;cursor:pointer;text-shadow:0 1px 8px rgba(0,0,0,.8);transition:background-color .2s,color .2s}
-.desk-ui>*:hover{color:#fff;background:rgba(247,246,243,.1)}
-.desk-ui #deskEnter{background:#F7F6F3;color:#111113;text-shadow:none;padding:0 22px}
-.desk-ui #deskEnter:hover{background:#fff}
-.desk-ui>*:focus-visible{outline:2px solid #F7F6F3;outline-offset:3px}
-.desk-busy .desk-ui{opacity:0;pointer-events:none}
-.desk-busy .desk-ui>*{pointer-events:none}
-.full .desk-ui{display:none}
-@media (max-width:380px){.desk-ui{gap:0}.desk-ui>*{padding:0 11px}}
-@media (min-width:761px){.desk-ui{justify-content:flex-end;padding:0 28px}}
+/* other renders of the room: lamp off, and the PC up close */
+.desk-still{position:absolute;inset:0;opacity:0;transition:opacity .45s linear}
+.desk-still.on{opacity:1}
+.desk-still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.room>.desk-still{z-index:3;pointer-events:none}
+.full .desk-still{visibility:hidden}
+
+.desk-ui{position:absolute;left:0;right:0;bottom:max(24px,calc(env(safe-area-inset-bottom) + 16px));z-index:5;padding:0 28px;transition:opacity .25s;font:500 14px/1.2 var(--sans);color:#F7F6F3;pointer-events:none}
+.desk-nav,.desk-parts{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.desk-nav[hidden],.desk-parts[hidden],.desk-menu[hidden]{display:none}
+.desk-ui a,.desk-ui button{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;white-space:nowrap;border:0;border-radius:8px;background:none;color:rgba(247,246,243,.88);font:inherit;text-decoration:none;cursor:pointer;text-shadow:0 1px 8px rgba(0,0,0,.8);transition:background-color .2s,color .2s}
+.desk-ui a:hover,.desk-ui button:hover{color:#fff;background:rgba(247,246,243,.1)}
+.desk-ui #deskMenuBtn{margin-right:auto}
+.desk-ui #deskMenuBtn[aria-expanded=true]{color:#fff;background:rgba(247,246,243,.14)}
+.desk-ui #deskEnter,.desk-ui #deskBack{background:#F7F6F3;color:#111113;text-shadow:none;padding:0 22px}
+.desk-ui #deskEnter:hover,.desk-ui #deskBack:hover{background:#fff}
+.desk-ui a:focus-visible,.desk-ui button:focus-visible{outline:2px solid #F7F6F3;outline-offset:3px}
+.desk-menu{position:absolute;left:28px;bottom:54px;display:flex;flex-direction:column;min-width:252px;padding:6px;border-radius:12px;background:rgba(20,17,16,.94);border:1px solid rgba(247,246,243,.14);box-shadow:0 18px 50px rgba(0,0,0,.5);pointer-events:auto}
+.desk-menu button{justify-content:flex-start;padding:0 14px;border-radius:7px;text-shadow:none}
+.desk-menu button:focus-visible{outline-offset:-2px}
+.desk-parts p{margin:0 auto 0 16px;max-width:46ch;color:rgba(247,246,243,.88);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.desk-busy .desk-ui{opacity:0}
+.desk-busy .desk-ui *{pointer-events:none!important}
+.full .desk-ui,.full .desk-tip{display:none}
+
+.desk-tip{position:absolute;left:0;top:0;z-index:6;padding:7px 11px;border-radius:6px;background:rgba(20,17,16,.92);color:#F7F6F3;font:500 13px/1.2 var(--sans);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .16s}
+.desk-tip.on{opacity:1}
+
+@media (max-width:760px){
+  .desk-ui{padding:0 14px}
+  .desk-menu{left:14px;right:14px;max-height:calc(100dvh - 120px);overflow:auto}
+  .desk-parts p{margin-left:4px;font-size:13px}
+}
+@media (max-width:560px){.desk-ui #deskSkip,.desk-ui #deskMenuBtn span{display:none}.desk-ui #deskMenuBtn{width:44px;padding:0;justify-content:center}}
+@media (max-height:520px){.desk-menu{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100dvh - 90px);overflow:auto}}
+/* the still image has no parts to point at */
+html:not(.desk-live) .desk-parts span{display:none}
