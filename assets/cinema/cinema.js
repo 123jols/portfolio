@@ -45,16 +45,20 @@
   // Pauses other players on the page, tells embedded pages (such as Afterglow) and other tabs to pause too.
   const bus = 'BroadcastChannel' in window ? new BroadcastChannel('joelito-media') : null;
   const tabId = Math.random().toString(36).slice(2);
-  function hushOthers(v) {
+  function hushOthers(v, source = 'cinema') {
     document.querySelectorAll('video,audio').forEach(m => { if (m !== v && !m.muted && !m.paused) m.pause(); });
     document.querySelectorAll('iframe').forEach(f => {
       try { f.contentDocument.querySelectorAll('video,audio').forEach(m => m.pause()); }
       catch (e) { f.contentWindow && f.contentWindow.postMessage({ type: 'joelito:pause-media' }, '*'); }
     });
-    window.dispatchEvent(new CustomEvent('joelito:pause-media', { detail: { source: 'cinema' } }));
+    window.dispatchEvent(new CustomEvent('joelito:pause-media', { detail: { source } }));
     bus && bus.postMessage({ type: 'pause', from: tabId });
   }
-  if (bus) bus.onmessage = e => { if (e.data && e.data.type === 'pause' && e.data.from !== tabId) document.querySelectorAll('video,audio').forEach(m => { if (!m.muted && !m.paused) m.pause(); }); };
+  if (bus) bus.onmessage = e => {
+    if (!e.data || e.data.type !== 'pause' || e.data.from === tabId) return;
+    document.querySelectorAll('video,audio').forEach(m => { if (!m.muted && !m.paused) m.pause(); });
+    window.dispatchEvent(new CustomEvent('joelito:pause-media', { detail: { source: 'tab' } }));
+  };
   document.addEventListener('play', e => { if (!e.target.muted && e.target.dataset.cx !== 'player') document.querySelectorAll('video[data-cx=player]').forEach(v => v !== e.target && v.pause()); }, true);
 
   // ---------- quiet looping preview while the mouse rests on a poster ----------
@@ -86,7 +90,7 @@
   const stackOf = root => { if (!stacks.has(root)) stacks.set(root, []); return stacks.get(root); };
   let pushed = false, ignorePop = false, handover = false; // handover: one film replaces another, so keep the history entry
 
-  function overlay(cls, label, { root = document.body, opener = document.activeElement, active = () => true } = {}) {
+  function overlay(cls, label, { root = document.body, opener = document.activeElement, active = () => true, nav } = {}) {
     const el = document.createElement('div'), stack = stackOf(root), page = root === document.body;
     el.className = `cx ${cls}${page ? ' cx-page' : ''}`; el.tabIndex = -1;
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', label); if (page) el.setAttribute('aria-modal', 'true');
@@ -94,6 +98,9 @@
     hidden.forEach(c => { c.inert = true; });
     root.appendChild(el);
     const o = { el, root, active, onKey: null, onClose: null, closed: false };
+    // nav: Joelito OS keeps its own Back history on phones, so leaving goes through it
+    o.leave = () => nav ? nav.back() : o.close();
+    if (nav && !handover) nav.step();
     stack.push(o);
     if (page) {
       document.documentElement.classList.add('cx-lock');
@@ -120,13 +127,13 @@
     pushed = false; [...stackOf(document.body)].reverse().forEach(o => o.close(true));
   });
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     for (const stack of stacks.values()) {
       const o = stack[stack.length - 1];
       if (!o || !o.active()) continue;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !o.el.contains(e.target);
       if (typing) continue;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!document.fullscreenElement) o.close(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!document.fullscreenElement) o.leave(); return; }
       if (o.onKey && o.onKey(e)) { e.preventDefault(); e.stopPropagation(); return; }
     }
   }, true);
@@ -139,7 +146,7 @@
     const from = opts.from && opts.from.getBoundingClientRect();
     const o = overlay('cx-th', `Now playing: ${film.title}`, opts), el = o.el, iOSFull = 'webkitEnterFullscreen' in HTMLVideoElement.prototype && !el.requestFullscreen;
     el.style.setProperty('--r', film.w / film.h);
-    el.classList.toggle('tall', film.h > film.w);
+    el.classList.toggle('cx-tall', film.h > film.w);
     const wide = film.w > film.h, sw = wide ? 160 : 90, sh = Math.round(sw * film.h / film.w);
     el.innerHTML = `
       <div class="cx-dark"></div>
@@ -265,7 +272,7 @@
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-k]'); if (!b) return;
       const k = b.dataset.k;
-      if (k === 'close') o.close();
+      if (k === 'close') o.leave();
       if (k === 'play') toggle();
       if (k === 'mute') mute();
       if (k === 'full') full();
@@ -358,29 +365,32 @@
   }
 
   // ---------- behind the scenes ----------
+  // a film without notes on how it was made only has details
+  const label = f => f.productionProcess.idea ? 'Behind the scenes' : 'Details';
   function study(film, opts = {}) {
     if (typeof film === 'string') film = F.get(film);
     if (!film) return;
-    const o = overlay('cx-st', `Behind the scenes: ${film.title}`, opts), el = o.el, P = film.productionProcess;
+    const o = overlay('cx-st', `${label(film)}: ${film.title}`, opts), el = o.el, P = film.productionProcess;
     const CH = [['The Idea', P.idea], ['Creative Direction', P.direction], ['AI-Assisted Production', P.ai], ['Engineering', P.engineering], ['Post-Production', P.post]].filter(c => c[1]);
     const info = [...Object.entries(film.credits), ['Production year', film.year], ['Duration', frames(film.duration, film.fps)], ['Resolution', film.resolution.replace('x', ' × ')], ['Frame rate', film.fps + ' fps'], ['Aspect ratio', film.aspectRatio], ['Sound', film.audio ? 'Stereo' : 'Silent']];
+    const proj = film.project && window.PORTFOLIO && window.PORTFOLIO.projects.find(p => p.slug === film.project);
     const wide = film.w > film.h, n = i => String(i).padStart(2, '0');
-    el.classList.toggle('wide', wide);
-    el.innerHTML = `<div class="cx-bar"><button class="cx-ib" data-x aria-label="Back">${I.back}</button><span>Behind the scenes</span><button class="cx-ib cx-fav" aria-label="Save to favorites" aria-pressed="${store.isFav(film.id)}">${I.heart}</button></div>
+    el.classList.toggle('cx-wide', wide);
+    el.innerHTML = `<div class="cx-bar"><button class="cx-ib" data-x aria-label="Back">${I.back}</button><span>${label(film)}</span><button class="cx-ib cx-fav" aria-label="Save to favorites" aria-pressed="${store.isFav(film.id)}">${I.heart}</button></div>
       <article>
         <header class="cx-sh"><button class="cx-post" aria-label="Watch ${esc(film.title)}"><img src="${esc(film.poster)}" alt="Frame from ${esc(film.title)}" width="${film.w}" height="${film.h}"></button>
           <div><p class="cx-mono">${esc(film.genre)}</p><h2>${esc(film.title)}</h2><p class="cx-lead">${esc(film.description)}</p>${film.note ? `<p class="cx-warn">${esc(film.note)}</p>` : ''}
-          <button class="cx-btn" data-w>${I.play} Watch film</button>
+          <div class="cx-acts"><button class="cx-btn" data-w>${I.play} Watch film</button>${proj ? `<a class="cx-btn line" href="site.html?project=${esc(proj.slug)}">About ${esc(proj.name)}</a>` : ''}</div>
           <dl>${info.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div></header>
         ${CH.map(([h, t], i) => `<section class="cx-ch"><div><span class="cx-mono">${n(i + 1)}</span><h3>${h}</h3><p>${esc(t)}</p></div>${film.stills[i] ? `<img src="${esc(film.stills[i])}" alt="Frame from the film" loading="lazy">` : ''}</section>`).join('')}
         ${film.comparison ? '<section class="cx-ch cx-one"><div><h3>Before and after</h3><div data-cmp></div></div></section>' : ''}
-        <section class="cx-ch cx-one"><div><span class="cx-mono">Tools</span><p class="cx-tools">${film.tools.map(esc).join(' <i>/</i> ')}</p></div></section>
-        <section class="cx-fin"><span class="cx-mono">${n(CH.length + 1)}</span><h3>Final Film</h3><button class="cx-post" data-w aria-label="Watch ${esc(film.title)}"><img src="${esc(film.poster)}" alt="" loading="lazy" width="${film.w}" height="${film.h}"><span>${I.play}</span></button></section>
+        ${film.tools.length ? `<section class="cx-ch cx-one"><div><span class="cx-mono">Tools</span><p class="cx-tools">${film.tools.map(esc).join(' <i>/</i> ')}</p></div></section>` : ''}
+        ${CH.length ? `<section class="cx-fin"><span class="cx-mono">${n(CH.length + 1)}</span><h3>Final Film</h3><button class="cx-post" data-w aria-label="Watch ${esc(film.title)}"><img src="${esc(film.poster)}" alt="" loading="lazy" width="${film.w}" height="${film.h}"><span>${I.play}</span></button></section>` : ''}
       </article>`;
-    el.querySelector('[data-x]').onclick = () => o.close();
+    el.querySelector('[data-x]').onclick = () => o.leave();
     const fav = el.querySelector('.cx-fav');
     fav.onclick = () => { store.toggleFav(film.id); fav.setAttribute('aria-pressed', store.isFav(film.id)); };
-    el.querySelectorAll('[data-w],.cx-post').forEach(b => b.addEventListener('click', () => theater(film, { root: opts.root, active: opts.active, opener: b, from: b.querySelector('img') || el.querySelector('.cx-post img') })));
+    el.querySelectorAll('[data-w],.cx-post').forEach(b => b.addEventListener('click', () => theater(film, { root: opts.root, active: opts.active, nav: opts.nav, opener: b, from: b.querySelector('img') || el.querySelector('.cx-post img') })));
     if (film.comparison) compare(el.querySelector('[data-cmp]'), film.comparison);
     requestAnimationFrame(() => el.classList.add('on'));
     o.onClose = async fast => { el.classList.remove('on'); if (!fast) await wait(300); };
@@ -388,8 +398,9 @@
   }
 
   window.Cinema = {
-    films: F, store, theater, study, preview, compare, esc, clock, frames, icons: I, reduce,
+    films: F, store, label, theater, study, preview, compare, esc, clock, frames, icons: I, reduce,
     pauseAll: (root = document) => root.querySelectorAll('video').forEach(v => v.pause()),
+    back: root => { const s = stacks.get(root), o = s && s[s.length - 1]; if (o) o.close(); return !!o; }, hushOthers,
     closeAll: root => Promise.all([...(stacks.get(root) || [])].reverse().map(o => o.close(true))),
     release: root => stacks.delete(root)
   };

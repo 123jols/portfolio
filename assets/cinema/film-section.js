@@ -3,7 +3,7 @@
   const C = window.Cinema, host = document.querySelector('[data-film-section]');
   if (!C || !host) return;
   const F = C.films, { esc, clock, icons: I } = C, films = F.published, ft = F.featured;
-  if (!ft) { host.closest('section').hidden = true; document.querySelectorAll('a[href="#film"]').forEach(a => a.remove()); return; }
+  if (!ft) { host.closest('section').hidden = true; document.querySelectorAll('a[href="#films"]').forEach(a => a.remove()); return; }
   const $ = (s, r = host) => r.querySelector(s), $$ = (s, r = host) => [...r.querySelectorAll(s)];
   const rest = films.filter(f => f !== ft), worked = F.get('sea-urchin');
 
@@ -20,15 +20,16 @@
   ];
 
   // tools, grouped by the films they were used on
+  const most = by => films.length - by.length < 3, except = by => { const no = films.filter(f => !by.includes(f)); return no.length ? ` except ${no.map(f => esc(f.title)).join(' and ')}` : ''; };
   const techGroups = () => {
     const g = new Map();
     Object.keys(F.TOOLS).forEach(t => { const by = films.filter(f => f.tools.includes(t)), k = by.map(f => f.id).join(); if (by.length) g.set(k, { by, tools: [...(g.get(k) ? g.get(k).tools : []), t] }); });
-    return [...g.values()].map(({ by, tools }) => `<div class="cx-tg"><div><h4>${by.length === films.length ? 'Used on every film here' : 'Used on'}</h4>${by.length === films.length ? '' : by.map(f => `<button data-study="${f.id}">${esc(f.title)}</button>`).join('')}</div>
+    return [...g.values()].map(({ by, tools }) => `<div class="cx-tg"><div><h4>${most(by) ? 'Used on every film here' + except(by) : 'Used on'}</h4>${most(by) ? '' : by.map(f => `<button data-study="${f.id}">${esc(f.title)}</button>`).join('')}</div>
       <dl>${tools.map(t => `<div><dt>${esc(t)}</dt><dd>${esc(F.TOOLS[t])}</dd></div>`).join('')}</dl></div>`).join('');
   };
 
   host.innerHTML = `
-    <div class="cx-in cx-hd"><h2 id="film-title">Motion<br>&amp; <em>Film</em></h2><p>Exploring storytelling through code, motion, and artificial intelligence.</p></div>
+    <div class="cx-in cx-hd"><h2 id="h-films">Motion<br>&amp; <em>Film</em></h2><p>Exploring storytelling through code, motion, and artificial intelligence.</p></div>
     <article class="cx-feat cx-grain" aria-label="Featured film: ${esc(ft.title)}"><img src="${esc(ft.poster)}" alt="Frame from ${esc(ft.title)}" loading="lazy" width="${ft.w}" height="${ft.h}">
       <div class="cx-fi"><div class="cx-in"><h3>${esc(ft.title)}</h3>
         <p class="cx-mono">${ft.year} / ${esc(ft.genre)} / ${clock(ft.duration)} / ${esc(Object.entries(ft.credits)[0].join(': '))}</p>
@@ -50,7 +51,7 @@
   if (list) {
     const genres = ['All', ...new Set(rest.map(f => f.genre))], flt = $('.cx-flt');
     flt.innerHTML = genres.map((g, i) => `<li><button aria-pressed="${!i}">${esc(g)}</button></li>`).join('');
-    list.innerHTML = rest.map(f => `<li data-id="${f.id}" data-g="${esc(f.genre)}"><button class="go" data-watch="${f.id}"><img src="${esc(f.thumb)}" alt="" loading="lazy"><b>${esc(f.title)}</b><i>${clock(f.duration)}</i><span>${esc(f.genre)}, ${f.year}</span></button><button class="bts" data-study="${f.id}" aria-label="Behind the scenes of ${esc(f.title)}">Behind the scenes</button></li>`).join('');
+    list.innerHTML = rest.map(f => `<li data-id="${f.id}" data-g="${esc(f.genre)}"><button class="go" data-watch="${f.id}"><img src="${esc(f.thumb)}" alt="" loading="lazy"><b>${esc(f.title)}</b><i>${clock(f.duration)}</i><span>${esc(f.genre)}, ${f.year}</span></button><button class="bts" data-study="${f.id}" aria-label="${C.label(f)}: ${esc(f.title)}">${C.label(f)}</button></li>`).join('');
     const box = $('button', scr); let cur, vt, pv;
     const show = (f, play) => {
       if (cur === f) return; cur = f;
@@ -105,11 +106,7 @@
     } else if (s) C.study(s.dataset.study, { opener: s });
   });
 
-  // the floating header turns dark while it sits on this section
-  const top = document.querySelector('.top');
-  if (top) new IntersectionObserver(es => top.classList.toggle('on-film', es[0].isIntersecting), { rootMargin: `-42px 0px ${50 - innerHeight}px 0px` }).observe(host.closest('section'));
-
   // site.html?film=<id> opens that film's page directly
   const want = F.get(new URLSearchParams(location.search).get('film'));
-  if (want) { document.getElementById('film').scrollIntoView(); C.study(want); }
+  if (want) { document.getElementById('films').scrollIntoView(); C.study(want); }
 })();

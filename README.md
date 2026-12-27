@@ -1,41 +1,44 @@
 # Joelito Laurente · Portfolio
 
-Personal portfolio of Joelito Laurente, IT student at ACLC College of Mandaue, learning by building.
+The portfolio of Joelito Laurente, an IT student at ACLC College of Mandaue in Cebu, Philippines. It has two ways in:
 
-A static site: open `index.html`, or deploy the folder as-is on Vercel (no build step, framework preset "Other").
+- `index.html`: a 3D desk. Log in on the monitor and you are in Joelito OS, a small desktop with my projects, a terminal and a music player.
+- `site.html`: the classic portfolio, for reading.
 
-## Add a film
+Live at https://portfolio-iota-sand-jgrv3gwq99.vercel.app
 
-The Film section in `site.html` and the Cinema app in Joelito OS both read `data/films.js`, so a film is added once. You need FFmpeg installed.
+## Run it
 
-1. Make the web files. Your original video is only read, never changed.
+There is nothing to install or build. Serve the folder and open http://localhost:4173:
 
-   ```bash
-   tools/prepare-film.sh my-film ~/Videos/my-film.mp4 3.5 10 "2 12 25 40"
-   ```
+```
+python -m http.server 4173
+```
 
-   The numbers are, in order: the second to use for the poster, the second where the hover preview starts, and the seconds to use as stills in the case study. This writes everything to `assets/films/my-film/` and prints the measurements.
+`npx serve -l 4173` works too. Opening the files directly will not work, because browsers block 3D modules on `file://`.
 
-2. Add an entry to the list in `data/films.js`. Use the same id as the folder and copy the printed measurements.
+`http://localhost:4173/index.html?open` skips the desk and goes straight to the desktop.
 
-   ```js
-   {
-     id: 'my-film', title: 'My Film', year: 2026, genre: 'Drama', kinds: ['short'],
-     published: true, dateAdded: '2026-12-27',
-     description: 'One or two sentences about the story.',
-     duration: 42.5, resolution: '1920x1080', fps: 24, audio: true, stills: 4,
-     credits: EDIT.credits, tools: EDIT.tools,
-     productionProcess: { idea: '…', direction: '…', ai: '…', engineering: '…', post: '…' }
-   }
-   ```
+## Change things
 
-   - `kinds`: `short`, `animation` or `experiment`. These fill the Cinema folders.
-   - Anything you leave out is not shown. Nothing appears until `published` is `true`.
-   - `featured: true` puts a film at the top. Keep it on one film only.
+| What | Where |
+| --- | --- |
+| Projects, bio, experience | `assets/data/projects.js`, see [Adding a project](docs/ADDING-PROJECTS.md) |
+| Films | `assets/data/films.js`, see [Adding a film](docs/ADDING-FILMS.md) |
+| Tools | `assets/data/tools.js` |
+| Colours, fonts and timing | `assets/base.css` |
+| Classic portfolio | `site.html`, `assets/site/` |
+| Joelito OS | `index.html`, `assets/os/` |
+| The 3D desk | `assets/desk3d.js`, `assets/desk/` |
 
-3. Optional extras:
-   - **Captions**: save `captions.vtt` in the film's folder and add `captions: true`.
-   - **Before and after**: add `comparison: { before: 'path/raw.mp4', after: 'path/final.mp4', aspect: '16/9' }`. Both play in sync.
-   - **Hosted elsewhere**: add a full `videoUrl` to one film. To move all of them, upload `assets/films` to a file host and set `MEDIA_BASE` at the top of `data/films.js`. The address must point to an MP4 file, not a YouTube page.
+[How the site is put together](docs/ARCHITECTURE.md) explains how the parts talk to each other.
 
-Four films are already listed and waiting for their videos: Liloan, The Last Door, Ang Huling Sakripisyo and Ang Huling Mensahe.
+After changing data, films or project images, run `node scripts/check-data.mjs`.
+
+## Deploy
+
+On Vercel, import the repository with the framework preset "Other" and no build command. Any static host works.
+
+## Credits
+
+Fonts, icons, wallpapers and three.js keep their own licences. See the licence and credit files beside them in `assets/`. Project screenshots show projects I built, alone or with a team.

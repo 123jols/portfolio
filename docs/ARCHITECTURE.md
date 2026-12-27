@@ -1,0 +1,63 @@
+# How this site is put together
+
+A static site with no build step. Serve the folder (`python -m http.server 4173`) or deploy it as is on Vercel.
+
+| Page | What it is | Its files |
+| --- | --- | --- |
+| `index.html` | The desk, then Joelito OS inside the monitor | `assets/desk/*`, `assets/desk3d.js`, `assets/os/*` |
+| `site.html` | The classic portfolio | `assets/site/*` |
+
+Shared by both: `assets/base.css` (tokens, fonts), `assets/data/*` (all content), `assets/work/*` (project images), `assets/wall/*`, `assets/icons/*`, `assets/wordmark.svg`.
+
+## Data
+
+Classic scripts that set globals, so they work from any page without modules.
+
+`assets/data/projects.js` sets `window.PORTFOLIO = { person, projects, experience, collections }`.
+
+A project:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Legacy anchor, for example `p-transitgo`. Never change one that is published. |
+| `name`, `slug` | Slug is used in `?project=<slug>` |
+| `description` | One sentence for cards |
+| `longDescription` | Array of paragraphs, the overview |
+| `category`, `projectType` | Category is what a visitor reads ("Fashion studio"). Project type is `personal`, `capstone`, `internship` or `school`. |
+| `collections` | Any of `web`, `mobile`, `ai`, `creative`, `3d`, `team` |
+| `year`, `status` | Status is `In development`, `Live`, `Prototype` or `Complete`, or `null` when it is not confirmed (nothing is shown) |
+| `featured` | 1 to 5 for the Selected Work order, or `0` |
+| `technologies` | Tool names exactly as spelled in `tools.js` |
+| `alsoUses` | Other technologies worth naming that are not in `tools.js` |
+| `coverImage`, `screenshots` | `{ src, small, alt, w, h, kind, caption }`. `kind` is `desktop`, `phone` or `art`. `small` is a narrow version (about 800px wide). |
+| `tone` | `{ bg, ink, accent }` colours for this project's own presentation |
+| `githubUrl`, `demoUrl`, `demoLabel` | `null` when there is none. Only public, verified addresses. |
+| `updatedAt` | ISO date of the last verified change, or `null` when it is not known. Sort nulls last. |
+| `focus` | One reviewed sentence for Currently Building. Only for projects that may appear there. |
+| `role`, `problem`, `approach`, `features`, `challenges`, `progress` | Case study text. Leave out what is not known. |
+| `visibility` | `public` or `private` (private: no repository link is shown) |
+
+`assets/data/films.js` sets `window.JoelitoFilms = { all, published, featured, get(id), next(film) }`. Media lives in `assets/films/<id>/`. The fields are explained in [Adding a film](ADDING-FILMS.md). `assets/cinema/cinema.js` is the player and case study used by both pages, `film-section.js` draws the Films section of `site.html`, and `os-cinema.js` is the Cinema app. A film that starts sends the event `joelito:pause-media`, which pauses Afterglow, and the other way round.
+
+`assets/data/tools.js` sets `window.TOOLS = { categories: [{ id, name, tools: [{ name, icon, core, color }] }], usedIn(name) }`. `core: true` marks the 10 to 12 shown first. `usedIn` returns the projects that list the tool.
+
+`assets/data/activity.js` sets `window.ACTIVITY`. `watch(paint)` calls `paint({ heading, label, items: [{ project, date, day, note }] })` immediately and again if GitHub has newer dates.
+
+## Desk and OS
+
+`#screen` is the live OS. While the visitor is at the desk it is pinned onto the monitor with a CSS `matrix3d`; after logging in, `body.full` makes it fill the browser.
+
+- `assets/desk/desk.js` (classic script, always works): `window.__desk = { enter(), leave(), setQuality(level), full }`. It shows the poster (a render of the 3D scene), pins `#screen` onto it, and swaps in the WebGL scene whenever that is ready. There is no time limit. It fires `desk:entered` and `desk:left` on `window`. `index.html?open` skips the desk.
+- `assets/desk3d.js` (module): the WebGL scene.
+- `assets/os/os.js`: `window.__os = { scr, startBoot }`. Unlocks on `desk:entered`, locks on `desk:left`.
+- `window.__joelitoOS = { act(action), theme(dark), section(id) }`: used by `site.html` when it runs in the OS browser window.
+
+## Links that must keep working
+
+- `site.html#home #work #building #more #films #about #experience #skills #contact` and every `#p-…` anchor.
+- `site.html?project=<slug>` opens a case study, `site.html?film=<id>` a film. `site.html?from=os` shows the way back to the OS.
+- `index.html?open` goes straight to the desktop. `index.html?open=<app>` also opens an app.
+
+## Preferences (localStorage, always in try/catch)
+
+`theme` (`dark` or `light`), `cinema.*` (progress, favorites, captions, volume), `osWall`, `osAccent`, `osMotion`, `osSound`, `osQuality`, `joelito.activity`.
