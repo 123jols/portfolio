@@ -14,8 +14,8 @@
   // WebGL scene always line up. `far` is where the intro starts (and what the poster shows), `near` is where it rests.
   const MON = { w: .84, h: .525, x: 0, y: 1.185, z: -.3 };
   const VIEWS = {
-    land: { aspect: 16 / 9, fov: 31, far: { pos: [.16, 1.43, 2.35], look: [.03, 1.05, -.3] }, near: { pos: [0, 1.34, 1.93], look: [.02, 1.055, -.3] } },
-    port: { aspect: .5, fov: 35, far: { pos: [.06, 1.62, 2.75], look: [0, 1.03, -.2] }, near: { pos: [0, 1.56, 2.42], look: [0, 1.035, -.2] } }
+    land: { aspect: 16 / 9, fov: 31, far: { pos: [.15, 1.45, 2.62], look: [.01, 1.075, -.3] }, near: { pos: [0, 1.36, 2.14], look: [0, 1.085, -.3] } },
+    port: { aspect: .5, fov: 35, far: { pos: [.06, 1.82, 3.05], look: [0, 1.04, -.2] }, near: { pos: [0, 1.76, 2.72], look: [0, 1.045, -.2] } }
   };
   const viewName = () => innerWidth / innerHeight < .85 ? 'port' : 'land';
   const vfov = v => { const a = innerWidth / innerHeight, t = Math.tan(v.fov * Math.PI / 360); return 2 * Math.atan(a > v.aspect ? t * v.aspect / a : t); };
@@ -118,7 +118,7 @@
   function drop(why) { // context lost or far too slow: back to the poster, same framing
     if (!gl) return;
     console.info('Desk: back to the still image.', why || '');
-    const g = gl; gl = null; root.classList.remove('desk-live'); setTimeout(() => g.dispose(), 800);
+    const g = gl; gl = null; g.pause(); root.classList.remove('desk-live'); setTimeout(() => g.dispose(), 800);
     zoom = restZoom(); settled = true;
     if (state === 'desk') drawPoster(); else if (state === 'flying') goFull();
   }
@@ -130,6 +130,7 @@
       try { localStorage.setItem('osQuality', q); } catch (e) { }
       if (gl) { if (q === 'auto' && !wanted()) drop('quality auto'); else gl.quality(q); }
     },
+    shot: (...a) => gl.shot(...a), // used by export-poster.mjs
     get info() { return gl ? gl.info() : { mode: 'poster' }; }
   };
 

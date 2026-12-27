@@ -157,6 +157,7 @@ main>.sec[id]{scroll-margin-top:calc(var(--top) + 56px - var(--gap))}
 
 /* films: a dark room in both themes */
 .films{margin-top:var(--gap);padding-block:clamp(72px,9vw,136px);background:#101011;color:#F1F0ED;--ink:#F1F0ED;--ink-2:#B4B3B0;--ink-3:#969593;--line:rgba(255,255,255,.13);--accent:var(--crimson-lit)}
+main>.films[id]{scroll-margin-top:24px}
 .fhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 48px;margin-bottom:clamp(32px,5vw,64px)}
 .fhead p{max-width:34ch;margin:0;color:var(--ink-2)}
 .flist{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,80px);align-items:end}

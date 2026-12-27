@@ -205,7 +205,7 @@
   function startBoot() { boot.classList.remove('done', 'run'); void boot.offsetWidth; boot.classList.add('run'); clearTimeout(startBoot.t); startBoot.t = setTimeout(() => boot.classList.add('done'), calm() ? 300 : 1500); }
   let direct = new URLSearchParams(location.search).get('open');
   addEventListener('desk:entered', () => { boot.classList.add('done'); guard(); setTimeout(() => { unlock(); if (direct) { const a = direct; direct = null; act('open:' + a); } }, direct != null || calm() ? 0 : 420); });
-  addEventListener('desk:left', () => { wm.closeAll(); lock(); });
+  addEventListener('desk:left', () => { JOS.hideToast(); wm.closeAll(); lock(); });
   // the browser may scroll a focused element into view inside a fixed screen; keep it still
   [scr, desk, $('#windows')].forEach(el => el.addEventListener('scroll', () => { el.scrollTop = el.scrollLeft = 0; }));
   guard(); startBoot();
