@@ -4,7 +4,7 @@ A static site with no build step. Serve the folder (`python -m http.server 4173`
 
 | Page | What it is | Its files |
 | --- | --- | --- |
-| `index.html` | The desk, then Joelito OS inside the monitor | `assets/desk/*`, `assets/desk3d.js`, `assets/os/*` |
+| `index.html` | The desk, then Joelito OS inside the monitor | `assets/desk/*`, `assets/desk3d.js`. In `assets/os`: the shell (`os.js`, `wm.js`, `icons.js`, `settings.js`, `os.css`) and the apps (`apps.js`, `browser.js`, `afterglow.js`, `apps.css`) |
 | `site.html` | The classic portfolio | styles and script are inside the page, films in `assets/cinema/*` |
 
 Shared by both: `assets/base.css` (tokens, fonts), `assets/data/*` (all content), `assets/work/*` (project images), `assets/wall/*`, `assets/icons/*`, `assets/wordmark.svg`.
@@ -52,6 +52,15 @@ A project:
 - `assets/os/os.js`: `window.__os = { scr, startBoot }`. Unlocks on `desk:entered`, locks on `desk:left`.
 - `window.__joelitoOS = { act(action), theme(dark), section(id) }`: used by `site.html` when it runs in the OS browser window.
 
+## How the desk, the shell and the apps talk to each other
+
+- **Actions** are strings run by `JOS.act(action)`: `open:<app>`, `proj:<slug>`, `folder:<set>`, `film:<id>`, `films:<view>`, `case:<slug>`, `about:<profile|education|experience>`, `site`, `desk`, `lock`, `theme`, `wall[:id]`. Anything with `data-act="…"` inside `#screen` runs one.
+- **Objects on the desk** call `window.__desk.enter({ open: action })`. `desk:entered` then carries `detail.open`, and the shell runs that action once the desktop is unlocked. Without `open`, it is a normal log in.
+- **The PC power button** calls `window.__os.power(on)`: `false` turns the monitor black, `true` replays the boot screen. The OS itself keeps its state.
+- **Keys at the desk**: Enter or Space logs in. Other keys only move the keys of the 3D keyboard.
+- **An app** is `JOS.apps[id] = { name, w, h, init(body, win), show?(win, options), menu?, state?(win) }`. `menu` is a list of `{ label, act }` or `{ label, run(win), key? }` for the File menu while the app is in front. `state(win)` returns a small JSON value, and `show(win, thatValue)` must be able to restore it: this is how the session comes back. A window may set `win._back()` (returns true when it handled going back), `win._pause()` and `win._close()`.
+- **Sound**: whoever starts playing sends `joelito:pause-media`, so music and film never overlap.
+
 ## Links that must keep working
 
 - `site.html#home #work #building #more #films #about #experience #skills #contact` and every `#p-…` anchor.
@@ -60,4 +69,4 @@ A project:
 
 ## Preferences (localStorage, always in try/catch)
 
-`theme` (`dark` or `light`), `cinema.*` (progress, favorites, captions, volume), `osWall`, `osAccent`, `osMotion`, `osSound`, `osQuality`, `joelito.activity`.
+`theme` (`dark` or `light`), `cinema.*` (progress, favorites, captions, volume), `osWall`, `osDock`, `osSession`, `osIcons`, `deskLamp`, `osAccent`, `osMotion`, `osSound`, `osQuality`, `joelito.activity`.
