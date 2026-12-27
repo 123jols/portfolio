@@ -23,7 +23,10 @@
 
 <div class="room" id="room">
   <!-- desk:start (owned by assets/desk) -->
-  <div class="desk-stage" id="deskStage" aria-hidden="true"></div>
+  <div class="desk-stage" id="deskStage" aria-hidden="true"><picture>
+    <source media="(max-aspect-ratio: 85/100)" type="image/webp" srcset="assets/desk/poster-port-600.webp 600w, assets/desk/poster-port-1100.webp 1100w" sizes="max(100vw, 50vh)">
+    <img src="assets/desk/poster-land-1600.webp" srcset="assets/desk/poster-land-1600.webp 1600w, assets/desk/poster-land-2560.webp 2560w" sizes="max(100vw, 178vh)" alt="" fetchpriority="high" draggable="false">
+  </picture></div>
   <!-- desk:end -->
   <div class="screen" id="screen">
       <!-- wallpaper -->
@@ -186,8 +189,9 @@
     </div>
   <!-- desk-ui:start (owned by assets/desk) -->
   <div class="desk-ui" id="deskUi">
-    <button type="button" id="deskEnter">Log in</button>
     <a href="site.html">View portfolio</a>
+    <button type="button" id="deskSkip">Skip intro</button>
+    <button type="button" id="deskEnter">Log in</button>
   </div>
   <!-- desk-ui:end -->
 </div>
