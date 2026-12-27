@@ -51,19 +51,8 @@
   $('#folders').innerHTML = FOLDERS.map(([k, n, a]) => `<button class="fo f-${k}" data-act="${a}">${I.folder[k]}<span>${n}</span></button>`).join('') +
     dockApps.filter(id => !PHONE_DOCK.includes(id)).map(id => icon(id, I.app[id], `<span>${nameOf(id)}</span>`, `class="fo ph" data-app="${id}"`)).join('');
   const dock = $('#dock');
-  dock.innerHTML = '<i class="dbg"></i>' + dockApps.map(id => icon(id, I.app[id], `<span class="tip">${nameOf(id)}</span>`, `class="dk${PHONE_DOCK.includes(id) ? '' : ' wide'}" data-app="${id}" aria-label="${nameOf(id)}${id === 'github' ? ', opens in a new tab' : ''}"`)).join('');
-  // Magnification moves icons with transforms only, so nothing is laid out again.
-  const dks = $$('.dk', dock), bg = $('.dbg', dock);
-  const flat = () => { dock.classList.remove('mag'); dks.forEach(d => { d.style.transform = ''; }); bg.style.inset = ''; };
-  dock.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || calm() || isPhone()) return;
-    const box = dock.getBoundingClientRect(), k = dks.map(d => { const c = box.left + d.offsetLeft + d.offsetWidth / 2; return .38 * Math.pow(Math.max(0, Math.cos(Math.min(1, Math.abs(e.clientX - c) / 150) * Math.PI / 2)), 1.6); });
-    const add = k.map((v, i) => v * dks[i].offsetWidth), total = add.reduce((a, b) => a + b, 0); let run = -total / 2;
-    dock.classList.add('mag');
-    dks.forEach((d, i) => { d.style.transform = `translateX(${(run + add[i] / 2).toFixed(2)}px) scale(${(1 + k[i]).toFixed(3)})`; run += add[i]; });
-    bg.style.inset = `0 ${-total / 2}px`;
-  });
-  dock.addEventListener('pointerleave', flat); addEventListener('resize', flat);
+  dock.innerHTML = '<i class="dbg"></i>' + dockApps.map(id => icon(id, `<span class="ic"><span class="hop">${I.app[id]}</span></span>`, `<span class="tip">${nameOf(id)}</span>`, `class="dk${PHONE_DOCK.includes(id) ? '' : ' wide'}" data-app="${id}" aria-label="${nameOf(id)}${id === 'github' ? ', opens in a new tab' : ''}"`)).join('');
+  const dks = $$('.dk', dock); JOS.dock(dock);
   dock.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], v = dks.filter(x => x.offsetWidth); if (d) { e.preventDefault(); v[(v.indexOf(e.target) + d + v.length) % v.length].focus(); } });
 
   // ---------- widgets ----------

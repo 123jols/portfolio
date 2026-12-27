@@ -77,7 +77,7 @@
           <span class="ctl"><button class="tbb" data-w="min" aria-label="Minimize">${I.ui.min}</button><button class="tbb" data-w="max" aria-label="Maximize">${I.ui.max}</button><button class="tbb x" data-w="close" aria-label="Close">${I.ui.close}</button></span></header>
         <div class="wb"></div>${['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map(d => `<i class="rz ${d}" data-d="${d}"></i>`).join('')}`;
       wins[id] = w; layer.appendChild(w); place(w, a); wire(w); a.init($('.wb', w), w); step();
-      play(w, [{ opacity: 0, transform: 'translateY(14px) scale(.965)' }, { opacity: 1, transform: 'none' }], isPhone() ? 260 : 340);
+      play(w, isPhone() || !dockIcon(id) ? [{ opacity: 0, transform: 'translateY(14px) scale(.965)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: towards(w, id) }, { opacity: 1, offset: .55 }, { opacity: 1, transform: 'none' }], isPhone() ? 260 : 400);
       JOS.sound('open'); mark(id); focus(w);
     } else if (w.hidden) restore(w); else focus(w);
     a.show && a.show(w, opt);
