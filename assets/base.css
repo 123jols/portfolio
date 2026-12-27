@@ -1,0 +1,25 @@
+/* Shared tokens and fonts for index.html (Joelito OS) and site.html (classic portfolio). */
+@font-face{font-family:'Instrument Sans';src:url(fonts/instrument-sans.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Sans';src:url(fonts/instrument-sans-ext.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'IBM Plex Mono';src:url(fonts/ibm-plex-mono.woff2) format('woff2');font-weight:400;font-display:swap}
+
+:root{
+  /* palette */
+  --white:#F7F6F3; --carbon:#111113; --crimson:#C8102E; --crimson-lit:#F0475F; --graphite:#29292D; --silver:#A3A3A3; --night:#101011;
+  /* semantic, light */
+  --bg:var(--white); --surface:#FFFFFF; --sunk:#EFEDE8;
+  --ink:var(--carbon); --ink-2:#55545A; --ink-3:#6F6E73;
+  --line:rgba(17,17,19,.13); --accent:var(--crimson); --on-accent:#fff;
+  --sans:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  /* motion */
+  --ease:cubic-bezier(.22,.7,.2,1); --ease-io:cubic-bezier(.65,0,.25,1);
+  --t-micro:160ms; --t-button:200ms; --t-window:340ms; --t-project:520ms;
+  color-scheme:light;
+}
+.dark{
+  --bg:var(--night); --surface:#18181A; --sunk:#0B0B0C;
+  --ink:#F1F0ED; --ink-2:#B4B3B0; --ink-3:#969593;
+  --line:rgba(255,255,255,.13); --accent:var(--crimson-lit); --on-accent:#111113;
+  color-scheme:dark;
+}
