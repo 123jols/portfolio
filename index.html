@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Joelito OS · Joelito Laurente</title>
-<meta name="description" content="Joelito Laurente's portfolio as a desktop: open projects, a terminal, mail and the full site inside a monitor.">
+<meta name="description" content="Joelito Laurente's portfolio as a desktop: open projects, watch films, use a terminal and mail, all inside a monitor.">
 <meta property="og:title" content="Joelito OS · Joelito Laurente">
 <meta property="og:description" content="My portfolio as a desktop: open my projects, try the terminal, or send me a message.">
 <meta property="og:image" content="assets/me.webp">
@@ -13,7 +13,8 @@
 <script>try{if(!/[?&]open/.test(location.search)&&window.WebGLRenderingContext)document.documentElement.classList.add('pre')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600&family=League+Gothic&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cinema/cinema.css">
 <style>
 :root{
   --c1:#8E0B1C;--c2:#C8102E;--c3:#E4152F;--c4:#FF4D5E;--c5:#FFD9DD;--spring:cubic-bezier(.16,1,.3,1);
@@ -148,6 +149,8 @@ html:not(.dark) :is(.wall.w3,.wall.w6,.wall.w7,.wall.w8)~.desk .wdg{background:r
 @keyframes ddIn{from{opacity:0;transform:translateY(-4px)}}
 .dd .it{display:flex;align-items:center;gap:10px;width:100%;padding:5px 10px;border-radius:6px;text-align:left;font-size:13px;white-space:nowrap}
 .dd .it:hover{background:var(--c3);color:#fff}
+.dd .it img{flex:none}
+#filmMenu{width:max-content}
 .dd .it .k{margin-left:auto;color:var(--text2);font-size:12px}.dd .it:hover .k{color:rgba(255,255,255,.8)}
 .dd .it img{width:22px;height:22px;border-radius:5px;object-fit:cover;object-position:top}
 .dd .it .ph{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:var(--c5);color:var(--c2);font-size:10px;font-weight:800}
@@ -210,6 +213,11 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
 .a-tg{background:linear-gradient(160deg,#FF7A45,#E4152F 55%,#8E0B1C);color:#fff}
 .a-gh{background:linear-gradient(160deg,#2b2b2d,#000);color:#fff}
 .a-theme{background:linear-gradient(160deg,#FFFFFF,#ECE8E9);color:#1A1418}
+.a-cine{background:linear-gradient(160deg,#2a2422,#0c0a09);color:#F2ECE2}
+.a-films{background:linear-gradient(160deg,#FFFFFF,#EBE3DA);color:#8E0B1C}
+.win.kw{background:#0F0D0C}
+.win.kw .tb{background:#0B0908;border-color:rgba(242,236,226,.12)}
+.win.kw .ttl,.win.kw .tb .xb{color:#A89F93}
 .a-web{background:linear-gradient(160deg,#FFFFFF,#F4F1F2);color:var(--c2)}
 
 /* ================= dock ================= */
@@ -516,6 +524,10 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
           <div class="mm"><button id="appName">Finder</button>
             <div class="dd">
               <button class="it" data-act="open:portfolio">Open Portfolio</button>
+              <div class="sep"></div>
+              <div class="hd">Applications</div>
+              <span id="appMenu"></span>
+              <div class="sep"></div>
               <button class="it" data-act="closeTop">Close Window <span class="k">Esc</span></button>
               <button class="it" data-act="closeAll">Close All Windows</button>
             </div>
@@ -531,11 +543,15 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
                 <button class="it" data-act="page:#experience">Journey</button>
                 <button class="it" data-act="page:#skills">Skills</button>
                 <button class="it" data-act="page:#work">Projects</button>
+                <button class="it" data-act="page:#film">Film</button>
                 <button class="it" data-act="page:#contact">Contact</button>
               </div>
             </div>
             <div class="mm"><button>Projects</button>
               <div class="dd wide" id="projMenu"></div>
+            </div>
+            <div class="mm"><button>Films</button>
+              <div class="dd wide" id="filmMenu"></div>
             </div>
             <div class="mm"><button>Wallpaper</button>
               <div class="dd wp">
@@ -594,6 +610,8 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
         <div class="icons" id="icons">
           <button class="dicon" data-app="portfolio"><span class="ap a-port" data-ico="port"></span><span>Safari</span></button>
           <button class="dicon" data-app="projects"><span class="ap a-proj" data-ico="proj"></span><span>Projects</span></button>
+          <button class="dicon" data-app="cinema"><span class="ap a-cine" data-ico="cine"></span><span>Cinema</span></button>
+          <button class="dicon" data-app="cinema" data-view="all"><span class="ap a-films" data-ico="films"></span><span>Films</span></button>
           <button class="dicon" data-app="terminal"><span class="ap a-term" data-ico="term"></span><span>Terminal</span></button>
           <button class="dicon" data-app="mail"><span class="ap a-mail" data-ico="mail"></span><span>Mail</span></button>
           <button class="dicon" data-app="about"><span class="ap a-about" data-ico="about"></span><span>About Me</span></button>
@@ -606,6 +624,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
       <nav class="dock" id="dock" aria-label="Dock">
         <button class="dk" data-app="portfolio"><span class="ap a-port" data-ico="port"></span><span class="tip">Safari · my portfolio</span></button>
         <button class="dk" data-app="projects"><span class="ap a-proj" data-ico="proj"></span><span class="tip">Projects</span></button>
+        <button class="dk" data-app="cinema"><span class="ap a-cine" data-ico="cine"></span><span class="tip">Cinema</span></button>
         <button class="dk" data-app="terminal"><span class="ap a-term" data-ico="term"></span><span class="tip">Terminal</span></button>
         <button class="dk" data-app="mail"><span class="ap a-mail" data-ico="mail"></span><span class="tip">Mail</span></button>
         <button class="dk dhide" data-app="about"><span class="ap a-about" data-ico="about"></span><span class="tip">About Me</span></button>
@@ -680,6 +699,11 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   </div></div>
 </div></template>
 
+<template id="t-cinema"><div class="win kw" data-id="cinema">
+  <div class="tb"><div class="lights"><button class="c" aria-label="Close">×</button><button class="n" aria-label="Minimize">−</button><button class="x" aria-label="Zoom">+</button></div><span class="ttl">Cinema</span></div>
+  <div class="wb"><div class="cine"></div></div>
+</div></template>
+
 <template id="t-terminal"><div class="win tw" data-id="terminal">
   <div class="tb"><div class="lights"><button class="c" aria-label="Close">×</button><button class="n" aria-label="Minimize">−</button><button class="x" aria-label="Zoom">+</button></div><span class="ttl">joelito — zsh</span></div>
   <div class="wb"><div class="term"></div></div>
@@ -707,13 +731,17 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
       <dt>School</dt><dd>ACLC College of Mandaue</dd>
       <dt>Location</dt><dd>Cebu, Philippines (GMT+8)</dd>
       <dt>Projects</dt><dd>8 built · 3 with a team</dd>
-      <dt>Focus</dt><dd>UI/UX design · Software engineering</dd>
+      <dt>Films</dt><dd>Short films and explainers, in Cinema</dd>
+      <dt>Focus</dt><dd>UI/UX design · Software engineering · AI video</dd>
       <dt>Status</dt><dd>Open to internships 🟢</dd>
     </dl>
     <div class="acts" style="justify-content:center"><button class="btn red" data-act="open:portfolio">View portfolio</button><button class="btn ghost" data-act="open:mail">Contact</button></div>
   </div></div>
 </div></template>
 
+<script src="data/films.js"></script>
+<script src="assets/cinema/cinema.js"></script>
+<script src="assets/cinema/os-cinema.js"></script>
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -728,6 +756,8 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   const ICO = {
     port: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="9.2" stroke-width="1.6"/><path d="M12 3.6v1.6M12 18.8v1.6M3.6 12h1.6M18.8 12h1.6M6.1 6.1l1 1M16.9 16.9l1 1M6.1 17.9l1-1M16.9 7.1l1-1" stroke-width="1.2" opacity=".55"/><path d="m16.2 7.8-5.6 2.8L7.8 16.2l5.6-2.8z" fill="currentColor" stroke="none"/><path d="m16.2 7.8-2.8 5.6-2.8-2.8z" fill="#1A1418" stroke="none"/></svg>',
     proj: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" opacity=".9"/></svg>',
+    cine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.500" y="5" width="19" height="14" rx="1.600"/><path d="M6.500 5v14M17.500 5v14" /><path d="M2.500 9.700h4M2.500 14.300h4M17.500 9.700h4M17.500 14.300h4" stroke-width="1.300"/><path d="M10.200 9.300v5.400l4.300-2.700z" fill="#E4152F" stroke="none"/></svg>',
+    films: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/><path d="M10 10.300v5.400l4.500-2.700z" fill="#fff"/></svg>',
     term: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 4 4-4 4M12 17h7"/></svg>',
     mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
     about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>',
@@ -776,6 +806,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   const APPS = {
     portfolio: { name: 'Safari', w: .84, h: .88 },
     projects: { name: 'Projects', w: .66, h: .76 },
+    cinema: { name: 'Cinema', w: .8, h: .9, minW: 560 },
     terminal: { name: 'Terminal', w: .52, h: .58 },
     mail: { name: 'Mail', w: .44, h: .74 },
     about: { name: 'About Me', w: .3, h: .7, minW: 340 }
@@ -789,7 +820,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   }
   addEventListener('storage', e => { if (e.key === 'theme') setTheme(e.newValue === 'dark'); });
   // bridge the site (site.html) talks to when it runs inside the monitor
-  const SEC = { home: '', about: '/about', experience: '/journey', skills: '/skills', work: '/projects', contact: '/contact' };
+  const SEC = { home: '', about: '/about', experience: '/journey', skills: '/skills', work: '/projects', film: '/film', contact: '/contact' };
   window.__joelitoOS = {
     act: a => act(a),
     theme: d => setTheme(d, false),
@@ -853,7 +884,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
     return w;
   }
   function closeWin(w) {
-    const id = w.dataset.id; w.classList.add('closing'); setRun(id, false);
+    const id = w.dataset.id; w._leave && w._leave(); w.classList.add('closing'); setRun(id, false);
     delete wins[id];
     setTimeout(() => { w.remove(); focusWin(topWin()); }, 260);
   }
@@ -863,7 +894,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
     const xb = document.createElement('button'); xb.className = 'xb'; xb.type = 'button'; xb.setAttribute('aria-label', 'Close window'); xb.textContent = '×';
     xb.onclick = e => { e.stopPropagation(); closeWin(w); };
     tb.appendChild(xb);
-    $('.lights .n', w).onclick = e => { e.stopPropagation(); w.classList.add('min'); focusWin(topWin()); };
+    $('.lights .n', w).onclick = e => { e.stopPropagation(); w._pause && w._pause(); w.classList.add('min'); focusWin(topWin()); };
     $('.lights .x', w).onclick = e => { e.stopPropagation(); w.classList.toggle('max'); };
     w.addEventListener('pointerdown', () => focusWin(w), true);
     tb.addEventListener('dblclick', e => { if (!e.target.closest('button,a,form,.tab')) w.classList.toggle('max'); });
@@ -1024,7 +1055,8 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
         <button class="btn ghost" data-page="#${PID[i]}">See it on my website →</button></div></div>`;
       main.scrollTop = 0;
     };
-    side.addEventListener('click', e => { const b = e.target.closest('button'); if (b) grid(b.dataset.k); });
+    if (FILMS.length) side.insertAdjacentHTML('beforeend', '<button data-films><i style="background:#1A1418;box-shadow:0 0 0 1px var(--text2)"></i>Films</button>');
+    side.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('films' in b.dataset) return act('films:all'); grid(b.dataset.k); });
     main.addEventListener('click', e => {
       const c = e.target.closest('.pcard'); if (c) return detail(+c.dataset.i);
       if (e.target.closest('[data-back]')) return grid(w._k || 'all');
@@ -1033,6 +1065,18 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
     w._grid = grid; w._detail = detail; grid('all');
   };
   AFTER.projects = (w, o) => { if (o.proj != null) w._detail(o.proj); };
+
+  // ---------- app: cinema (assets/cinema/os-cinema.js, films from data/films.js) ----------
+  const FILMS = window.CinemaApp ? CinemaApp.films : [];
+  if (!FILMS.length) $$('[data-app=cinema]').forEach(b => b.remove());
+  INIT.cinema = w => {
+    const app = CinemaApp.mount($('.cine', w), { active: () => topWin() === w && !spot.classList.contains('on') && lk.classList.contains('out') });
+    w._cinema = app; w._pause = app.pause; w._leave = app.destroy;
+  };
+  AFTER.cinema = (w, o) => { if (o.view) w._cinema.show(o.view); if (o.film) w._cinema.watch(o.film); if (o.study) w._cinema.study(o.study); };
+  $('#filmMenu').innerHTML = FILMS.length ? '<button class="it" data-act="open:cinema">Open Cinema</button><button class="it" data-act="films:favs">Favorites</button><button class="it" data-act="films:watching">Continue Watching</button><div class="sep"></div><div class="hd">Watch</div>' +
+    FILMS.map(f => `<button class="it" data-act="watch:${f.id}"><img src="${f.thumb}" alt="" loading="lazy"><span>${esc(f.title)} <small>· ${esc(f.genre)}</small></span></button>`).join('') : '<div class="hd">No films yet</div>';
+  $('#appMenu').innerHTML = Object.entries(APPS).filter(([id]) => id !== 'cinema' || FILMS.length).map(([id, a]) => `<button class="it" data-act="open:${id}">${a.name}</button>`).join('');
 
   // ---------- app: terminal ----------
   INIT.terminal = w => {
@@ -1048,6 +1092,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
       help: () => ['<span class="w">Commands</span>',
         '  <span class="y">whoami</span>      who is this guy', '  <span class="y">about</span>       a short intro', '  <span class="y">projects</span>    list my projects  (alias: ls)',
         '  <span class="y">open</span> &lt;n&gt;    open a project, e.g. <span class="d">open 1</span> or <span class="d">open portfolio</span>',
+        '  <span class="y">cinema</span>      open my film library', '  <span class="y">films</span>       list my films  (alias: filmography)', '  <span class="y">watch</span> &lt;n&gt;   play a film, e.g. <span class="d">watch 1</span> or <span class="d">watch penguin</span>',
         '  <span class="y">skills</span>      what I work with', '  <span class="y">neofetch</span>    system info, Joelito edition', '  <span class="y">contact</span>     how to reach me',
         '  <span class="y">github</span>      open my GitHub', '  <span class="y">date</span>        time in Cebu', '  <span class="y">theme</span>       toggle light / dark',
         '  <span class="y">clear</span>       clear the screen', '  <span class="d">psst… try</span> <span class="y">sudo hire-me</span>'],
@@ -1058,7 +1103,10 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
         '<span class="w">Backend</span>    Node.js · Express · Supabase · PostgreSQL · MongoDB · Prisma · Python',
         '<span class="w">AI / ML</span>    Gemini · Claude · OpenAI · TensorFlow · MediaPipe · OpenCV',
         '<span class="w">Mobile</span>     Capacitor · PWA · Leaflet · MapLibre · Web Speech',
-        '<span class="w">DevOps</span>     Vercel · Cloudflare · Docker · Tailscale · PowerShell'],
+        '<span class="w">DevOps</span>     Vercel · Cloudflare · Docker · Tailscale · PowerShell',
+        '<span class="w">AI video</span>   Claude · Three.js · WebGL · Python · FFmpeg · ElevenLabs'],
+      cinema: () => { openApp('cinema'); return ['opening Cinema…']; },
+      films: () => FILMS.map((f, i) => `  <span class="p">${String(i + 1).padStart(2, ' ')}</span>  <span class="w">${esc(f.title.padEnd(38, ' '))}</span><span class="d">${Cinema.clock(f.duration)}  ${esc(f.genre)}</span>`).concat(['', '<span class="d">type</span> <span class="y">watch 1</span> <span class="d">to play one</span>']),
       neofetch: () => ['<span class="u">     ██╗██╗     </span>  <span class="u">joelito</span>@<span class="u">cebu</span>',
         '<span class="u">     ██║██║     </span>  ----------------',
         '<span class="u">     ██║██║     </span>  <span class="w">OS</span>: Joelito OS 21.0 (Curiosity)',
@@ -1077,7 +1125,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
       exit: () => { closeWin(w); return []; },
       'sudo hire-me': () => { setTimeout(() => { const m = openApp('mail'); $('#mSub', m).value = 'Internship opportunity'; }, 900); return ['[sudo] password for recruiter: ********', '<span class="g">✔ access granted.</span> opening a message to Joelito…']; }
     };
-    CMDS.ls = CMDS.projects;
+    CMDS.ls = CMDS.projects; CMDS.filmography = CMDS.films;
     const run = raw => {
       const cmd = raw.trim(); line(`${PROMPT} ${esc(cmd)}`);
       if (!cmd) return;
@@ -1090,6 +1138,11 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
         if (P[i]) { openApp('projects', { proj: i }); return line(`opening <span class="w">${esc(P[i].n)}</span>…`); }
         return line('<span class="d">usage: open &lt;number | name | portfolio&gt;</span>');
       }
+      if (c.toLowerCase() === 'watch') {
+        const n = parseInt(arg, 10), f = !arg ? FILMS[0] : /^\d+$/.test(arg) ? FILMS[n - 1] : FILMS.find(x => (x.title + ' ' + x.id).toLowerCase().includes(arg));
+        if (!f) return line('<span class="d">no film like that. Type</span> <span class="y">films</span> <span class="d">to see them all</span>');
+        openApp('cinema', { film: f.id }); return line(`playing <span class="w">${esc(f.title)}</span>…`);
+      }
       const f = CMDS[cmd.toLowerCase()] || CMDS[c.toLowerCase()];
       if (f) f().forEach(line); else line(`zsh: command not found: ${esc(c)} <span class="d">— type</span> <span class="y">help</span>`);
       term.scrollTop = term.scrollHeight;
@@ -1098,7 +1151,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
       if (e.key === 'Enter') { run(inp.value); inp.value = ''; term.scrollTop = term.scrollHeight; }
       else if (e.key === 'ArrowUp') { if (hi > 0) inp.value = hist[--hi]; e.preventDefault(); }
       else if (e.key === 'ArrowDown') { inp.value = hi < hist.length - 1 ? hist[++hi] : (hi = hist.length, ''); e.preventDefault(); }
-      else if (e.key === 'Tab') { e.preventDefault(); const m = Object.keys(CMDS).concat('open', 'echo').find(k => k.startsWith(inp.value)); if (m) inp.value = m; }
+      else if (e.key === 'Tab') { e.preventDefault(); const m = Object.keys(CMDS).concat('open', 'echo', 'watch').find(k => k.startsWith(inp.value)); if (m) inp.value = m; }
       else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); CMDS.clear(); }
     });
     ['Last login: today on console', '<span class="w">Welcome to Joelito OS</span> — type <span class="y">help</span> to see what I can do.', ''].forEach(line);
@@ -1138,6 +1191,8 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
     const [k, v] = a.split(/:(.*)/s);
     if (k === 'open') return openApp(v);
     if (k === 'proj') return openApp('projects', { proj: +v });
+    if (k === 'watch') return openApp('cinema', { film: v });
+    if (k === 'films') return openApp('cinema', { view: v });
     if (k === 'page') return openApp('portfolio', { hash: v });
     if (k === 'theme') return setTheme(!document.documentElement.classList.contains('dark'), true);
     if (k === 'wall') { setWall(v ? +v : wallI + 1); if (!v) toast('Wallpaper: ' + WNAMES[wallI], 'Pick any wallpaper from the Wallpaper menu.'); return; }
@@ -1167,7 +1222,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   // desktop icons: click selects, double-click (or tap on phones) opens
   $('#icons').addEventListener('click', e => {
     const i = e.target.closest('.dicon'); $$('.dicon').forEach(x => x.classList.toggle('sel', x === i));
-    if (i && i.dataset.app && (isPhone() || e.detail >= 2)) openApp(i.dataset.app);
+    if (i && i.dataset.app && (isPhone() || e.detail >= 2 || e.detail === 0)) openApp(i.dataset.app, { view: i.dataset.view });
   });
   desk.addEventListener('pointerdown', e => { if (e.target === desk) $$('.dicon').forEach(x => x.classList.remove('sel')); });
   desk.addEventListener('contextmenu', e => {
@@ -1191,9 +1246,10 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   // spotlight search
   const spot = $('#spot'), sq = $('#sq'), sres = $('#sres');
   const ITEMS = [
-    ...Object.entries(APPS).map(([id, a]) => ({ n: a.name, k: 'App', ic: { portfolio: 'port', projects: 'proj', terminal: 'term', mail: 'mail', about: 'about' }[id], cls: { portfolio: 'a-port', projects: 'a-proj', terminal: 'a-term', mail: 'a-mail', about: 'a-about' }[id], go: () => openApp(id) })),
+    ...Object.entries(APPS).map(([id, a]) => ({ n: a.name, k: 'App', ic: { portfolio: 'port', projects: 'proj', terminal: 'term', mail: 'mail', about: 'about', cinema: 'cine' }[id], cls: { portfolio: 'a-port', projects: 'a-proj', terminal: 'a-term', mail: 'a-mail', about: 'a-about', cinema: 'a-cine' }[id], go: () => openApp(id) })),
     ...P.map((p, i) => ({ n: p.n, k: p.c, img: p.img[0], go: () => openApp('projects', { proj: i }) })),
-    ...[['About me', '#about'], ['Journey', '#experience'], ['Skills', '#skills'], ['Projects on the website', '#work'], ['Contact', '#contact']].map(([n, h]) => ({ n, k: 'Website section', ic: 'port', cls: 'a-port', go: () => act('page:' + h) })),
+    ...FILMS.map(f => ({ n: f.title, k: 'Film · ' + f.genre, img: f.thumb, go: () => openApp('cinema', { film: f.id }) })),
+    ...[['About me', '#about'], ['Journey', '#experience'], ['Skills', '#skills'], ['Projects on the website', '#work'], ['Film on the website', '#film'], ['Contact', '#contact']].map(([n, h]) => ({ n, k: 'Website section', ic: 'port', cls: 'a-port', go: () => act('page:' + h) })),
     { n: 'Toggle dark mode', k: 'Action', ic: 'theme', cls: 'a-theme', go: () => act('theme') },
     { n: 'GitHub', k: 'Link', ic: 'gh', cls: 'a-gh', go: () => window.open(GH, '_blank', 'noopener') },
     { n: 'TransitGo live app', k: 'Link', ic: 'tg', cls: 'a-tg', go: () => window.open('https://transitgo-ashy.vercel.app', '_blank', 'noopener') },
@@ -1202,7 +1258,7 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   let sSel = 0, sList = [];
   const renderSpot = () => {
     const q = sq.value.trim().toLowerCase();
-    sList = q ? ITEMS.filter(i => (i.n + ' ' + i.k).toLowerCase().includes(q)).slice(0, 8) : ITEMS.slice(0, 6);
+    sList = q ? ITEMS.filter(i => (i.n + ' ' + i.k).toLowerCase().includes(q)).slice(0, 8) : ITEMS.slice(0, 7);
     sSel = Math.min(sSel, Math.max(0, sList.length - 1));
     sres.innerHTML = sList.map((i, n) => `<button class="sr ${n === sSel ? 'on' : ''}" data-n="${n}">${i.img ? `<img src="${i.img}" alt="">` : `<span class="ap ${i.cls || 'a-proj'}">${ICO[i.ic] || ''}</span>`}<span>${esc(i.n)}</span><small>${esc(i.k)}</small></button>`).join('');
   };
@@ -1236,9 +1292,9 @@ html:not(.dark) .wall.w2~.desk .dicon,html:not(.dark) .wall.w5~.desk .dicon,html
   function unlock() {
     if (lk.classList.contains('out')) return;
     lk.classList.add('out');
-    if (!unlocked) { unlocked = true; setTimeout(() => toast('Welcome to Joelito OS 👋', isPhone() ? 'Tap Safari to see my portfolio, or try Terminal and type “help”.' : 'Open Safari in the dock to see my portfolio, or try Terminal → type “help”.'), 1300); }
+    if (!unlocked) { unlocked = true; setTimeout(() => toast('Welcome to Joelito OS 👋', isPhone() ? 'Tap Safari to see my portfolio, or Cinema to watch my films.' : 'Open Safari in the dock for my portfolio, Cinema for my films, or Terminal and type “help”.'), 1300); }
   }
-  function lock() { lk.classList.remove('out'); setTimeout(() => lk.focus(), 50); }
+  function lock() { Object.values(wins).forEach(w => w._pause && w._pause()); lk.classList.remove('out'); setTimeout(() => lk.focus(), 50); }
   lk.addEventListener('click', unlock);
   addEventListener('keydown', e => { if (!lk.classList.contains('out')) { e.preventDefault(); isFull() ? unlock() : enter(); } });
 

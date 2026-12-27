@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Joelito Laurente · IT Student & Aspiring UI/UX Designer</title>
-<meta name="description" content="Portfolio of Joelito Laurente, IT student at ACLC College of Mandaue, learning by building: TransitGo, SignBridge, BAI Network Monitor and more.">
+<meta name="description" content="Portfolio of Joelito Laurente, IT student at ACLC College of Mandaue, learning by building: apps like TransitGo and SignBridge, interface design, and films made with code and AI.">
 <meta property="og:title" content="Joelito Laurente · Portfolio">
-<meta property="og:description" content="IT student learning by building. Projects, skills and contact.">
+<meta property="og:description" content="IT student learning by building. Projects, films, skills and contact.">
 <meta property="og:image" content="assets/me.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>try{if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&family=League+Gothic&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/cinema/cinema.css">
 <style>
 /* ================= tokens ================= */
 :root{
@@ -392,6 +393,7 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
   .pill{position:static;transform:none;margin-right:auto}
   .pill a{padding:8px 11px;font-size:13px}
   .pill a.xs{display:none}
+  .pill .ind,.pill .beam{pointer-events:none}
   .theme{width:42px;height:42px}
   .pg{grid-template-columns:1fr}
   .tl{padding-left:32px}.tl .dot{left:-28px}.tl::before,.tl .fill{left:7px}
@@ -406,7 +408,9 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
   .tile{padding:20px}.stat{padding:1.5px}.t-intro,.t-quote,.t-cta{padding:24px}
   .stat>div{padding:16px}
 }
-@media (max-width:380px){.pill a{padding:8px 9px}}
+@media (max-width:430px){.pill a{padding:8px 8px;font-size:12.5px}}
+@media (max-width:380px){.pill a{padding:8px 6px}.pill .cv{display:none}}
+@media (max-width:340px){.pill a{padding:8px 4px;font-size:12px}.top .wrap{padding:0 12px}}
 @media (max-width:520px){.pdl small{display:none}.pdl img,.pdl .tx{width:32px;height:32px}.pdl b{font-size:12.5px}.pdrop .os small{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -445,6 +449,7 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
           <a class="all" href="#work">See all projects <span>→</span></a>
         </div>
       </div>
+      <a href="#film">Film</a>
       <a href="#contact">Contact</a>
     </nav>
     <button class="theme" id="theme" type="button" aria-label="Toggle dark mode">
@@ -463,9 +468,9 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
         <span class="status e" style="--d:.1s"><i></i>Open to internships <span>· Cebu, PH</span></span>
         <h1 class="h1 e" style="--d:.2s" aria-label="Hi, I'm Joelito. I learn by building.">
           <span class="ln" aria-hidden="true">Hi, I'm <span class="hn">Joelito</span>.</span>
-          <span class="ln" aria-hidden="true">I learn by</span><span class="rot" id="rot" aria-hidden="true"><span class="on">building.</span><span>designing.</span><span>breaking things.</span><span>shipping.</span><span>asking why.</span></span>
+          <span class="ln" aria-hidden="true">I learn by</span><span class="rot" id="rot" aria-hidden="true"><span class="on">building.</span><span>designing.</span><span>breaking things.</span><span>shipping.</span><span>filming.</span><span>asking why.</span></span>
         </h1>
-        <p class="intro e" style="--d:.35s">IT student at <b>ACLC College of Mandaue</b> and aspiring <b>UI/UX designer &amp; software engineer</b>. I turn curious ideas into apps people actually use, from Cebu transit to sign language.</p>
+        <p class="intro e" style="--d:.35s">IT student at <b>ACLC College of Mandaue</b> and aspiring <b>UI/UX designer &amp; software engineer</b>. I turn curious ideas into apps people actually use, and I make <b>films with code and AI</b>.</p>
         <div class="hcta e" style="--d:.45s">
           <a href="#work" class="btn pri">View my work <span class="ar">→</span></a>
           <a href="#contact" class="btn sec">Let's talk</a>
@@ -635,13 +640,25 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
     </div>
   </section>
 
+  <!-- ============ DISCIPLINES ============ -->
+  <section class="s" id="disciplines" aria-labelledby="disc-t">
+    <div class="wrap">
+      <div class="sh"><div><h2 class="title rv" id="disc-t">Three ways I <em>make</em> things.</h2></div></div>
+      <ul class="cx-disc">
+        <li class="rv"><a href="#work"><span class="im"><img src="assets/bai0.webp" alt="BAI Network Monitor dashboard" loading="lazy"></span><h3><span class="n">01</span>Software Engineering</h3><p>Transit routes, sign language, network monitors. Apps that solve a problem near me.</p></a></li>
+        <li class="rv" style="--d:.08s"><a href="#p-lowtide"><span class="im"><img src="assets/lt-d.webp" alt="Low Tide storefront" loading="lazy"></span><h3><span class="n">02</span>UI/UX and Interactive Design</h3><p>Storefronts, dashboards, 3D and AR. Interfaces that feel good to use.</p></a></li>
+        <li class="rv" style="--d:.16s"><a href="#film"><span class="im"><img src="assets/films/hospital/thumb.webp" alt="Frame from the short film Hospital" loading="lazy"></span><h3><span class="n">03</span>AI Video Engineering and Filmmaking</h3><p>Short films and explainers, written, animated and rendered with code and AI.</p></a></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- ============ SKILLS ============ -->
   <section class="s" id="skills">
     <div class="wrap">
       <div class="sh">
         <div><span class="kick rv">Skills</span><h2 class="title rv" style="--d:.08s">My <em>toolbox</em>.</h2></div>
         <div class="tabs rv" style="--d:.16s" aria-label="Filter skills" id="tabs">
-          <button class="on" data-f="all">All</button><button data-f="fe">Frontend</button><button data-f="be">Backend</button><button data-f="ai">AI &amp; ML</button><button data-f="mo">Mobile &amp; Maps</button><button data-f="ops">DevOps</button>
+          <button class="on" data-f="all">All</button><button data-f="fe">Frontend</button><button data-f="be">Backend</button><button data-f="ai">AI &amp; ML</button><button data-f="mo">Mobile &amp; Maps</button><button data-f="ops">DevOps</button><button data-f="cv">Creative Tech &amp; AI Video</button>
         </div>
       </div>
       <div class="skg rv" style="--d:.2s" id="skg"></div>
@@ -708,6 +725,12 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
     </div>
   </section>
 
+  <!-- ============ FILM ============ -->
+  <section class="cx-film" id="film" aria-labelledby="film-title">
+    <div data-film-section></div>
+    <noscript><p style="padding:80px 20px;text-align:center">The film library needs JavaScript. You can still watch <a href="assets/films/hospital/film.mp4"><u>the featured film</u></a>.</p></noscript>
+  </section>
+
   <!-- ============ CONTACT ============ -->
   <section id="contact">
     <div class="wrap">
@@ -731,10 +754,13 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
 <footer>
   <div class="wrap">
     <p class="fbig" aria-hidden="true">FROM IDEA TO <span>APP.</span></p>
-    <div class="fbar"><span>© 2026 Joelito Laurente · Cebu, PH</span><nav><a href="#about">About</a><a href="#work">Projects</a><a href="index.html" target="_top" class="os-only-out">Joelito OS 🖥</a><a href="#home">Back to top ↑</a></nav></div>
+    <div class="fbar"><span>© 2026 Joelito Laurente · Cebu, PH</span><nav><a href="#about">About</a><a href="#work">Projects</a><a href="#film">Film</a><a href="index.html" target="_top" class="os-only-out">Joelito OS 🖥</a><a href="#home">Back to top ↑</a></nav></div>
   </div>
 </footer>
 
+<script src="data/films.js"></script>
+<script src="assets/cinema/cinema.js"></script>
+<script src="assets/cinema/film-section.js"></script>
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -922,9 +948,11 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
   // skills
   const SK = [['HTML','html','fe'],['CSS','css','fe'],['JavaScript','javascript','fe'],['TypeScript','typescript','fe'],['React','react','fe'],['Next.js','next-js','fe'],['Vite','vite','fe'],['Three.js','three-js','fe'],['PWA','pwa','fe'],
     ['Node.js','node-js','be'],['Express','express','be'],['REST APIs','rest-api','be'],['Supabase','supabase','be'],['PostgreSQL','postgresql','be'],['MongoDB','mongodb','be'],['Prisma','prisma','be'],['SQLite','sqlite','be'],['Python','python','be'],
-    ['Gemini API','google-gemini','ai'],['Claude API','claude-api','ai'],['OpenAI API','openai-api','ai'],['TensorFlow','tensorflow','ai'],['MediaPipe','mediapipe','ai'],['OpenCV','opencv','ai'],['scikit-learn','scikit-learn','ai'],['AI agents','ai-agents','ai'],
+    ['Gemini API','google-gemini','ai'],['Claude','claude-api','ai'],['OpenAI API','openai-api','ai'],['TensorFlow','tensorflow','ai'],['MediaPipe','mediapipe','ai'],['OpenCV','opencv','ai'],['scikit-learn','scikit-learn','ai'],['AI agents','ai-agents','ai'],
     ['Capacitor','capacitor','mo'],['Leaflet','leaflet','mo'],['MapLibre GL','maplibre-gl','mo'],['OpenStreetMap','openstreetmap','mo'],['AR · 3D','ar-3d','mo'],['Web Speech','web-speech','mo'],['PeerJS','peerjs','mo'],
-    ['Vercel','vercel','ops'],['Cloudflare','cloudflare','ops'],['AWS','aws','ops'],['Docker','docker','ops'],['Tailscale','tailscale','ops'],['PowerShell','powershell','ops'],['Network tools','network-tools','ops'],['Sentry','sentry','ops'],['ESLint','eslint','ops']];
+    ['Vercel','vercel','ops'],['Cloudflare','cloudflare','ops'],['AWS','aws','ops'],['Docker','docker','ops'],['Tailscale','tailscale','ops'],['PowerShell','powershell','ops'],['Network tools','network-tools','ops'],['Sentry','sentry','ops'],['ESLint','eslint','ops'],
+    ['FFmpeg','ffmpeg','cv'],['WebGL','webgl','cv'],['Blender','blender','cv'],['GSAP','gsap','cv'],['NumPy audio','numpy','cv'],['ElevenLabs','elevenlabs','cv']];
+  const ALSO_CV = ['Three.js', 'Python', 'Claude']; // already listed above, and used for video too
   const skg = $('#skg');
   skg.innerHTML = SK.map(([n, i, c]) => `<div class="sk" data-c="${c}"><span class="ic" style="--i:url(assets/icons/${i}.svg)"></span>${n}</div>`).join('');
   $('#tabs').addEventListener('click', e => {
@@ -932,7 +960,7 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
     $$('#tabs button').forEach(x => x.classList.toggle('on', x === b));
     let k = 0;
     $$('.sk', skg).forEach(s => {
-      const show = b.dataset.f === 'all' || s.dataset.c === b.dataset.f;
+      const show = b.dataset.f === 'all' || s.dataset.c === b.dataset.f || (b.dataset.f === 'cv' && ALSO_CV.includes(s.textContent));
       s.classList.toggle('off', !show);
       if (show) { s.style.animation = 'none'; s.offsetWidth; s.style.animation = ''; s.style.animationDelay = (k++ * 30) + 'ms'; }
     });
@@ -966,7 +994,7 @@ footer{padding:clamp(60px,8vw,100px) 0 28px;overflow:hidden}
     ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px';
     beam.style.left = (a.offsetLeft + a.offsetWidth * .2) + 'px'; beam.style.width = (a.offsetWidth * .6) + 'px';
   };
-  const map = { home: 'home', about: 'about', experience: 'experience', skills: 'experience', work: 'work', contact: 'contact' };
+  const map = { home: 'home', about: 'about', experience: 'experience', disciplines: 'experience', skills: 'experience', work: 'work', film: 'film', contact: 'contact' };
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) moveTo(links.find(l => l.getAttribute('href') === '#' + map[e.target.id]));
   }), { rootMargin: '-45% 0px -50% 0px' });
