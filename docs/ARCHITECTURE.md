@@ -25,17 +25,19 @@ A project:
 | `longDescription` | Array of paragraphs, the overview |
 | `category`, `projectType` | Category is what a visitor reads ("Fashion studio"). Project type is `personal`, `capstone`, `internship` or `school`. |
 | `collections` | Any of `web`, `mobile`, `ai`, `creative`, `3d`, `team` |
-| `year`, `status` | Status is `In development`, `Live`, `Prototype` or `Complete` |
+| `year`, `status` | Status is `In development`, `Live`, `Prototype` or `Complete`, or `null` when it is not confirmed (nothing is shown) |
 | `featured` | 1 to 5 for the Selected Work order, or `0` |
 | `technologies` | Tool names exactly as spelled in `tools.js` |
 | `alsoUses` | Other technologies worth naming that are not in `tools.js` |
 | `coverImage`, `screenshots` | `{ src, small, alt, w, h, kind, caption }`. `kind` is `desktop`, `phone` or `art`. `small` is a narrow version (about 800px wide). |
 | `tone` | `{ bg, ink, accent }` colours for this project's own presentation |
 | `githubUrl`, `demoUrl`, `demoLabel` | `null` when there is none. Only public, verified addresses. |
-| `updatedAt` | ISO date of the last verified change |
+| `updatedAt` | ISO date of the last verified change, or `null` when it is not known. Sort nulls last. |
 | `focus` | One reviewed sentence for Currently Building. Only for projects that may appear there. |
 | `role`, `problem`, `approach`, `features`, `challenges`, `progress` | Case study text. Leave out what is not known. |
 | `visibility` | `public` or `private` (private: no repository link is shown) |
+
+`films` in the same file fills the AI video and cinema section: `{ slug, title, text, kind, length, w, h, project, src, poster, alt }`. With no entries the section hides itself.
 
 `assets/data/tools.js` sets `window.TOOLS = { categories: [{ id, name, tools: [{ name, icon, core, color }] }], usedIn(name) }`. `core: true` marks the 10 to 12 shown first. `usedIn` returns the projects that list the tool.
 
@@ -52,7 +54,7 @@ A project:
 
 ## Links that must keep working
 
-- `site.html#home #work #building #more #about #experience #skills #contact` and every `#p-…` anchor.
+- `site.html#home #work #building #more #films #about #experience #skills #contact` and every `#p-…` anchor.
 - `site.html?project=<slug>` opens a case study. `site.html?from=os` shows the way back to the OS.
 - `index.html?open` goes straight to the desktop. `index.html?open=<app>` also opens an app.
 

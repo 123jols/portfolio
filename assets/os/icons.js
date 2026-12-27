@@ -2,7 +2,7 @@
 (() => {
   const tile = (bg, art) => `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="${bg}"/>${art}<rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".16"/></svg>`;
   const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const folder = tab => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 17a5 5 0 0 1 5-5h13.5a5 5 0 0 1 3.7 1.6L31.5 17H53a5 5 0 0 1 5 5v26H6z" fill="#B9AE9C"/><rect x="12" y="19" width="40" height="22" rx="2" fill="#FBF9F5"/>${tab}<path d="M4.2 28.600A4 4 0 0 1 8.2 24h47.600a4 4 0 0 1 4 4.600l-2.7 20A5 5 0 0 1 52.1 53H11.900a5 5 0 0 1-5-4.400z" fill="#DDD3C2"/><path d="M8.2 24.500h47.600a3.5 3.5 0 0 1 3.5 3.7" fill="none" stroke="#fff" stroke-opacity=".6"/></svg>`;
+  const folder = tab => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 17a5 5 0 0 1 5-5h13.5a5 5 0 0 1 3.7 1.6L31.5 17H53a5 5 0 0 1 5 5v26H6z" fill="#B9AE9C"/><rect x="12" y="8" width="40" height="32" rx="2" fill="#FBF9F5"/>${tab}<path d="M4.2 28.600A4 4 0 0 1 8.2 24h47.600a4 4 0 0 1 4 4.600l-2.7 20A5 5 0 0 1 52.1 53H11.900a5 5 0 0 1-5-4.400z" fill="#DDD3C2"/><path d="M8.2 24.500h47.600a3.5 3.5 0 0 1 3.5 3.7" fill="none" stroke="#fff" stroke-opacity=".6"/></svg>`;
   window.OSICONS = {
     app: {
       // a framed print: red sun over a hill
@@ -18,7 +18,11 @@
       settings: tile('#A29E96', '<path d="M14 22h36M14 32h36M14 42h36" stroke="#4A4844" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="22" r="5.5" fill="#FBF9F5"/><circle cx="23" cy="32" r="5.5" fill="#C8102E"/><circle cx="35" cy="42" r="5.5" fill="#FBF9F5"/>'),
       help: tile('#7C8471', '<path d="M12 18c8-3 15-2 20 2 5-4 12-5 20-2v29c-8-3-15-2-20 2-5-4-12-5-20-2z" fill="#FBF9F5"/><path d="M32 20v29" stroke="#CFC8BA" stroke-width="1.5"/><path d="M17 25c4-1 7-.8 10 .5M17 31c4-1 7-.8 10 .5M37 25.500c3-1.3 6-1.5 10-.5" stroke="#8A867D" stroke-width="1.8" fill="none"/><path d="M43 31v9l-3-2.5-3 2.500v-8z" fill="#C8102E"/>')
     },
-    folder: { work: folder('<rect x="18" y="15" width="28" height="18" rx="1.5" fill="#C8102E"/>'), about: folder('<circle cx="32" cy="20" r="5" fill="#29292D"/><path d="M22 34a10 9 0 0 1 20 0z" fill="#29292D"/>'), lab: folder('<path d="M29 13h6v7l6 12H23l6-12z" fill="#46606F"/>') },
+    folder: {
+      work: folder('<rect x="16" y="12" width="15" height="20" fill="#C8102E"/><rect x="34" y="12" width="14" height="20" fill="#29292D"/>'),
+      about: folder('<path d="M23 36c0-8 4-13 9-13s9 5 9 13z" fill="#29292D"/><circle cx="32" cy="17" r="5" fill="#29292D"/>'),
+      lab: folder('<path d="M28.5 11.5h7M30 12v6l-7 13h18l-7-13v-6" fill="none" stroke="#46606F" stroke-width="2" stroke-linejoin="round"/><path d="M27 23.5h10l4 7.5H23z" fill="#C8102E"/>')
+    },
     ui: {
       min: line('<path d="M6 12h12"/>'), max: line('<rect x="6" y="6" width="12" height="12" rx="1.5"/>'), close: line('<path d="m7 7 10 10M17 7 7 17"/>'),
       back: line('<path d="M15 5l-7 7 7 7"/>'), next: line('<path d="m9 5 7 7-7 7"/>'), search: line('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),

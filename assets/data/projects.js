@@ -16,14 +16,22 @@
         'You can start with the sample clothes, or upload a photo of a piece and FORME builds a 3D version of it.'
       ],
       category: 'Fashion studio', projectType: 'personal', collections: ['web', '3d', 'ai', 'creative'], year: 2026, status: 'In development',
-      technologies: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS', 'Three.js', 'WebGL', '3D visualization', 'Supabase', 'PostgreSQL', 'Claude API', 'GitHub'],
+      technologies: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS', 'Three.js', 'WebGL', '3D visualization', 'Supabase', 'PostgreSQL', 'Claude API', 'ESLint', 'GitHub'],
       alsoUses: ['React Three Fiber', 'Zustand', 'Transformers.js'],
-      screenshots: [],
+      screenshots: [
+        desk('forme/home', 'FORME home page with a mannequin in a leather jacket and wide jeans', 'Home, with a sample look'),
+        desk('forme/studio', 'FORME studio showing the dressed mannequin and a list of its five pieces', 'The studio lists every piece in the look'),
+        desk('forme/wardrobe', 'FORME wardrobe with shirts hanging on a rack beside the mannequin', 'The wardrobe rack with sample shirts'),
+        desk('forme/back', 'The same outfit seen from behind in the FORME studio', 'Turned to the back'),
+        desk('forme/pose', 'FORME studio with the pose menu open', 'Choosing a pose'),
+        phone('forme/phone-home', 'FORME home page on a phone', 'Home on a phone'),
+        phone('forme/phone-discover', 'FORME discover page on a phone with the Brown Study look', 'Discover on a phone')
+      ],
       tone: { bg: '#EFEDE8', ink: '#1B1A18', accent: '#7A5F48' },
       githubUrl: GH + 'FORME', demoUrl: 'https://123jols.github.io/FORME/', demoLabel: 'Open the live version',
       updatedAt: '2026-12-26T10:32:28Z',
       focus: 'Improving the customizable 3D mannequins and digital clothing.',
-      role: 'Solo project. I design and build it.',
+      role: 'Design and development.',
       problem: 'It is hard to know whether clothes work together until you put them on, and a pile of photos does not show how they sit on a body.',
       approach: 'A quiet white room with one dressed figure in it. The clothes bring the colour and the interface stays ink on paper. One press on the rack wears a piece straight away, and one undo takes it off.',
       features: [
@@ -51,7 +59,16 @@
       category: 'Capstone app', projectType: 'capstone', collections: ['web', 'mobile', 'ai', 'team'], year: 2026, status: 'Prototype',
       technologies: ['React', 'Vite', 'MediaPipe', 'TensorFlow', 'OpenCV', 'scikit-learn', 'Python', 'Supabase', 'PeerJS', 'Web Speech', 'Capacitor', 'PWA', 'Vercel'],
       alsoUses: ['TensorFlow.js'],
-      screenshots: [],
+      screenshots: [
+        phone('signbridge/home', 'SignBridge home screen with buttons for signing and speaking', 'Choose who is signing and who is speaking'),
+        phone('signbridge/welcome', 'SignBridge welcome screen with a bridge between a hand and a speaker', 'Welcome screen'),
+        phone('signbridge/sign', 'SignBridge screen explaining that signs become words, with a figure in a camera frame', 'Signs become text'),
+        phone('signbridge/captions', 'SignBridge screen showing speech as large captions', 'Speech becomes captions'),
+        phone('signbridge/translate', 'SignBridge guide listing sign to text, speech to text and face to face', 'The ways to translate'),
+        desk('signbridge/desktop', 'SignBridge welcome page on a computer', 'On a computer'),
+        shot('signbridge/early-welcome', 'phone', 390, 844, 'Earlier lavender version of the SignBridge welcome screen', 'An earlier design'),
+        shot('signbridge/early-role', 'phone', 390, 844, 'Earlier SignBridge screen asking if you are Deaf, hearing or learning', 'Setup in the earlier design')
+      ],
       tone: { bg: '#ECEAF2', ink: '#17151F', accent: '#5F4FC4' },
       githubUrl: null, demoUrl: 'https://signbridge-iota-two.vercel.app', demoLabel: 'Open the live demo',
       updatedAt: null,
@@ -63,9 +80,10 @@
         'Shows the meaning in English, Filipino and Cebuano',
         'Turns spoken replies into live captions',
         'Works on one phone or between two',
+        'Quick phrases and an emergency card',
         'Can be tried without an account'
       ],
-      progress: 'A working prototype. Messages and friends need an account, and translating does not.',
+      progress: 'A working prototype that is still learning. The camera reads only some signs, it can be wrong, and an FSL expert has not checked it yet.',
       visibility: 'private'
     },
     {
@@ -76,13 +94,20 @@
         'It also warns you when a route passes a flood-prone street, sends ride notifications and has an assistant you can ask about routes.'
       ],
       category: 'Transit app', projectType: 'personal', collections: ['web', 'mobile', 'ai'], year: 2026, status: 'Live',
-      technologies: ['React', 'Vite', 'Leaflet', 'MapLibre', 'OpenStreetMap', 'Supabase', 'Gemini API', 'Capacitor', 'PWA', 'Cloudflare', 'Vercel'],
+      technologies: ['React', 'Vite', 'Leaflet', 'MapLibre GL', 'OpenStreetMap', 'Supabase', 'Gemini API', 'Capacitor', 'PWA', 'Cloudflare', 'Vercel'],
       alsoUses: [],
-      screenshots: [],
+      screenshots: [
+        phone('transitgo/results', 'TransitGo route from Colon Street to Ayala Center Cebu with time and fare', 'Two ways to Ayala Center'),
+        phone('transitgo/map', 'TransitGo home map of downtown Cebu City with search fields', 'The home map'),
+        shot('transitgo/details', 'phone', 390, 844, 'TransitGo route details with fare, travel time and flood-prone streets', 'Route details with flood notes'),
+        phone('transitgo/welcome', 'TransitGo welcome screen with a drawn route across Cebu', 'Welcome screen'),
+        phone('transitgo/trips', 'TransitGo trips page with popular routes to start with', 'Trips'),
+        phone('transitgo/explore', 'TransitGo explore map with schools and places nearby', 'Places near you')
+      ],
       tone: { bg: '#E1ECE4', ink: '#0E2A1B', accent: '#12663C' },
       githubUrl: null, demoUrl: 'https://transitgo-ashy.vercel.app', demoLabel: 'Open the live app',
       updatedAt: null,
-      role: 'Solo project. I designed and built it.',
+      role: 'Design and development.',
       problem: 'Jeepney routes in Cebu are codes you learn by asking around. If you are new to an area, it is hard to tell which one to ride or what it should cost.',
       approach: 'The map comes first and the answer sits in a sheet below it: how long, how much and which code to look for.',
       features: [
@@ -106,12 +131,22 @@
       category: 'Streetwear store', projectType: 'personal', collections: ['web', 'creative'], year: 2026, status: 'In development',
       technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Supabase', 'Python', 'GitHub'],
       alsoUses: ['Shopify', 'Zustand', 'Blender'],
-      screenshots: [],
+      screenshots: [
+        desk('jyn/home', 'JYN front page reading Between Earth and Stars above a row of shirts and two marble busts', 'The front page'),
+        desk('jyn/product', 'JYN product page for the ivory Gemini Oversized Tee', 'A product page'),
+        desk('jyn/shop', 'JYN shop page with filters and three shirts', 'The shop with its filters'),
+        desk('jyn/collection', 'JYN Adventure Awaits collection page over a mountain landscape', 'The Adventure Awaits collection'),
+        desk('jyn/lookbook', 'JYN lookbook page with a green shirt in front of dark mountains', 'The lookbook'),
+        shot('jyn/campaign-gemini', 'art', 1400, 1750, 'Black Gemini shirt in front of a green and an ivory marble bust', 'Lookbook image for the Gemini collection'),
+        shot('jyn/campaign-camp', 'art', 1400, 1750, 'Black Adventure Awaits shirt against snowy mountains at night', 'Lookbook image for Adventure Awaits'),
+        phone('jyn/phone-home', 'JYN front page on a phone', 'The front page on a phone'),
+        phone('jyn/phone-product', 'JYN product page on a phone', 'A product page on a phone')
+      ],
       tone: { bg: '#0F3440', ink: '#F2ECDD', accent: '#E0665C' },
       githubUrl: GH + 'JYN', demoUrl: 'https://123jols.github.io/JYN/', demoLabel: 'Visit the storefront',
       updatedAt: '2026-12-26T17:44:26Z',
       focus: 'Developing a streetwear shopping experience.',
-      role: 'Solo project. I design and build it.',
+      role: 'Design and development.',
       problem: 'A small clothing drop needs to feel like a campaign and still be easy to shop.',
       approach: 'The front page and lookbook carry the mood. The shop pages stay plain, so the print on the back of each shirt gets the attention.',
       features: [
@@ -137,12 +172,19 @@
       category: 'Music player', projectType: 'personal', collections: ['web', 'creative'], year: 2026, status: 'In development',
       technologies: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'GitHub'],
       alsoUses: [],
-      screenshots: [],
+      screenshots: [
+        desk('afterglow/player', 'Afterglow player with a moonlit lake, the queue and playback controls', 'The player with its queue'),
+        desk('afterglow/lyrics', 'Afterglow showing timed lines over a moonlit lake', 'Timed lines for Blue Hour'),
+        desk('afterglow/artists', 'Afterglow start page asking who you want to listen to', 'Choosing an artist'),
+        desk('afterglow/video', 'Midnight Drive video filling the screen with a bridge at sunset', 'The Midnight Drive video'),
+        phone('afterglow/phone-player', 'Afterglow player on a phone playing Solar Flare', 'The player on a phone'),
+        phone('afterglow/phone-artists', 'Afterglow artist list on a phone', 'Artists on a phone')
+      ],
       tone: { bg: '#1A0B0F', ink: '#F7E9E4', accent: '#F08A72' },
       githubUrl: GH + 'afterglow', demoUrl: 'https://123jols.github.io/afterglow/', demoLabel: 'Open the player',
       updatedAt: '2026-12-26T09:15:50Z',
       focus: 'Building an interactive music and video player.',
-      role: 'Solo project. I design and build it.',
+      role: 'Design and development.',
       problem: 'I wanted a player for my own files that feels like putting a record on.',
       approach: 'The artwork sets the mood of the whole screen. No framework and no packages, so it opens from a single HTML file.',
       features: [
@@ -165,12 +207,19 @@
       category: 'Cultural site', projectType: 'personal', collections: ['web', 'creative', '3d'], year: 2026, status: 'Live',
       technologies: ['HTML', 'CSS', 'JavaScript', 'Three.js', 'WebGL', '3D visualization', 'GitHub'],
       alsoUses: [],
-      screenshots: [],
+      screenshots: [
+        desk('liloan/stamp-parola', 'Opening stamp with the word Liloan standing in the sea beside a lighthouse', 'The first stamp, at 5:50 in the morning'),
+        desk('liloan/town', 'Miniature 3D view of Liloan with the church, beach and lighthouse', 'The town you can explore'),
+        desk('liloan/church', 'Stamp of the San Fernando Rey church on a yellow page', 'The church faces the mountains'),
+        desk('liloan/water', 'Stamp of a beach with boats and a giant rosquillo', 'Afternoons are for the water'),
+        desk('liloan/lighthouse', 'Stamp of the Bagacay Point lighthouse at dusk', 'One flash every five seconds'),
+        phone('liloan/phone', 'The opening Liloan stamp on a phone', 'On a phone')
+      ],
       tone: { bg: '#F1603F', ink: '#171B3C', accent: '#171B3C' },
       githubUrl: GH + 'Liloan', demoUrl: 'https://123jols.github.io/Liloan/', demoLabel: 'Visit the site',
       updatedAt: '2026-12-22T15:45:51Z',
       focus: 'Exploring the culture of Liloan through digital stamps.',
-      role: 'Solo project. I researched, designed and built it.',
+      role: 'Research, design and development.',
       approach: 'Each part of the town is printed as a stamp, with the time of day in the corner.',
       features: [
         'Six illustrated stamps that follow one day',
@@ -189,10 +238,14 @@
         'Our internship project at BAI Philippines. It checks the connection every 30 seconds, runs speed tests on a schedule and keeps an outage log that can be downloaded for a ticket to the internet provider.',
         'It can also send alerts by email.'
       ],
-      category: 'Internship tool', projectType: 'internship', collections: ['web', 'team'], year: 2026, status: 'Complete',
-      technologies: ['Node.js', 'Python', 'JavaScript', 'REST APIs', 'SVG', 'PowerShell'],
+      category: 'Internship tool', projectType: 'internship', collections: ['web', 'team'], year: 2026, status: null,
+      technologies: ['Node.js', 'Python', 'JavaScript', 'REST APIs', 'SVG', 'PowerShell', 'Network tools'],
       alsoUses: [],
-      screenshots: [],
+      screenshots: [
+        shot('bai-network-monitor/overview', 'desktop', 1200, 750, 'Network dashboard with connection status, readings and a live ping chart', 'Overview'),
+        shot('bai-network-monitor/speed-test', 'desktop', 1200, 750, 'Speed test page with ping, download and upload results', 'Speed test'),
+        shot('bai-network-monitor/history', 'desktop', 1200, 750, 'History page with an outage log and an hourly report', 'Outage log and hourly report')
+      ],
       tone: { bg: '#E6EBF5', ink: '#101B3D', accent: '#2B50C8' },
       githubUrl: null, demoUrl: null, demoLabel: null,
       updatedAt: null,
@@ -205,23 +258,27 @@
         'Email alerts',
         'Charts drawn in SVG'
       ],
-      progress: 'Private, because it was made for an office network. Network names are blurred in these screenshots.',
+      progress: 'Private, because it was made for an office network. Network details are covered in these screenshots.',
       visibility: 'private'
     },
     {
       id: 'p-heart', name: 'Heart Anatomy AR', slug: 'heart-anatomy-ar', featured: 0,
-      description: 'A 3D heart for learning anatomy, with a step-by-step guide to circulation.',
+      description: 'An AR lesson on heart anatomy, with a step-by-step guide to circulation.',
       longDescription: [
         'An AR learning prototype. Scan a printed QR card and a 3D heart appears on your desk. The site walks through how blood moves in seven steps and explains the chambers, vessels and valves.'
       ],
-      category: 'AR learning', projectType: 'personal', collections: ['web', '3d'], year: 2026, status: 'Prototype',
+      category: 'AR learning', projectType: 'capstone', collections: ['web', '3d'], year: 2026, status: 'Prototype',
       technologies: ['React', 'Vite', 'Three.js', 'WebGL', 'AR', '3D visualization', 'Vercel'],
       alsoUses: ['model-viewer', 'AR Quick Look'],
-      screenshots: [],
+      screenshots: [
+        desk('heart-anatomy-ar/circulation', 'Diagram of blood flowing between the lungs, the heart and the body', 'The circulation guide'),
+        desk('heart-anatomy-ar/anatomy', 'Cards describing the four chambers of the heart', 'Notes on each structure'),
+        desk('heart-anatomy-ar/card', 'Page with a printable QR card that opens the heart in AR', 'The QR card')
+      ],
       tone: { bg: '#0A1428', ink: '#E8EEFA', accent: '#6FA2F8' },
       githubUrl: null, demoUrl: 'https://heart-anatomy-ar.vercel.app', demoLabel: 'Open the live demo',
       updatedAt: null,
-      role: 'Solo project.',
+      role: 'Capstone prototype.',
       problem: 'A flat diagram makes it hard to picture where each part of the heart sits and which way the blood goes.',
       features: [
         'Circulation guide in seven steps',
@@ -241,11 +298,16 @@
       category: 'Storefront', projectType: 'personal', collections: ['web', 'creative'], year: 2026, status: 'Live',
       technologies: ['HTML', 'CSS', 'JavaScript', 'Vercel', 'GitHub'],
       alsoUses: [],
-      screenshots: [],
+      screenshots: [
+        desk('low-tide/home', 'Low Tide front page with a man walking beside a red horse', 'The front page'),
+        desk('low-tide/catalog', 'Low Tide catalogue with three printed shirts', 'New arrivals'),
+        desk('low-tide/product', 'Low Tide product page for the Red Line Tee', 'A product page'),
+        desk('low-tide/lookbook', 'Low Tide lookbook images with the red horse', 'The lookbook')
+      ],
       tone: { bg: '#FDEFD9', ink: '#2A1512', accent: '#B9201F' },
       githubUrl: GH + 'low-tide', demoUrl: 'https://low-tide-zeta.vercel.app', demoLabel: 'Visit the store',
       updatedAt: '2026-11-07T03:50:07Z',
-      role: 'Solo project. I designed and built it.',
+      role: 'Design and development.',
       features: [
         'Catalogue with filters and sorting',
         'Product pages with an image slider and sizes',
@@ -261,14 +323,16 @@
       longDescription: [
         'Nova answers questions and can read and edit my code projects. It runs on my own computer, and I can open it from my phone when I am away from the desk.'
       ],
-      category: 'AI tool', projectType: 'personal', collections: ['web', 'ai'], year: 2026, status: 'In development',
+      category: 'AI tool', projectType: 'personal', collections: ['web', 'ai'], year: 2026, status: null,
       technologies: ['Node.js', 'SQLite', 'Docker', 'Tailscale'],
       alsoUses: [],
-      screenshots: [],
+      screenshots: [
+        shot('nova/chat', 'desktop', 960, 600, 'Nova start screen asking what we are building', 'The start screen')
+      ],
       tone: { bg: '#F1EDE6', ink: '#1D1A17', accent: '#A8431F' },
       githubUrl: null, demoUrl: null, demoLabel: null,
       updatedAt: null,
-      role: 'Solo project, for my own use.',
+      role: 'Development, for my own use.',
       features: ['Reads and edits my code projects', 'Remembers past chats', 'Reachable from my phone'],
       progress: 'Private, because it has access to my own files.',
       visibility: 'private'
@@ -280,13 +344,15 @@
         'A chat app for my own use. I can change models in the middle of a conversation, upload a document and ask about it, or talk by voice. It remembers past conversations.'
       ],
       category: 'AI web app', projectType: 'personal', collections: ['web', 'ai'], year: 2026, status: 'Prototype',
-      technologies: ['Next.js', 'React', 'TypeScript', 'Prisma', 'SQLite', 'Claude API', 'OpenAI API', 'Web Speech', 'GitHub'],
+      technologies: ['Next.js', 'React', 'TypeScript', 'Prisma', 'SQLite', 'Claude API', 'OpenAI API', 'Web Speech', 'ESLint', 'GitHub'],
       alsoUses: ['Groq'],
-      screenshots: [],
+      screenshots: [
+        desk('my-ai-chat/chat', 'My AI Chat empty conversation with buttons to switch between Claude, ChatGPT and Groq', 'An empty conversation, with the model switch at the top')
+      ],
       tone: { bg: '#E9E9E6', ink: '#151517', accent: '#4A4950' },
       githubUrl: GH + 'edonlano-my-ai-chat', demoUrl: null, demoLabel: null,
       updatedAt: '2026-08-02T08:00:08Z',
-      role: 'Solo project.',
+      role: 'Development.',
       features: ['Switch models mid-chat', 'Ask about uploaded documents', 'Voice in and out', 'Saved conversations'],
       progress: 'The code is public. There is no live demo, because it needs private API keys.',
       visibility: 'public'
@@ -297,10 +363,13 @@
       longDescription: [
         'A school project for managing the stock of a phone store. You can add, edit, search and delete items, and the page keeps totals for stock and inventory value.'
       ],
-      category: 'School project', projectType: 'school', collections: ['web'], year: 2026, status: 'Complete',
+      category: 'School project', projectType: 'school', collections: ['web'], year: 2026, status: null,
       technologies: ['Node.js', 'Express', 'MongoDB', 'HTML', 'CSS', 'JavaScript', 'REST APIs'],
       alsoUses: [],
-      screenshots: [],
+      screenshots: [
+        shot('mobile-store/home', 'desktop', 960, 490, 'Mobile Store front page reading What’s on the shelf today', 'The front page'),
+        shot('mobile-store/stock', 'desktop', 960, 480, 'Mobile Store stock list with prices, quantities and edit buttons', 'The stock list')
+      ],
       tone: { bg: '#FDF1DC', ink: '#1C1715', accent: '#A81B26' },
       githubUrl: null, demoUrl: null, demoLabel: null,
       updatedAt: null,
@@ -329,6 +398,11 @@
       resumeUrl: null // add a path such as 'assets/resume.pdf' and the résumé link appears
     },
     projects,
+    // AI video and cinema. Only add films you made and are happy to have public. `project` links to a case study.
+    films: [
+      { slug: 'jyn-commercial', title: 'JYN commercial', text: 'A ten-second product film for the Pisces × Capricorn tee, set in a sunlit ruin.', kind: 'Product film', length: '0:10', w: 720, h: 1280, project: 'jyn', src: 'assets/films/jyn-commercial.mp4', poster: 'assets/films/jyn-commercial.webp', alt: 'A black JYN shirt on a stone pedestal in front of a winged statue at sunset' },
+      { slug: 'midnight-drive', title: 'Midnight Drive', text: 'The music video that plays full screen behind the Midnight Drive demo in Afterglow.', kind: 'Music video', length: '1:04', w: 960, h: 540, project: 'afterglow', src: 'assets/films/midnight-drive.mp4', poster: 'assets/films/midnight-drive.webp', alt: 'An illustrated bridge at dusk leading to a city skyline under a low orange sun' }
+    ],
     experience: [
       { when: '2026', title: 'IT Intern', org: 'BAI Philippines', text: 'Built a self-hosted network monitor with my team: connection checks every 30 seconds, speed tests, outage logs for provider tickets and email alerts.', projects: ['bai-network-monitor'] },
       { when: '2026', title: 'Capstone Developer', org: 'SignBridge', text: 'Worked on a Filipino Sign Language to text prototype that reads hand signs through the camera, with live captions and two-phone chat.', projects: ['signbridge'] },

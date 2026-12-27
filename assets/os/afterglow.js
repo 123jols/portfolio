@@ -40,7 +40,8 @@
       $('[type=file]', b).addEventListener('change', e => { const n = T.length; for (const f of e.target.files) T.push({ title: f.name.replace(/\.[^.]+$/, ''), artist: 'From your device', src: URL.createObjectURL(f) }); e.target.value = ''; if (T.length > n) M.pick(n); });
       b.addEventListener('click', e => { const t = e.target.closest('[data-m],[data-t],[data-mini]'); if (!t) return; if (t.dataset.m) M[t.dataset.m](); else if (t.dataset.t) M.pick(+t.dataset.t); else { on = true; emit(); JOS.isPhone() ? wm.back() : wm.minimize(w); } });
       ['timeupdate', 'loadedmetadata', 'emptied'].forEach(x => au.addEventListener(x, tick)); JOS.on('music', paint);
-      w._close = () => { ['timeupdate', 'loadedmetadata', 'emptied'].forEach(x => au.removeEventListener(x, tick)); JOS.off('music', paint); };
+      // closing the window while music plays keeps it going; the desktop shows the small player with a stop button
+      w._close = () => { if (!M.playing) M.stop(); ['timeupdate', 'loadedmetadata', 'emptied'].forEach(x => au.removeEventListener(x, tick)); JOS.off('music', paint); };
       paint(); tick();
     }
   };
