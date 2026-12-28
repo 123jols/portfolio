@@ -23,7 +23,7 @@
     for (let i = 0; i < 20; i++) { const l = lum(c); if ((Math.max(l, back) + .05) / (Math.min(l, back) + .05) >= 3.4) break; c = c.map(v => dark ? v + (255 - v) * .1 : v * (.9 + .06 * v / m)); }
     return `rgb(${c.map(Math.round)})`;
   };
-  const night = r => r.matches('.art,.isl') || document.documentElement.classList.contains('dark') || scr.classList.contains('smoke');
+  const night = r => r.matches('.art,.isl') || document.documentElement.classList.contains('dark') || scr.matches('.smoke,.lv-dark');
 
   // ---------- one set of controls, used by every surface ----------
   const btn = (k, icon, label, cls = '') => `<button class="nb ${cls}" data-m="${k}" aria-label="${label}" title="${label}">${icon}</button>`;

@@ -1,0 +1,68 @@
+/* Synchronized lyrics (lyrics.js). A word is drawn twice: dim, and lit on top of it behind a soft mask that moves from left to right. */
+.ll{--dim:.4;text-wrap:balance;overflow-wrap:break-word}
+.lp{white-space:nowrap}
+.lw{position:relative;display:inline-block;color:color-mix(in srgb,currentColor calc(var(--dim)*100%),transparent)}
+.lw::after{content:attr(data-t);position:absolute;inset:-.5em auto auto -.5em;padding:.5em;white-space:pre;color:var(--lit,CanvasText);opacity:0;transition:opacity .45s}
+.lw.on::after{opacity:1}
+.lw.now::after{opacity:1;transition:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--p)*(100% - .4em) - .1em),transparent calc(var(--p)*(100% - .4em) + .5em));mask-image:linear-gradient(90deg,#000 calc(var(--p)*(100% - .4em) - .1em),transparent calc(var(--p)*(100% - .4em) + .5em))}
+.rtl .lw.now::after{-webkit-mask-image:linear-gradient(270deg,#000 calc(var(--p)*(100% - .4em) - .1em),transparent calc(var(--p)*(100% - .4em) + .5em));mask-image:linear-gradient(270deg,#000 calc(var(--p)*(100% - .4em) - .1em),transparent calc(var(--p)*(100% - .4em) + .5em))}
+.whole .lw::after{transition-duration:.7s}
+
+/* ---------- on the wallpaper ---------- */
+.lyr{--ax:0px;position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--ink);--lit:var(--ink);opacity:0;transition:opacity .7s var(--ease);font-family:var(--sans);contain:strict}
+.lyr.in{opacity:1;transition-duration:1.4s}
+.lyr-box{position:absolute;opacity:var(--o)}
+.f-serif{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif}
+.lyr-line{position:absolute;left:0;top:0;width:max-content;line-height:1.14;letter-spacing:-.024em;font-weight:640;transform-origin:0 0;transition:transform .95s cubic-bezier(.22,.82,.2,1),opacity .8s var(--ease);text-shadow:0 .02em .08em rgb(var(--under)/calc(.2 + var(--shade)*.45)),0 .06em .7em rgb(var(--under)/calc(.25 + var(--shade)*.6))}
+.a-center .lyr-line{left:50%;--ax:-50%;transform-origin:50% 0;text-align:center}
+.a-right .lyr-line{left:auto;right:0;transform-origin:100% 0;text-align:right}
+.lyr-line.prev{opacity:.5}.lyr-line.next{opacity:.86}
+.lyr-line:is(.gone,.fresh){opacity:0}
+.lyr .ll{--dim:var(--low,.42)}
+.lyr-line.fresh{transition:none}
+.lyr-line.gone{transition-duration:.8s,.45s}
+.lyr-line.cur .lw::after{text-shadow:0 0 .55em var(--glow)}
+.m-full .lyr-line.cur .lw{transition:transform .7s cubic-bezier(.22,.82,.2,1);transform:translateY(.045em)}
+.m-full .lyr-line.cur .lw:is(.on,.now){transform:none}
+.m-soft .lyr-line{transition:transform 1.3s cubic-bezier(.4,0,.2,1),opacity 1s}
+.m-none .lyr-line{transition:opacity .5s}
+.lyr-shade{position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;opacity:var(--shade);background:radial-gradient(closest-side,rgb(var(--under)/.7),rgb(var(--under)/.6) 18%,rgb(var(--under)/.4) 40%,rgb(var(--under)/.2) 60%,rgb(var(--under)/.06) 80%,transparent);transition:transform 1.2s cubic-bezier(.22,.82,.2,1),opacity .8s}
+.lyr-air{position:absolute;inset:0;opacity:0}
+.lyr-thread{position:absolute;left:4%;width:92%;height:min(56%,340px);top:0;transform:translateY(calc(var(--ty,50%) - 50%));opacity:0;transition:opacity .8s}
+.lyr-thread.on{opacity:1}
+.lyr-thread.small{left:22%;width:56%;height:84px}
+
+.s-cinematic .lyr-line{font-weight:520;letter-spacing:-.008em;line-height:1.24}
+.s-cinematic .lyr-shade{display:none}
+.s-cinematic .lyr-air{inset:auto 0 0;height:58%;opacity:var(--shade);background:linear-gradient(to top,rgb(var(--under)/.86),rgb(var(--under)/.7) 24%,rgb(var(--under)/.4) 52%,rgb(var(--under)/.13) 78%,transparent)}
+.s-immersive .lyr-line{font-weight:700;letter-spacing:-.05em;line-height:.98}
+.s-immersive .ll{--dim:calc(var(--low,.42)*.6)}
+.s-immersive .next{--dim:var(--low,.42)}
+.s-letter .lyr-line{font-weight:400;letter-spacing:-.006em;line-height:1.26}
+.s-letter :is(.prev,.next){font-style:italic}
+/* the edges of an old print: warm, a little darker, never a frame */
+.s-letter .lyr-air{opacity:1;background:radial-gradient(90% 80% at 50% 46%,rgb(255 214 160/.1),rgb(120 70 40/.1) 52%,rgb(38 18 10/.5)),linear-gradient(rgb(94 58 34/.16),rgb(94 58 34/.16))}
+.s-letter.ink-dark .lyr-air{background:radial-gradient(90% 80% at 50% 46%,rgb(255 244 220/.5),rgb(240 214 170/.3) 55%,rgb(150 104 62/.34))}
+
+/* ---------- inside a window, a phone sheet or the widget ---------- */
+.lyr-in{position:relative;width:100%;--lit:currentColor}
+.lyr-in .lw::after{color:inherit}
+.lyr-full{height:100%;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent)}
+.lyr-full::-webkit-scrollbar{display:none}
+.lyr-full.bare,.lyr-two.bare{overflow:hidden;-webkit-mask:none;mask:none}
+.lyr-list{display:grid;gap:.72em;padding-block:min(34vh,240px) min(48vh,360px)}
+.screen .lyr-full .ll,.lyr-full .ll{display:block;width:100%;padding:.1em .3em;margin:0;border:0;border-radius:.3em;background:none;color:inherit;font:inherit;text-align:left;line-height:1.2;opacity:.5;transition:opacity .5s,transform .7s cubic-bezier(.22,.82,.2,1);transform:scale(.965);transform-origin:0 50%}
+.lyr-full button.ll{cursor:pointer}
+.lyr-full .ll .lw{--dim:1}.lyr-full .ll.cur .lw{--dim:.38}
+.screen .lyr-full .ll.cur,.lyr-full .ll.cur{opacity:1;transform:none}
+.screen .lyr-full .ll.past,.lyr-full .ll.past{opacity:.36}
+.lyr-full button.ll:hover{opacity:.8}
+.lyr-full.a-center .ll{text-align:center;transform-origin:50% 50%}.lyr-full.a-right .ll{text-align:right;transform-origin:100% 50%}
+.lyr-in .lyr-thread{left:0;width:100%;height:100%;transform:none;opacity:1}
+.lyr-two{height:2.7em;line-height:1.35;overflow:hidden}
+.lyr-two .ll{position:absolute;inset:0 0 auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:transform .5s cubic-bezier(.22,.82,.2,1),opacity .4s;transform-origin:0 0}
+.lyr-two .nxt{transform:translateY(1.35em);opacity:.55}.lyr-two .nxt .lw{--dim:1}
+.lyr-two .past{transform:translateY(-1em);opacity:0}
+.lyr-two .nxt.in{transform:translateY(2.2em);opacity:0}.lyr-two .cur.in{transform:translateY(1.35em);opacity:.55}
+.lyr-two.a-center .ll{text-align:center;transform-origin:50% 0}
+.calm :is(.ll,.lw){transition-property:opacity!important}

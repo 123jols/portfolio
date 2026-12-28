@@ -19,7 +19,7 @@
   --r-s:6px; --r-m:9px; --r-l:14px; --r-xl:22px; --t1:120ms; --t2:220ms; --t3:360ms;
   --spring:cubic-bezier(.2,1.12,.32,1); --glide:cubic-bezier(.3,.8,.2,1);
 }
-.dark,.smoke :is(.wdg,.dock){
+.dark,:is(.smoke,.lv-dark) :is(.wdg,.dock){
   --m-win:#1A1919; --m-bar:#222120; --m-raise:#2A2928; --m-sunk:#121111;
   --m-glass:rgba(26,23,23,.66); --m-blur:blur(30px) saturate(1.5);
   --edge:inset 0 1px 0 rgba(255,255,255,.1); --hair:0 0 0 1px rgba(255,255,255,.11);
@@ -27,10 +27,10 @@
   --e1:0 1px 2px rgba(0,0,0,.4); --e2:0 2px 6px rgba(0,0,0,.3),0 18px 44px -12px rgba(0,0,0,.7); --e3:0 2px 6px rgba(0,0,0,.3),0 16px 34px -10px rgba(0,0,0,.5),0 48px 90px -28px rgba(0,0,0,.85);
 }
 /* a night wallpaper gets smoked glass on the desktop in both themes; light glass over black only turns grey */
-.smoke :is(.wdg,.dock){--bg:var(--night);--ink:#F1F0ED;--ink-2:#C4C2BE;--ink-3:#A3A19E;--line:rgba(255,255,255,.13);color:var(--ink)}
-.smoke .mb{color:#F1F0ED}
-.smoke .mb::before{background:rgba(26,23,23,.62)}
-.smoke :is(.mm>button,.mbi):hover,.smoke .mm.open>button{background:rgba(255,255,255,.14)}
+:is(.smoke,.lv-dark) :is(.wdg,.dock){--bg:var(--night);--ink:#F1F0ED;--ink-2:#C4C2BE;--ink-3:#A3A19E;--line:rgba(255,255,255,.13);color:var(--ink)}
+:is(.smoke,.lv-dark) .mb{color:#F1F0ED}
+:is(.smoke,.lv-dark) .mb::before{background:rgba(26,23,23,.62)}
+:is(.smoke,.lv-dark) :is(.mm>button,.mbi):hover,:is(.smoke,.lv-dark) .mm.open>button{background:rgba(255,255,255,.14)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:clip}
 body{background:#101011;color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
@@ -176,7 +176,7 @@ body:not(.full) #lDate{transform:scale(1.5)}
 .screen.on-dark .fo{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.6)}
 .screen:not(.on-dark) .fo{color:#111113;text-shadow:0 0 8px rgba(255,255,255,.75)}
 /* bright skies need something behind white labels */
-.on-dark:not(.smoke) .fo span{padding:1px 7px 2px;border-radius:7px;background:rgba(20,12,18,.5);text-shadow:none}
+.on-dark:not(.smoke,.lv-dark) .fo span{padding:1px 7px 2px;border-radius:7px;background:rgba(20,12,18,.5);text-shadow:none}
 .screen.on-dark .fo:focus-visible{outline-color:#fff}
 
 /* ---------- windows ---------- */
@@ -386,7 +386,7 @@ body:not(.full) #lDate{transform:scale(1.5)}
   .fo,.fo.ph{position:relative;left:0;top:0;display:grid;touch-action:manipulation!important}
   .f-about{display:none!important}
   .fo{width:100%;padding:3px 0!important;font-size:12.5px!important}
-  .fo span{align-self:start;max-width:90px}.on-dark:not(.smoke) .fo span{padding-inline:5px}
+  .fo span{align-self:start;max-width:90px}.on-dark:not(.smoke,.lv-dark) .fo span{padding-inline:5px}
   .dock{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));translate:none;justify-content:space-around;padding:12px 6px 13px}
   .dk.wide,.tip{display:none}
   #windows{inset:calc(-44px - env(safe-area-inset-top)) 0 0}

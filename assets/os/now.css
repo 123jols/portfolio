@@ -1,6 +1,6 @@
 /* Entrance panel, desktop music widget, Now Playing, phone mini player, dock icon. Materials: the notes at the top of os.css.
    The song's colour arrives as --accent, already adjusted by now.js to read on light and smoked glass. */
-.smoke :is(.nintro,.ncard,.nmini:not(.bar)),.wmus.art{
+:is(.smoke,.lv-dark) :is(.nintro,.ncard,.nmini:not(.bar)),.wmus.art{
   --m-win:#1A1919; --m-raise:#2A2928; --m-sunk:#121111; --m-glass:rgba(26,23,23,.66); --m-blur:blur(30px) saturate(1.5);
   --edge:inset 0 1px 0 rgba(255,255,255,.1); --hair:0 0 0 1px rgba(255,255,255,.11); --hover:rgba(255,255,255,.07); --press:rgba(255,255,255,.12);
   --e2:0 2px 6px rgba(0,0,0,.3),0 18px 44px -12px rgba(0,0,0,.7); --ink:#F1F0ED; --ink-2:#C4C2BE; --ink-3:#A3A19E; --line:rgba(255,255,255,.13); color:var(--ink);
