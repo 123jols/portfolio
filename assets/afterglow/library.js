@@ -3,12 +3,13 @@
 (() => {
   const AG = window.AG = window.AG || {}, { match, tags, catalog } = AG;
   const PARTS = ['audio', 'video', 'canvas', 'art', 'profile'], MEDIA = ['audio', 'video', 'canvas'], MB = 1048576;
-  const FIELDS = ['title', 'artist', 'album', 'year', 'trackNo', 'duration', 'hidden', 'lines', 'lyrics', 'colors', 'sound', 'videoOffset', 'aligned', 'scene'];
+  const FIELDS = ['title', 'artist', 'album', 'year', 'trackNo', 'duration', 'hidden', 'lines', 'lyrics', 'colors', 'sound', 'videoOffset', 'aligned', 'scene', 'show', 'rights', 'tint', 'effect', 'instrumental', 'published'];
+  const SHARED = ['audio', 'video', 'canvas', 'art']; // what the owner confirms they may share publicly
   const handlers = {}, addresses = new Map();
   const setting = (key, fallback) => { try { return JSON.parse(localStorage.getItem('ag:' + key)) ?? fallback; } catch { return fallback; } };
   const keep = (key, value) => { try { localStorage.setItem('ag:' + key, JSON.stringify(value)); } catch { /* private window */ } };
   const pick = (from, keys) => Object.fromEntries(keys.filter(k => from[k] !== undefined).map(k => [k, from[k]]));
-  const blank = () => ({ title: '', artist: '', album: null, year: null, trackNo: null, duration: null, added: 0, hidden: false, art: null, profile: null, audio: null, video: null, canvas: null, lines: null, colors: null, sound: 'audio', videoOffset: 0, scene: null, files: {} });
+  const blank = () => ({ title: '', artist: '', album: null, year: null, trackNo: null, duration: null, added: 0, hidden: false, art: null, profile: null, audio: null, video: null, canvas: null, lines: null, colors: null, sound: 'audio', videoOffset: 0, scene: null, show: false, rights: false, tint: null, effect: null, instrumental: false, published: null, files: {} });
   function shape(record, store) {
     const t = { ...blank(), ...record, store, files: { ...record.files } };
     t.sound = !t.audio && t.video ? 'video' : !t.video ? 'audio' : t.sound === 'video' ? 'video' : 'audio';
@@ -145,6 +146,7 @@
       const data = pick(track, FIELDS), parts = {}, facts = {};
       delete data.aligned;
       if (live?.store === 'demo') return saveDemo(live, data, files);
+      if (SHARED.some(k => files[k] !== undefined && (files[k] || live?.[k]))) data.rights = track.confirmed === true; // new files need a new confirmation
       for (const k of PARTS) if (files[k] !== undefined && (files[k] || live?.[k])) parts[k] = files[k];
       for (const k in parts) if (parts[k]) {
         if (!parts[k].size) throw new Error(`${parts[k].name || 'That file'} is empty.`);
@@ -202,6 +204,19 @@
     },
     async folders() { needServer(); return (await api('folders')).folders; },
     async setFolders(list) { needServer(); const { folders } = await api('folders', { folders: list }, 'PUT'); await reload(); changed(); return folders; },
+    // The public collection of Joelito OS, on the local server only: see js/publish.js.
+    portfolio: {
+      get: () => { needServer(); return api('publish'); },
+      choose: path => { needServer(); return api('publish/folder', { path }, 'PUT'); },
+      async write({ base, manifest, files }, onProgress) {
+        needServer(); const list = [], total = files.reduce((n, f) => n + f.blob.size, 0) || 1; let done = 0;
+        for (const f of files) { const live = lib.tracks.find(t => t.id === f.trackId);
+          if (f.kind !== 'art' && live?.store === 'server') list.push({ name: f.name, track: f.trackId, kind: f.kind }); // already on this computer
+          else list.push({ name: f.name, track: live?.store === 'server' ? f.trackId : undefined, kind: f.kind, upload: (await upload(f.blob, f.name, n => onProgress?.((done + n) / total))).upload });
+          done += f.blob.size; onProgress?.(done / total); }
+        return api('publish', { base, manifest, files: list });
+      }
+    },
     colors, align
   };
   function needServer() { if (lib.mode !== 'server') throw new Error('Start Afterglow with Start-Afterglow.bat to use folders.'); }
@@ -219,6 +234,7 @@
   const write = (live, data, files, facts, step) => writing(async () => {
     if (live && !lib.tracks.includes(live)) throw new Error('This track is no longer in your library.');
     const next = { ...(live || blank()), ...data };
+    if (data.rights !== true && SHARED.some(k => k in files)) next.rights = false;
     next.title = String(next.title || '').trim() || 'Untitled'; next.artist = String(next.artist || '').trim() || 'Unknown artist';
     const store = live ? storeOf(live) : home, name = store === server ? 'server' : 'browser', before = live ? PARTS.map(k => live[k]) : [];
     const has = k => k in files ? !!files[k] : !!next[k];
@@ -263,7 +279,8 @@
         for (const k of ['album', 'year', 'trackNo', 'lines']) if (info[k] && !track[k]) data[k] = info[k];
       }
       if (track.art && !track.colors) { const url = await lib.url(track, 'art'), found = url && await colors(url); if (found) data.colors = found; }
-      if (Object.keys(data).length && lib.tracks.includes(track)) await write(track, data, files, facts).then(soon, () => {});
+      data.rights = track.rights; // a cover from the same file changes nothing about the owner's confirmation
+      if (Object.keys(data).length > 1 && lib.tracks.includes(track)) await write(track, data, files, facts).then(soon, () => {});
     });
   }
 
