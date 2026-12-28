@@ -2,7 +2,7 @@
 // Every answer has the same fields as in AG.discover. These are facts for finding music: nothing here can be played. Browser and Node.
 // AG.quick.createSearch({ onState, tracks }), .album(track, how), .artist(name, how), .suggest(text, tracks)
 (root => {
-  const AG = root.AG = root.AG || {}, HOUR = 3600000, DAY = 24 * HOUR, settings = { country: 'PH', fetch: (...a) => root.fetch(...a), store: null, now: () => Date.now(), pause: null };
+  const AG = root.AG = root.AG || {}, HOUR = 3600000, DAY = 24 * HOUR, settings = { country: 'PH', fetch: (...a) => root.fetch(...a), store: null, now: () => Date.now(), pause: null, patience: 4000 };
   const oops = (code, message) => Object.assign(new Error(message), { name: 'DiscoverError', code }), cancelled = () => oops('cancelled', 'Cancelled.');
   const sleep = (ms, signal) => settings.pause ? settings.pause(ms) : new Promise((ok, no) => { if (signal?.aborted) return no(cancelled()); const stop = () => { clearTimeout(t); no(cancelled()); }, t = setTimeout(() => { signal?.removeEventListener('abort', stop); ok(); }, ms); signal?.addEventListener('abort', stop, { once: true }); });
 
@@ -85,8 +85,22 @@
   // ---------- Search ----------
   // The catalog of a country sometimes lists only a live version or a remix. Then the larger one is asked once for the original.
   const clean = s => !s.versions.some(v => v !== 'remaster');
+  // Apple may be blocked, busy or slow on somebody's connection. Then our own server is asked, and its songs are put in Apple's shape.
+  async function viaServer(q, country, signal) {
+    const { results = [] } = await AG.discover.searchMusic(q, { limit: 25, country, signal }), seen = new Set();
+    const rows = results.map(r => { const link = /\/(\d+)\?(?:.*&)?i=(\d+)/.exec(r.appleMusicUrl || ''), id = Number(/^itunes:(\d+)$/.exec(r.id)?.[1] || link?.[2]); if (!id || seen.has(id)) return null; seen.add(id);
+      return { wrapperType: 'track', kind: 'song', trackId: id, trackName: r.title + (r.featuredArtists?.length && !FEAT.test(r.title) ? ` (feat. ${r.featuredArtists.join(' & ')})` : ''), artistName: r.artist, collectionId: Number(link?.[1]) || undefined, collectionName: r.album, trackTimeMillis: r.durationMs, artworkUrl100: r.artwork, trackViewUrl: r.appleMusicUrl, releaseDate: r.releaseDate, primaryGenreName: r.genre }; }).filter(Boolean);
+    if (!rows.length) throw oops('unreachable', 'Search cannot be reached right now.'); return rows;
+  }
+  async function catalog(params, s) {
+    const main = apple('search', params, s); if (!AG.discover?.searchMusic) return main;
+    let timer; const late = new Promise(ok => { timer = setTimeout(ok, settings.patience); }), failed = main.then(() => new Promise(() => {}), error => { if (error.code === 'cancelled') throw error; });
+    try { return await Promise.any([main, Promise.race([late, failed]).then(() => viaServer(params.term, params.country, s))]); }
+    catch { return await main; } // both failed: Apple's own reason is the useful one
+    finally { clearTimeout(timer); }
+  }
   async function find(q, country, s) {
-    const rows = await apple('search', { term: q, media: 'music', entity: 'song,album', limit: 50, country }, s), songs = rows.filter(isSong), key = fold(q); let all = songs; const top = rank(songs.map(songOf), q)[0];
+    const rows = await catalog({ term: q, media: 'music', entity: 'song,album', limit: 50, country }, s), songs = rows.filter(isSong), key = fold(q); let all = songs; const top = rank(songs.map(songOf), q)[0];
     if (top && !clean(top) && !VERSIONS.some(([, re]) => re.test(key)) && key.includes(base(top.title)) && !songs.map(songOf).some(x => clean(x) && base(x.title) === base(top.title) && sameArtist(x.artist, top.artist))) {
       try { const more = (await apple('search', { term: q, media: 'music', entity: 'song', limit: 25, country: country === 'US' ? 'GB' : 'US' }, s)).filter(isSong).filter(r => { const x = songOf(r); return clean(x) && base(x.title) === base(top.title) && sameArtist(x.artist, top.artist); }); all = [...more, ...songs]; } catch (error) { if (error.code === 'cancelled') throw error; /* the first answer is still useful */ }
     }

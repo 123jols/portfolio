@@ -5,7 +5,7 @@
 (() => {
   const { $, $$, esc, I } = JOS, M = JOS.music, known = new Map(); let ctl = null, tv = null;
   const quiet = () => { tv && tv.destroy(); tv = null; }, stop = () => { ctl && ctl.abort(); ctl = null; quiet(); }, wait = (ms, s) => new Promise((ok, no) => { const t = setTimeout(ok, ms); s.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }); });
-  const got = {}, script = name => got[name] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = `assets/afterglow/${name}.js`; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(e => { delete got[name]; throw e; }), ready = () => script('quick');
+  const got = {}, script = name => got[name] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = `assets/afterglow/${name}.js`; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(e => { delete got[name]; throw e; }), ready = () => Promise.all([script('quick'), script('discover').catch(() => {})]);
 
   // Only addresses of Apple itself are used from an answer.
   const safe = u => { try { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || !/(^|\.)(apple\.com|mzstatic\.com)$/.test(x.hostname)) return ''; x.protocol = 'https:'; return x.href; } catch (e) { return ''; } };

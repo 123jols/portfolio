@@ -321,7 +321,7 @@
       Object.assign(w, { _add: () => files.click(), _size: size, _stage: (on, o) => on ? openStage(o) : stage(false), _at: at, _go: (to, how) => { stage(false, { now: true }); go(to, how); }, _back: () => { if (stg && !stg.root) { stg.close(); return true; } if (stg) return false; return goBack(); } });
       w._show = o => {
         const v = o.view, S = stg; if (phone() && (v === 'now' || v === 'lyrics')) { if (stg) return stg.words(v === 'lyrics'); return stage(true, { root: true, lyrics: v === 'lyrics' }); }
-        if (S && S.root) S.close({ now: true }); if (v && v !== 'now' && v !== at() && VIEW[v.split(':')[0]]) go(v === 'search' && o.q ? 'search:' + o.q : v, asked ? undefined : 'start'); if (o.mode === 'full') openStage({ lyrics: !!o.lyrics }); else if (o.mode) size(o.mode);
+        if (S && S.root) S.close({ now: true }); if (v && v !== 'now' && (v !== at() || o.q) && VIEW[v.split(':')[0]]) go(v === 'search' && o.q ? 'search:' + o.q : v, asked ? undefined : 'start'); if (o.mode === 'full') openStage({ lyrics: !!o.lyrics }); else if (o.mode) size(o.mode);
         asked = 1;
       };
       // Closing the window while music plays keeps it going.
