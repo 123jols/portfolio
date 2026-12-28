@@ -20,7 +20,7 @@ const KINDS = ['desktop', 'phone', 'art'];
 
 const box = { Intl, Date }; box.window = box;
 vm.createContext(box);
-for (const f of ['assets/data/projects.js', 'assets/data/films.js', 'assets/data/tools.js', 'assets/data/activity.js']) {
+for (const f of ['assets/data/projects.js', 'assets/data/films.js', 'assets/data/tools.js', 'assets/data/activity.js', 'assets/data/music.js']) {
   const code = read(f);
   need(!/SKELETON|placeholder/i.test(code), `${f}: still has a skeleton or placeholder marker`);
   vm.runInContext(code, box, { filename: f });
@@ -91,12 +91,24 @@ for (const f of box.JoelitoFilms.published) {
   need(!f.project || projects.some(p => p.slug === f.project), at(`unknown project "${f.project}"`));
 }
 
+const { tracks, playlists, featured, projects: soundtracks } = box.MUSIC, songs = new Set(tracks.map(t => t.id)), lists = new Set(playlists.map(p => p.id));
+need(songs.size === tracks.length, 'two songs share an id');
+for (const t of tracks) {
+  const at = m => `song ${t.id}: ${m}`;
+  for (const k of ['title', 'artist', 'duration', 'audio']) need(t[k], at(`${k} is missing`));
+  for (const x of [t.audio, t.video, t.canvas, t.art]) need(!x || (/^assets\/os\/music\/[\w.-]+$/.test(x) && exists(x)), at(`${x} does not exist in assets/os/music`));
+  need(!t.lines || t.lines.every((l, i) => Number.isFinite(l.time) && (!i || l.time >= t.lines[i - 1].time)), at('lines must have rising times'));
+}
+for (const p of playlists) p.tracks.forEach(id => need(songs.has(id), `playlist ${p.id}: unknown song "${id}"`));
+need(!featured || lists.has(featured), `unknown featured playlist "${featured}"`);
+for (const [slug, id] of Object.entries(soundtracks)) { need(projects.some(p => p.slug === slug), `soundtrack for unknown project "${slug}"`); need(songs.has(id) || lists.has(id), `soundtrack "${id}" does not exist`); }
+
 const alone = tools.filter(t => !box.TOOLS.usedIn(t.name).length).map(t => t.name);
 if (alone.length) notes.push(`tools with no project linked: ${alone.join(', ')}`);
 const work = box.ACTIVITY.build();
 notes.push(`${work.heading}, ${work.label}: ${work.items.map(i => `${i.day} ${i.project.name}`).join(', ')}`);
 
-console.log(`${projects.length} projects, ${projects.reduce((n, p) => n + p.screenshots.length, 0)} screenshots, ${tools.length} tools, ${box.JoelitoFilms.published.length} films`);
+console.log(`${projects.length} projects, ${projects.reduce((n, p) => n + p.screenshots.length, 0)} screenshots, ${tools.length} tools, ${box.JoelitoFilms.published.length} films, ${tracks.length} songs`);
 notes.forEach(n => console.log('note  ' + n));
 errors.forEach(e => console.log('FAIL  ' + e));
 console.log(errors.length ? `${errors.length} to fix` : 'All checks passed');

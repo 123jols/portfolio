@@ -9,6 +9,8 @@ A static site with no build step. Serve the folder (`python -m http.server 4173`
 
 Shared by both: `assets/base.css` (tokens, fonts), `assets/data/*` (all content), `assets/work/*` (project images), `assets/wall/*`, `assets/icons/*`, `assets/wordmark.svg`.
 
+Music has its own page: [Music in Joelito OS](MUSIC.md).
+
 ## Data
 
 Classic scripts that set globals, so they work from any page without modules.
