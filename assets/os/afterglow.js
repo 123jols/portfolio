@@ -1,65 +1,6 @@
-// Afterglow, the small version of my music player. Five original instrumental demos, plus any files the visitor picks.
-// Nothing loads or plays until someone presses play. Imported files stay in memory and never leave the device.
+// The Afterglow window: the full music app inside Joelito OS. It plays through JOS.music.
 (() => {
-  const { $, $$, esc, apps, wm, I, pref } = JOS;
-  // title, artist, length, an accent picked from the artwork, and the loudness of the track in 120 steps (0 to z) for the waveform
-  const T = [
-    ['Midnight Drive', 'Sora Lane', 64, '#F6A08A', '56775766866675566687huopphuvxsvtupoawuxprwtmrpluwytwuvpqfwuyqsyvkromuxwsxtuorgwvyptzumrlqvwstxsumnbqmngiifba687532110000'],
-    ['Solar Flare', 'Elio West', 50, '#FF8A4C', 'qrxtvxwpyswyrwwuwzoyutwswsvyvryswxrwusuyvxrtrsxtuwurxqxvqwwtwxrysutrwttxtsyqyuqxvrwvwsrvrsxvtztqvpxurwxsyuuuqtqjgb762100'],
-    ['Blue Hour', 'Nami', 44, '#A3C6F2', 'hkkkjjjgcljikffgd8uxtmlhffgjhhhebdbaqttrpkokhnoolkglgejrupkhdgennkjfefkjrzxxvrlgeca9765544555555443332222222211111110000'],
-    ['Last Exit', 'Nico Vale', 52, '#FF92AC', 'ojhgpslprpqlpvkigfpgwoppmrkepkqklwlljkjjkrmriurrqmztpmjmgflnkrlomlkfhhojllptqnnuukmiqllnmprpjgrskhlonqjglee8797743211000'],
-    ['Soft Static', 'June Park', 46, '#A5D3BB', '5442a9afsjhbpp84tcb5sxdrsggbpqpjrde9rvhptjhbqpa3tcb5qyfrsihbpqmnrdedpwjbsjhbmod5scb6nzkrqihclqoqsde9jsmstkjcbe9321100000']
-  ].map(([title, artist, len, tint, peaks], i) => ({ title, artist, len, tint, focus: [84, 62, 76, 30, 60][i] + '%', peaks: [...peaks].map(c => parseInt(c, 36) / 35), src: `assets/os/music/${i}.mp3`, art: `assets/os/music/${i}.webp` }));
-  const au = new Audio(); au.preload = 'none'; au.volume = Math.min(1, Math.max(0, +pref.get('osVolume', '.7') || 0));
-  let cur = T[0], queue = [...T], on = false; // `on` = a track has been started, so the desktop shows the small player
-  let shuffle = pref.get('osShuffle') === '1', repeat = ['off', 'all', 'one'].includes(pref.get('osRepeat')) ? pref.get('osRepeat') : 'all';
-  const emit = () => JOS.emit('music');
-  const order = () => { queue = [...T]; if (shuffle) { for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; } queue = [cur, ...queue.filter(t => t !== cur)]; } };
-  const set = (t, start) => { cur = t; au.src = t.src; if (start) M.play(); measure(t); emit(); };
-  const step = n => queue[(queue.indexOf(cur) + n + queue.length) % queue.length];
-  const M = JOS.music = {
-    get on() { return on; }, get playing() { return !au.paused; }, get track() { return cur; }, get tracks() { return T; }, get queue() { return queue; },
-    get time() { return au.currentTime; }, get duration() { return isFinite(au.duration) ? au.duration : cur.len || 0; },
-    get shuffle() { return shuffle; }, set shuffle(v) { shuffle = !!v; pref.set('osShuffle', shuffle ? '1' : null); order(); emit(); },
-    get repeat() { return repeat; }, set repeat(v) { repeat = v; pref.set('osRepeat', v); emit(); },
-    get volume() { return au.volume; }, set volume(v) { au.volume = Math.min(1, Math.max(0, v)); pref.set('osVolume', au.volume); emit(); },
-    pick(n, start = true) { set(T[(n + T.length) % T.length], start); },
-    play() { on = true; if (!au.src) au.src = cur.src; au.play().catch(e => { if (e.name !== 'AbortError') JOS.toast('That track would not play', 'The file may be in a format this browser cannot read.'); }); emit(); },
-    toggle() { au.paused ? M.play() : au.pause(); }, next() { set(step(1), true); }, prev() { au.currentTime > 4 ? au.currentTime = 0 : set(step(-1), true); },
-    seek(s) { const go = () => { au.currentTime = Math.min(Math.max(0, s), Math.max(0, M.duration - .2)); }; if (au.readyState) go(); else { if (!au.src) au.src = cur.src; au.addEventListener('loadedmetadata', go, { once: true }); au.preload = 'metadata'; au.load(); } },
-    stop() { au.pause(); on = false; if (au.src) au.currentTime = 0; emit(); }
-  };
-  if (shuffle) order();
-  ['play', 'pause'].forEach(e => au.addEventListener(e, emit));
-  au.addEventListener('ended', () => { if (repeat === 'one') M.play(); else if (repeat === 'all' || queue.indexOf(cur) < queue.length - 1) M.next(); });
-  // one thing plays at a time: a film pauses the music, and music pauses the film
-  au.addEventListener('play', () => window.Cinema ? window.Cinema.hushOthers(au, 'music') : dispatchEvent(new CustomEvent('joelito:pause-media', { detail: { source: 'music' } })));
-  addEventListener('joelito:pause-media', e => { if (e.detail.source !== 'music') au.pause(); });
-  const time = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
-
-  // the keyboard's media keys and the phone's lock screen
-  const ms = navigator.mediaSession;
-  if (ms && window.MediaMetadata) {
-    const h = { play: M.play, pause: () => au.pause(), previoustrack: M.prev, nexttrack: M.next, stop: M.stop, seekto: d => M.seek(d.seekTime) };
-    let set = false;
-    JOS.media = () => {
-      if (!on) { if (set) { ms.metadata = null; ms.playbackState = 'none'; Object.keys(h).forEach(k => { try { ms.setActionHandler(k, null); } catch (e) { } }); set = false; } return; }
-      if (!set) { for (const k in h) try { ms.setActionHandler(k, h[k]); } catch (e) { } set = true; }
-      if (!ms.metadata || ms.metadata.title !== cur.title) ms.metadata = new MediaMetadata({ title: cur.title, artist: cur.artist, album: 'Afterglow', artwork: cur.art ? [{ src: new URL(cur.art, location.href).href, type: 'image/webp' }] : [] });
-      ms.playbackState = au.paused ? 'paused' : 'playing';
-    };
-  }
-
-  // the waveform of a file the visitor added, worked out in the browser
-  async function measure(t) {
-    if (t.peaks || !t.file || t.file.size > 4e7) return; t.peaks = null;
-    try {
-      const a = await new OfflineAudioContext(1, 8000, 8000).decodeAudioData(await t.file.arrayBuffer()), d = a.getChannelData(0), n = 120, s = d.length / n, r = [];
-      for (let k = 0; k < n; k++) { let sum = 0, c = 0; for (let j = Math.floor(k * s); j < (k + 1) * s && j < d.length; j += 4) { sum += d[j] * d[j]; c++; } r.push(Math.sqrt(sum / (c || 1))); }
-      const m = Math.max(...r) || 1; t.peaks = r.map(v => v / m); emit();
-    } catch (e) { }
-  }
-  const wave = p => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${p.length * 5} 100' preserveAspectRatio='none'>${p.map((v, i) => { const h = Math.max(5, v * v * 96); return `<rect x='${i * 5 + 1}' y='${(50 - h / 2).toFixed(1)}' width='2.6' height='${h.toFixed(1)}'/>`; }).join('')}</svg>`)}")`;
+  const { $, $$, esc, apps, wm, I } = JOS, M = JOS.music, wave = M.wave, time = M.clock;
   const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const G = {
     shuffle: line('<path d="M4 7.500h2.500c5 0 5 9 10.500 9h2.500M4 16.500h2.500c1.800 0 3-1.100 4-2.600M13 9.900c1-1.400 2.200-2.400 4-2.400h2.500M17 5l2.500 2.500L17 10M17 14l2.500 2.500L17 19"/>'),
@@ -117,6 +58,4 @@
     },
     show(w, o) { if (o.track != null && !on && T[o.track]) M.pick(+o.track, false); }
   };
-  // JOS.on arrives with the shell, which loads after this file
-  addEventListener('DOMContentLoaded', () => JOS.media && JOS.on('music', JOS.media));
 })();

@@ -1,0 +1,72 @@
+/* ---------- afterglow: the artwork fills the window, and its light colours the controls ---------- */
+.win.w-afterglow{--surface:#170C10;--bg:#170C10;--sunk:#2A161D;--m-win:#170C10;--m-bar:#170C10;--m-raise:#33222A;--m-sunk:#0E0709;--ink:#FFF6F0;--ink-2:#E3D3CC;--ink-3:#C5B2AB;--line:rgba(255,240,232,.15);--hover:rgba(255,240,232,.1);--press:rgba(255,240,232,.17);--accent:#F6A08A;--on-accent:#170C10;color:var(--ink);color-scheme:dark}
+.ag{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 296px;height:100%;overflow:hidden;isolation:isolate}
+.agbg{position:absolute;inset:0 296px 0 0;z-index:-1;overflow:hidden}
+.agqb{position:absolute;inset:-60px;z-index:-1;filter:blur(38px) brightness(.42) saturate(1.2)}
+:is(.agbg,.agqb) :is(img,i){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+:is(.agbg,.agqb,.cov) i{background:linear-gradient(200deg,#7E3B34,#2B1119 65%,#170C10)}
+.agbg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 28%,rgba(14,6,9,.52) 58%,rgba(14,6,9,.86))}
+.agm{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;min-height:0;padding:20px 26px 18px}
+.cov{display:none;position:relative}
+.cov :is(img,i){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.agc{width:100%}
+.screen .now h3{font-size:36px;letter-spacing:-.035em;text-shadow:0 1px 18px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.screen .now p{margin-top:3px;font-size:16px;color:var(--ink-2)}
+.seek{position:relative;height:46px;margin-top:14px}
+.wv{position:absolute;inset:0;background:linear-gradient(90deg,var(--accent) var(--v,0%),rgba(255,240,232,.42) var(--v,0%));-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
+.wv.flat{top:21px;bottom:21px;border-radius:2px;-webkit-mask:none;mask:none}
+.screen .ag input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;background:none;cursor:pointer}
+.screen .ag .seek input[type=range]{position:absolute;inset:0;height:100%}
+.screen .seek input[type=range]::-webkit-slider-runnable-track{height:100%;background:none;box-shadow:none}
+.screen .seek input[type=range]::-moz-range-track{height:100%;background:none}
+.screen .seek input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:100%;margin:0;border:0;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(14,6,9,.3)}
+.screen .seek input[type=range]::-moz-range-thumb{width:3px;height:100%;border:0;border-radius:2px;background:#fff}
+.tms{display:flex;justify-content:space-between;margin-top:5px;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ctrl{display:flex;align-items:center;gap:4px;margin:6px -8px 0}
+.screen .ctrl button{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.ctrl button svg{width:22px;height:22px}
+.screen .ctrl button:hover{background:var(--hover)}
+.screen .ctrl .pp{width:54px;height:54px;margin:0 4px;background:var(--accent);color:var(--on-accent);transition:background var(--t3),transform var(--t1)}
+.screen .ctrl .pp:hover{background:color-mix(in srgb,var(--accent) 86%,#fff)}
+.ctrl .pp:active{transform:scale(.95)}.ctrl .pp svg{width:26px;height:26px}
+.screen .ctrl [data-k]:is([data-k=shuffle],[data-k=repeat]){color:var(--ink-3)}
+.screen .ctrl [data-k]:is([data-k=shuffle],[data-k=repeat])[aria-pressed=true]{color:var(--accent)}
+.ctrl [data-k=repeat] i{display:none;position:absolute;right:6px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:700 10px/13px var(--sans);text-align:center}
+.ctrl .one i{display:block}
+.vol{display:flex;align-items:center;margin-left:auto;width:138px}
+.screen .vol input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--v,0%),rgba(255,240,232,.35) var(--v,0%))}
+.screen .vol input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--v,0%),rgba(255,240,232,.35) var(--v,0%))}
+.screen .vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border:0;border-radius:50%;background:#fff}
+.screen .vol input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
+.agq{display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;isolation:isolate;background:#170C10;border-left:1px solid var(--line)}
+.agq header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px 18px}
+.screen .agq h4{margin:0;font-size:15px}
+.screen .agq .btn{background:var(--hover);border-color:transparent;color:var(--ink)}
+.screen .agq .btn:hover{background:var(--press)}
+.tr{flex:1;min-height:0;overflow:auto;padding:0 8px!important}
+.tr li{position:relative;display:flex;align-items:center;border-radius:var(--r-m)}
+.tr li:hover{background:var(--hover)}
+.tr .on{background:var(--press)!important}
+.screen .tr [data-t]{flex:1;min-width:0;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;padding:7px 10px 7px 8px;border-radius:var(--r-m)}
+.tr :is(img,.na){width:52px;height:40px;border-radius:5px;object-fit:cover}
+.na{display:grid;place-items:center;background:var(--m-raise)}.na svg{width:18px}
+.tr b{display:block;font-weight:550;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr small{display:block;font-size:12.5px;color:var(--ink-3)}
+.tr time{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.tr .on b{color:var(--accent)}
+.screen .agq .note{flex:none;padding:12px 18px 14px;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.screen .agq .lnk{color:var(--ink-2)}
+.drop{position:absolute;inset:10px;z-index:3;display:none;place-items:center;border-radius:var(--r-m);border:2px dashed var(--accent);background:rgba(20,10,14,.86);font-size:18px;font-weight:600}
+.over .drop{display:grid}
+
+/* ---------- a large window: the picture stays sharp on its own ---------- */
+@container app (min-width:1240px) and (min-height:640px){
+  .ag{grid-template-columns:minmax(0,1fr) 350px}
+  .agbg{right:350px}.agbg :is(img,i){inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);filter:blur(46px) saturate(1.15)}
+  .agbg::after{background:rgba(14,6,9,.5)}
+  .agm{align-items:center;justify-content:center;gap:26px;padding:30px 40px}
+  .agm{--cw:min(100%,900px,max(560px,(100cqh - 300px)*1.78))}
+  .cov{display:block;width:var(--cw);aspect-ratio:16/9;border-radius:var(--r-l);overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+  .agc{width:var(--cw)}
+  .fbody.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px 14px}
+}

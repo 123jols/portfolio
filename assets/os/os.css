@@ -169,11 +169,6 @@ body:not(.full) #lDate{transform:scale(1.5)}
 .wav span{flex:1}.wav svg{width:16px;opacity:.6}
 .screen .wdg button:not(.tbb,.t):hover{background-color:var(--hover)}
 .screen .wt.wav:hover{background-color:color-mix(in srgb,var(--m-raise) 86%,transparent)}
-.wmus{display:flex;align-items:center;gap:1px;padding:8px 9px 8px 8px}
-.screen .wmus .t{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border-radius:11px;font-size:12.5px;color:var(--ink-2)}
-.wmus .t span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wmus img{width:44px;height:44px;border-radius:11px;object-fit:cover}
-.wmus b{display:block;font-size:13.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
 .folders{position:absolute;inset:0;pointer-events:none}
 .fo{position:absolute;left:var(--x,0);top:var(--y,0);pointer-events:auto;touch-action:none!important;display:grid;justify-items:center;gap:5px;width:116px;padding:8px 2px 7px!important;border-radius:12px;font-size:13.5px!important;font-weight:550!important;text-align:center!important;line-height:1.2!important}
 .fo.held{z-index:3;transition:none;cursor:grabbing;opacity:.9}

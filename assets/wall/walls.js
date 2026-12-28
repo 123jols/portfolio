@@ -1,6 +1,7 @@
 // Joelito OS wallpapers. The first one is the default. `dark` means light text on top, `deep` that the desktop uses smoked glass, `focus` is object-position.
 // `set` groups them in Settings. Sources and licences: assets/wall/CREDITS.md
 window.WALLS = [
+  { id: 'silk', name: 'Crimson', set: 'Drawn', credit: 'Made for this site', dark: true, deep: true, focus: '50% 50%' },
   { id: 'asakusa', name: 'Asakusa', set: 'After dark', credit: 'sysbird, CC0', dark: true, deep: true, focus: '50% 50%' },
   { id: 'osmena', name: 'Osmeña Peak', set: 'Cebu', credit: 'choypictures, CC0', dark: true, focus: '35% 60%' },
   { id: 'cclex', name: 'CCLEX at Dusk', set: 'Cebu', credit: 'PrincessRikah, CC0', dark: true, focus: '40% 50%' },
@@ -14,7 +15,6 @@ window.WALLS = [
   { id: 'zollhof', name: 'Facade', set: 'Quiet', credit: 'Poly Haven, CC0', dark: true, deep: true, focus: '45% 50%' },
   { id: 'ridge', name: 'Dark Ridge', set: 'Quiet', credit: 'jose3001, CC0', dark: true, deep: true, focus: '40% 40%' },
   { id: 'dunes', name: 'Dunes', set: 'Quiet', credit: 'Miguel Ángel Villar, CC0', dark: false, focus: '30% 50%' },
-  { id: 'silk', name: 'Crimson', set: 'Drawn', credit: 'Made for this site', dark: true, deep: true, focus: '50% 50%' },
   { id: 'paper', name: 'Paper', set: 'Drawn', credit: 'Made for this site', dark: false, focus: '50% 50%' },
   { id: 'moon', name: 'Blood Moon', set: 'Drawn', dark: true, deep: true, focus: '50% 35%' },
   { id: 'itachi', name: 'Itachi', set: 'Drawn', dark: true, deep: true, focus: '50% 30%' },

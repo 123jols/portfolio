@@ -50,9 +50,9 @@
   };
   JOS.setWall(pref.get('osWall', ''), false);
   JOS.reset = () => {
-    ['theme', 'osWall', 'osAccent', 'osMotion', 'osIntensity', 'osSound', 'osQuality', 'osView', 'osVolume', 'osDock', 'osDockOrder', 'osWidgets', 'osIcons', 'osSession', 'osInfo', 'osShuffle', 'osRepeat'].forEach(k => pref.set(k, null));
+    ['theme', 'osWall', 'osAccent', 'osMotion', 'osIntensity', 'osSound', 'osQuality', 'osView', 'osVolume', 'osDock', 'osDockOrder', 'osWidgets', 'osIcons', 'osSession', 'osInfo', 'osShuffle', 'osRepeat', 'osNudge'].forEach(k => pref.set(k, null));
     root.classList.remove('calm', 'gentle'); JOS.setAccent('crimson'); pref.set('osAccent', null); JOS.setWall('', false); JOS.setDock('medium'); JOS.setWidgets(true); window.__desk && __desk.setLamp && __desk.setLamp(true); cells = {}; placeIcons(true);
-    if ('volume' in JOS.music) { JOS.music.volume = .7; pref.set('osVolume', null); }
+    JOS.music.volume = .7; JOS.music.shuffle = false; JOS.music.repeat = 'all'; ['osVolume', 'osRepeat'].forEach(k => pref.set(k, null)); JOS.music.resetSettings();
     JOS.setTheme(nightMQ.matches, false); if (window.__desk && window.__desk.setQuality) { window.__desk.setQuality('auto'); pref.set('osQuality', null); } JOS.emit('look');
   };
 
@@ -69,7 +69,7 @@
   JOS.dock(dock);
   dock.addEventListener('contextmenu', e => {
     const d = e.target.closest('.dk'); if (!d || isPhone()) return; e.preventDefault(); e.stopPropagation(); const id = d.dataset.app, w = wm.wins[id];
-    JOS.menu(e, [{ label: w ? w.hidden ? 'Restore' : 'Bring to front' : 'Open', run: () => id === 'github' ? d.click() : act('open:' + id) }, ...(w && !w.hidden ? [{ label: 'Minimize', run: () => wm.minimize(w) }] : []), ...(w ? [{ label: 'Close', run: () => wm.close(w) }] : []), '-', { label: 'Move left', run: () => JOS.dock.move(d, -1) }, { label: 'Move right', run: () => JOS.dock.move(d, 1) }, { label: 'Dock settings', act: 'set:desktop' }]);
+    JOS.menu(e, [{ label: w ? w.hidden ? 'Restore' : 'Bring to front' : 'Open', run: () => id === 'github' ? d.click() : act('open:' + id) }, ...(id === 'afterglow' && JOS.dockMusic ? JOS.dockMusic() : []), ...(w && !w.hidden ? [{ label: 'Minimize', run: () => wm.minimize(w) }] : []), ...(w ? [{ label: 'Close', run: () => wm.close(w) }] : []), '-', { label: 'Move left', run: () => JOS.dock.move(d, -1) }, { label: 'Move right', run: () => JOS.dock.move(d, 1) }, { label: 'Dock settings', act: 'set:desktop' }]);
   });
   dock.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], v = $$('.dk', dock).filter(x => x.offsetWidth); if (d) { e.preventDefault(); if (e.altKey) { const t = e.target.closest('.dk'); JOS.dock.move(t, d); return t.focus(); } v[(v.indexOf(e.target) + d + v.length) % v.length].focus(); } });
 
@@ -131,7 +131,7 @@
     const at = j => 946728000000 + j * DAY; return { rise: at(noon - h), set: at(noon + h) };
   }
   $('#widgets').innerHTML = `<div class="wt wclock"><div id="wTime"></div><p><span id="wDate"></span></p><div class="wsun"><svg viewBox="0 0 216 46" aria-hidden="true"><path class="arc" d="M10 38C50 -6 166 -6 206 38"/><path class="done" pathLength="100" d="M10 38C50 -6 166 -6 206 38"/><path class="hz" d="M0 38.500h216"/><circle r="5"/></svg><p><span>${esc(CITY)}</span><span id="wSun"></span></p></div></div>
-    <div class="wt wnow" id="wNow"></div>${ME.availability ? `<button class="wt wav" data-act="open:mail"><i></i><span>${esc(ME.availability)}</span>${I.ui.next}</button>` : ''}<div class="wt wmus" id="wMus" hidden></div>`;
+    <section class="wt wmus" id="wMus" aria-label="Music" hidden></section><div class="wt wnow" id="wNow"></div>${ME.availability ? `<button class="wt wav" data-act="open:mail"><i></i><span>${esc(ME.availability)}</span>${I.ui.next}</button>` : ''}`;
   const put = (s, v) => { const el = $(s); if (el.textContent !== v) el.textContent = v; };
   let lastMin;
   const tick = () => {
@@ -151,13 +151,7 @@
     placeIcons();
   });
   placeIcons();
-  const paintMusic = () => {
-    const m = JOS.music, el = $('#wMus'); if (el.hidden === m.on) { el.hidden = !m.on; placeIcons(); } if (snd.classList.contains('open')) paintSound(); if (!m.on) return; const t = m.track, f = el.contains(document.activeElement) && document.activeElement.dataset.mu;
-    el.innerHTML = `<button class="t" data-mu="open" aria-label="Open Afterglow, ${esc(t.title)}">${t.art ? `<img src="${esc(t.art)}" alt="">` : ''}<span><b>${esc(t.title)}</b>${esc(t.artist)}</span></button><button class="tbb" data-mu="toggle" aria-label="${m.playing ? 'Pause' : 'Play'}">${m.playing ? I.ui.pause : I.ui.play}</button><button class="tbb" data-mu="stop" aria-label="Stop and hide the player">${I.ui.close}</button>`;
-    if (f) $(`[data-mu=${f}]`, el).focus();
-  };
-  const musicKey = e => { const t = e.target.closest('[data-mu]'); if (t) t.dataset.mu === 'open' ? act('open:afterglow') : JOS.music[t.dataset.mu](); };
-  $('#wMus').addEventListener('click', musicKey);
+  JOS.placeIcons = placeIcons;
 
   // ---------- toast ----------
   JOS.toast = (t, b = '') => { const el = $('#toast'); el.innerHTML = `<b>${esc(t)}</b>${b ? `<span>${esc(b)}</span>` : ''}`; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 4600); };
@@ -205,6 +199,7 @@
   // ---------- menus ----------
   // Every menu is a list of items: { label, act | run(win), key?, note?, on? (a tick), off? (disabled), sub? } or '-' for a line.
   const FILMS = apps.cinema ? window.JoelitoFilms.published : [];
+  const M = JOS.music, MUSIC = () => [{ label: 'Lyrics on the desktop', run: () => M.set(M.get('lyrics') && M.get('effects') ? { lyrics: false } : { lyrics: true, effects: true }), on: M.get('lyrics') && M.get('effects') }, { label: 'Living desktop', run: () => M.set(M.lively ? { living: false } : { living: true, effects: true, scene: M.get('scene') === 'original' ? null : M.get('scene') }), on: M.lively }];
   const MENUS = {
     os: () => [{ label: 'About Joelito', act: 'open:about' }, { label: 'Contact', sub: [{ label: 'New message', act: 'open:mail' }, { label: 'Copy email address', act: 'copy' }, { label: 'GitHub', act: 'github' }] }, { label: 'Help and shortcuts', act: 'open:help' }, '-', { label: 'Settings', act: 'open:settings' }, { label: 'Classic portfolio', act: 'site' }, '-', { label: 'Lock screen', act: 'lock' }, { label: 'Go back to the desk', act: 'desk' }],
     app: () => { const w = wm.top(); return w ? [{ label: `Close ${apps[w._id].name}`, act: 'closeTop', key: 'Esc' }, { label: 'Minimize', act: 'min' }, { label: 'Hide the other windows', run: () => wm.visible().slice(1).reverse().forEach(wm.minimize), off: wm.visible().length < 2 }] : [{ label: 'Settings', act: 'open:settings' }, { label: 'Help and shortcuts', act: 'open:help' }]; },
@@ -216,13 +211,13 @@
         { label: 'New message', act: 'open:mail' }, '-', { label: 'Close window', act: 'closeTop', key: 'Esc', off: !w }];
     },
     view: () => [{ label: 'Light', run: () => JOS.setTheme(false, true), on: pref.get('theme') === 'light' }, { label: 'Dark', run: () => JOS.setTheme(true, true), on: pref.get('theme') === 'dark' }, { label: 'Automatic', run: JOS.autoTheme, on: !pref.get('theme') }, '-',
-      { label: 'Next wallpaper', act: 'wall' }, { label: 'Choose a wallpaper', act: 'set:wallpaper' }, '-', { label: 'Show widgets', run: () => JOS.setWidgets(pref.get('osWidgets') === 'off'), on: pref.get('osWidgets') !== 'off' }, { label: 'Arrange icons', act: 'arrange' }],
+      { label: 'Next wallpaper', act: 'wall' }, { label: 'Choose a wallpaper', act: 'set:wallpaper' }, '-', { label: 'Show widgets', run: () => JOS.setWidgets(pref.get('osWidgets') === 'off'), on: pref.get('osWidgets') !== 'off' }, { label: 'Arrange icons', act: 'arrange' }, '-', ...MUSIC()],
     window: () => {
       const w = wm.top(), l = wm.all(), off = !w;
       return [{ label: 'Minimize', act: 'min', off }, { label: w && w.classList.contains('max') ? 'Restore size' : 'Maximize', act: 'max', key: 'Ctrl Shift ↑', off }, { label: 'Left half', act: 'snap:left', key: 'Ctrl Shift ←', off }, { label: 'Right half', act: 'snap:right', key: 'Ctrl Shift →', off }, { label: 'Two side by side', act: 'split', off: wm.visible().length < 2 }, '-',
         { label: 'Switch windows', act: 'cycle', key: 'Ctrl `', off: !l.length }, { label: 'Close all', act: 'closeAll', off: !l.length }, ...(l.length ? ['-', ...[...l].sort((a, b) => a._id < b._id ? -1 : 1).map(x => ({ label: $('.ttl', x).textContent || apps[x._id].name, note: x.hidden ? 'minimized' : '', on: x === w, run: () => x.hidden ? wm.restore(x) : wm.focus(x) }))] : [])];
     },
-    desktop: () => [{ label: 'Change wallpaper', act: 'set:wallpaper' }, { label: 'Change appearance', act: 'set:appearance' }, { label: 'Arrange icons', act: 'arrange' }, '-', { label: 'Open Projects', act: 'open:projects' }, { label: 'Open Terminal', act: 'open:terminal' }, '-', { label: 'Display settings', act: 'set:display' }, { label: 'Return to desk', act: 'desk' }]
+    desktop: () => [{ label: 'Change wallpaper', act: 'set:wallpaper' }, { label: 'Change appearance', act: 'set:appearance' }, { label: 'Arrange icons', act: 'arrange' }, '-', ...MUSIC(), '-', { label: 'Open Projects', act: 'open:projects' }, { label: 'Open Terminal', act: 'open:terminal' }, '-', { label: 'Display settings', act: 'set:display' }, { label: 'Return to desk', act: 'desk' }]
   };
   const menuHTML = l => l.map((x, i) => x === '-' ? '<hr>' : `<div class="mi${x.sub ? ' hs' : ''}"><button role="menuitem${x.on != null ? 'checkbox' : ''}" ${x.on != null ? `aria-checked="${!!x.on}"` : ''} ${x.off ? 'disabled' : ''} ${x.sub ? 'aria-haspopup="menu" aria-expanded="false"' : ''} data-i="${i}"><span>${x.on ? I.ui.check : ''}</span>${esc(x.label)}${x.key ? `<kbd>${esc(x.key)}</kbd>` : x.note ? `<small>${esc(x.note)}</small>` : x.sub ? I.ui.next : ''}</button>${x.sub ? `<div class="dd sub" role="menu" aria-label="${esc(x.label)}">${menuHTML(x.sub)}</div>` : ''}</div>`).join('');
   const fill = (el, l) => { el._l = l; el.classList.toggle('ticks', l.some(x => x.on != null)); el.innerHTML = menuHTML(l); $$('.sub', el).forEach(s => { s._l = l[s.previousElementSibling.dataset.i].sub; }); };
@@ -276,7 +271,7 @@
     if (k === 'toggle') { JOS.music.toggle(); paintSound(); } if (k === 'open') act('open:afterglow');
   });
   $('.dd', snd).addEventListener('input', e => { if (e.target.dataset.k === 'vol') { JOS.music.volume = e.target.value / 100; e.target.style.setProperty('--v', e.target.value + '%'); } });
-  JOS.on('music', paintMusic);
+  JOS.on('music', () => snd.classList.contains('open') && paintSound());
 
   // ---------- search ----------
   $('#mbSearch').innerHTML = I.ui.search; $('#mbSound').innerHTML = I.ui.vol; $('#mbApps').innerHTML = I.ui.stack; themeIcon(); $('#spotX').innerHTML = I.ui.close; $('.sin').insertAdjacentHTML('afterbegin', I.ui.search);
