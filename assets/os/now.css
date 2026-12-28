@@ -1,1 +1,162 @@
-/* Entrance panel, desktop music widget, Now Playing, phone mini player, dock icon. */
+/* Entrance panel, desktop music widget, Now Playing, phone mini player, dock icon. Materials: the notes at the top of os.css.
+   The song's colour arrives as --accent, already adjusted by now.js to read on light and smoked glass. */
+.smoke :is(.nintro,.ncard,.nmini:not(.bar)),.wmus.art{
+  --m-win:#1A1919; --m-raise:#2A2928; --m-sunk:#121111; --m-glass:rgba(26,23,23,.66); --m-blur:blur(30px) saturate(1.5);
+  --edge:inset 0 1px 0 rgba(255,255,255,.1); --hair:0 0 0 1px rgba(255,255,255,.11); --hover:rgba(255,255,255,.07); --press:rgba(255,255,255,.12);
+  --e2:0 2px 6px rgba(0,0,0,.3),0 18px 44px -12px rgba(0,0,0,.7); --ink:#F1F0ED; --ink-2:#C4C2BE; --ink-3:#A3A19E; --line:rgba(255,255,255,.13); color:var(--ink);
+}
+
+/* ---------- parts every surface shares ---------- */
+.screen .nb{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;color:var(--ink);transition:background-color var(--t1),color var(--t1),transform var(--t2) var(--spring)}
+.nb svg{width:20px;height:20px}
+.screen .nb:hover{background-color:var(--hover)}
+.nb:active{transform:scale(.92)}
+.screen .npp{width:38px;height:38px;background:var(--press)}
+.screen .npp:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.npp svg{width:24px;height:24px}
+.screen :is(.nlike,.nwords){color:var(--ink-2)}
+.screen :is(.nlike,.nwords)[aria-pressed=true]{color:var(--accent)}
+.nlike[aria-pressed=true] svg{fill:currentColor}
+.nart{position:relative;display:block;flex:none;overflow:hidden;background:var(--press)}
+.screen .nart>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nart>span svg{width:100%;height:100%}
+.nart::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 .5px 0 rgba(255,255,255,.3);pointer-events:none}
+.nwho{display:block;flex:1;min-width:0;line-height:1.25}
+.nwho :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nwho b{font-size:14.5px;font-weight:620;letter-spacing:-.01em}
+.nwho small{margin-top:1px;font-size:13px;font-weight:450;color:var(--ink-2)}
+.neq{display:flex;align-items:center;gap:2px;height:12px;color:var(--accent)}
+.neq i{width:2px;height:100%;border-radius:1px;background:currentColor;transform:scaleY(.2)}
+.nhead{display:flex;align-items:center;gap:2px}
+.nctl{display:flex;align-items:center;justify-content:space-between}
+/* the range sits invisibly over the drawing and only shows itself to the keyboard */
+.nseek{position:relative;height:26px;border-radius:6px}
+.nseek canvas{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.screen .nseek input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.nseek:has(:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.ntimes{display:flex;justify-content:space-between;margin-top:3px;font-size:12px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+/* ---------- desktop widget ---------- */
+.wmus{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 11px;padding:12px;overflow:hidden}
+.wmus .nart{width:46px;height:46px;border-radius:10px;box-shadow:0 5px 12px -5px rgba(0,0,0,.5)}
+.wmus .nhead{margin-right:-5px}
+.wmus .nhead .nb{width:28px}
+@container os (max-width:1000px){.wmus{column-gap:9px}.wmus .nhead{gap:0}.wmus .nhead .nb{width:25px}.wmus .nhead .nb svg{width:18px}}
+.wmus :is(.nlines,.nseek,.ntimes,.nctl){grid-column:1/-1}
+.wmus .nseek{margin-top:10px}
+.wmus .nctl{margin-top:6px}
+.nlines{display:none;min-height:48px}
+.nlines.on{display:grid;align-content:center;margin-top:10px}
+.nlines>.neq{justify-content:center;height:22px;gap:4px}.nlines>.neq i{width:3px;border-radius:2px}
+.wmus:not(.expanded) .nstop,.wmus.compact .ntimes{display:none}
+.wmus.small .nseek{display:none}.wmus.small{padding-block:9px}
+.wmus.expanded{padding:14px;column-gap:13px}
+.wmus.expanded .nart{width:84px;height:84px;border-radius:13px}
+.wmus.expanded .nhead{flex-wrap:wrap;align-content:space-between;margin-right:-6px}
+.wmus.expanded .nwho{flex:1 0 100%}.wmus.expanded .nwho b{font-size:16.5px}
+.wmus.expanded .nlike{margin-left:-6px}
+@container os (max-width:1000px){.wmus.expanded{column-gap:11px;padding:12px}.wmus.expanded .nart{width:74px;height:74px}.wmus.expanded .nwho b{font-size:15.5px}}
+.wmus.expanded .nseek{height:34px;margin-top:13px}
+.wmus.lyrics .nlines{min-height:72px}
+/* the picture is the player: everything sits on its lower edge */
+.wmus.artwork{display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1;padding:12px 14px 9px}
+.wmus.artwork .nart{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;box-shadow:none}
+.wmus.artwork .nart::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 34%,rgba(8,6,8,.5) 62%,rgba(8,6,8,.84))}
+.wmus.artwork .nart{isolation:isolate}.wmus.artwork>:not(.nart){position:relative;z-index:1;pointer-events:none}.wmus.artwork :is(button,input){pointer-events:auto}
+.wmus.artwork .ntimes{display:none}.wmus.artwork .nseek{height:20px;margin-top:7px}.wmus.artwork .nctl{margin-top:2px}
+
+/* ---------- Now Playing ---------- */
+.screen .isl{position:absolute;top:4px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px;height:24px;padding:0 9px 0 3px;border-radius:12px;background:rgba(14,11,12,.78);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.08);color:#F4F2EF;overflow:hidden;transition:width var(--t3) var(--glide),left var(--t3) var(--glide),background-color var(--t1)}
+.screen .isl:is(:hover,[aria-expanded=true]){background:rgba(14,11,12,.95)}
+.isl .nart{width:18px;height:18px;border-radius:9px}
+.isl .nwho{display:flex;align-items:baseline;gap:6px;overflow:hidden;opacity:0;transition:opacity var(--t2);-webkit-mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
+.isl .nwho :is(b,small){flex:none;margin:0;font-size:13px}
+.isl .nwho small{padding-right:14px;color:rgba(255,255,255,.72)}
+.isl.wide .nwho{opacity:1;transition-delay:.1s}
+.isl .neq{flex:none;margin-left:auto}
+.isl:not(.wide) .nwho{flex:0 1 0;margin-left:-8px}
+.ncard{position:absolute;top:38px;z-index:49;width:min(312px,calc(100% - 20px));padding:15px 16px 12px;border-radius:22px;background:color-mix(in srgb,var(--m-glass) 60%,var(--m-win));-webkit-backdrop-filter:var(--m-blur);backdrop-filter:var(--m-blur);box-shadow:var(--edge),var(--hair),var(--e2)}
+.ncard .nhead{gap:12px}
+.ncard .nart{width:52px;height:52px;border-radius:11px}
+.ncard .nwho b{font-size:15.5px}
+.ncard .nseek{height:32px;margin-top:13px}
+.ncard .nctl{margin-top:4px}
+.ncard :is([data-m=prev],[data-m=next]) svg{width:23px;height:23px}
+.screen .ncard .npp{width:44px;height:44px}.ncard .npp svg{width:27px;height:27px}
+.nvol{display:flex;align-items:center;gap:8px;margin-top:7px;padding:7px 6px 0 0;border-top:1px solid var(--line)}
+.nvol input{flex:1;min-width:0}.screen .nvol .nb{color:var(--ink-2)}
+.nvol input::-webkit-slider-thumb{width:14px!important;height:14px!important;margin-top:-4.500px!important}
+
+/* ---------- entrance panel ---------- */
+.nintro{position:absolute;top:18px;width:336px;padding:18px 18px 12px;border-radius:24px;background:var(--m-glass);-webkit-backdrop-filter:var(--m-blur);backdrop-filter:var(--m-blur);box-shadow:var(--edge),var(--hair),var(--e2)}
+.screen .nintro h2{font-size:18px;font-weight:620;letter-spacing:-.018em;line-height:1.2}
+.nintro>p{margin-top:3px!important;font-size:13.5px;color:var(--ink-2)}
+.nsong{display:flex;align-items:center;gap:15px;margin:15px 0 14px}
+.nsong .nart{width:96px;height:96px;border-radius:15px;box-shadow:0 10px 22px -10px rgba(0,0,0,.65)}
+.nsong>div{flex:1;min-width:0}.nsong .nwho b{font-size:17px}
+.nsong .nctl{justify-content:flex-start;gap:6px;margin:9px 0 0 -6px}
+.nfind{display:flex;gap:8px}
+.nfind label{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:34px;padding:0 10px;border-radius:var(--r-m);background:var(--press)}
+.nfind label:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.nfind svg{flex:none;width:17px;height:17px;color:var(--ink-2)}
+.screen .nfind input{flex:1;width:0;border:0;outline:0;background:none;font-size:14px}.nfind input::placeholder{color:var(--ink-2)}
+.nfind input::-webkit-search-cancel-button{display:none}
+.screen .nintro .nb[data-k]{display:flex;align-items:center;justify-content:center;gap:7px;width:auto;height:34px;padding:0 13px 0 11px;border-radius:var(--r-m);background:var(--press);font-size:14px;font-weight:550}
+.screen .nintro .nb[data-k]:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.nhits{margin:8px -8px 0!important}
+.screen .nhits button{display:flex;align-items:center;gap:10px;width:100%;padding:5px 10px 5px 8px;border-radius:var(--r-m)}
+.screen .nhits button:is(:hover,:focus-visible){background:var(--press)}
+.nhits :is(img,i){width:36px;height:36px;border-radius:7px;object-fit:cover;background:var(--press)}.nhits svg{width:18px;color:var(--ink-2)}
+.nintro .nnone:empty{display:none}.nintro .nnone{margin-top:9px!important}
+.nopt{display:flex;align-items:center;justify-content:space-between;min-height:34px;font-size:14px;font-weight:500}
+.nfind~.nopt:nth-of-type(3){margin-top:9px}
+.screen .nintro .switch{width:38px;height:23px;background:color-mix(in srgb,var(--ink) 24%,transparent)}.nintro .switch::after{width:17px;height:17px}
+.nintro .switch[aria-checked=true]::after{transform:translateX(15px)}
+.screen .nintro .switch[aria-checked=true]{background:var(--accent)}
+.screen .nintro .ngo{width:100%!important;height:38px!important;margin-top:7px;border-radius:12px!important}
+
+/* ---------- phone ---------- */
+.nmini{display:none}
+@container os (max-width:760px){
+  .nmini{position:absolute;z-index:39;display:flex;align-items:center;height:60px;padding:0 4px 0 8px;border-radius:20px;background:var(--m-glass);-webkit-backdrop-filter:var(--m-blur);backdrop-filter:var(--m-blur);box-shadow:var(--edge),var(--hair),0 14px 32px -18px rgba(0,0,0,.45);overflow:hidden;touch-action:none;transition:translate var(--t2) var(--spring)}
+  .screen .nopen{display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:100%;touch-action:none}
+  .nmini .nart{width:44px;height:44px;border-radius:12px}
+  .screen .nmini .nb{width:44px;height:44px;background:none;touch-action:none}.nmini .npp svg{width:27px;height:27px}
+  .nline{position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}
+  .nline::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(var(--at,0));transform-origin:0 0}
+  /* small: the artwork with the song's progress around it */
+  .nmini.puck{padding:4px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--at,0)*360deg),color-mix(in srgb,var(--ink) 26%,transparent) 0)}
+  .puck :is(.nb,.nwho,.nline){display:none}.puck .nart{width:52px;height:52px;border-radius:50%}
+  /* an app gives up its lowest strip, so the player never lies over its controls */
+  .nmini.bar{z-index:56;left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom) 12px;border-radius:0;background:var(--m-bar);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -1px 0 var(--line)}
+  .bar .nline{left:0;right:0;top:0;bottom:auto;border-radius:0}
+  .mini-app #windows{bottom:calc(60px + env(safe-area-inset-bottom))}
+  .mini-app .wb{padding-bottom:0}
+  .nintro{left:14px;right:14px;top:auto!important;bottom:calc(105px + env(safe-area-inset-bottom));width:auto;padding:16px 16px 10px;z-index:1}
+  .folders{transition:opacity var(--t2)}.folders:has(~.nintro:not([hidden])){opacity:0}
+  .nsong{margin:12px 0}.nsong .nart{width:84px;height:84px}.nsong .nctl{margin-top:4px}
+  .screen .nintro .nb{width:44px;height:44px}.screen .nintro .nb[data-k],.nfind label{height:44px}
+  .nintro .switch::before{content:"";position:absolute;inset:-11px -4px}
+  .nopt{min-height:44px}.nfind~.nopt:nth-of-type(3){margin-top:4px}.screen .nintro .ngo{height:44px!important;margin-top:2px}
+}
+
+@container os (max-width:760px) and (max-height:700px){
+  .nintro{bottom:calc(92px + env(safe-area-inset-bottom));padding-block:11px 7px}.nsong{margin:8px 0}.nsong .nart{width:64px;height:64px}.nsong .nctl{margin-top:0}.nsong .nwho b{font-size:15.5px}
+  .nopt,.nfind~.nopt:nth-of-type(3){min-height:40px;margin:0}.screen .nintro .ngo{margin:0}
+}
+
+/* ---------- Afterglow in the dock ---------- */
+.dkglow{position:absolute;left:-2px;right:-2px;bottom:-11px;height:26px;background:radial-gradient(closest-side,var(--song,transparent),transparent);opacity:0;transition:opacity .9s;pointer-events:none}
+.dk.lit .dkglow{opacity:.6}
+.dkeq{position:absolute;left:50%;bottom:-9px;margin-left:-5.500px;opacity:0;transition:opacity .25s;pointer-events:none}
+.dkeq .neq{align-items:flex-end;gap:1px;height:7px;color:#fff;filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
+.dkeq .neq i{transform-origin:50% 100%}
+.screen:not(.on-dark) .dkeq .neq{color:#26262B;filter:none}
+.dk.live .dkeq{opacity:1}.dk.live::after{opacity:0}
+.dkart{position:absolute!important;inset:5.900%;border-radius:23%;opacity:0;transition:opacity .4s;pointer-events:none}
+.dk .hop:has(.dkart){position:relative}
+.dk.arted .dkart{opacity:1;box-shadow:0 5px 8px -2px rgba(0,0,0,.35)}
+.dk.music .hop>svg{transition:opacity .4s}.dk.arted .hop>svg{opacity:0}
+.dk .tip:has(small){text-align:center}.tip small{display:block;margin-top:2px;font-size:12.5px;font-weight:450;color:rgba(255,255,255,.78)}
+
+@media (prefers-reduced-transparency:reduce){.nintro,.ncard,.nmini{background:var(--m-win)}}
