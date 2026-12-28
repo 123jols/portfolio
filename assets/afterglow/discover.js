@@ -2,7 +2,9 @@
 (root => {
   const AG = root.AG = root.AG || {};
   const RESTING = 'Search is resting right now. Try again in a moment.';
-  const settings = { base: '/api/discover', country: 'PH' }, WAIT = { search: 45, video: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12, playable: 12 };
+  // GitHub Pages has no server of its own, so the public page asks the portfolio's. That server only answers pages it knows.
+  const PUBLIC = 'https://portfolio-iota-sand-jgrv3gwq99.vercel.app/api/discover', onPages = typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname || '');
+  const settings = { base: onPages ? PUBLIC : '/api/discover', country: 'PH' }, WAIT = { search: 45, video: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12, playable: 12 };
   const guest = () => typeof location !== 'undefined' && !/^https?:$/.test(location.protocol); // opened as a file: there is no server
   class DiscoverError extends Error { constructor(code, message, status = 0, retryAfter = null) { super(message); this.name = 'DiscoverError'; this.code = code; this.status = status; this.retryAfter = retryAfter; } }
 
