@@ -302,27 +302,27 @@
 .bare .slyr{padding:0}
 /* nobody touches anything: only the picture and the words stay */
 .stg>:is(header,footer){transition:opacity .5s}
-.idle{cursor:none}.idle *{cursor:none!important}.idle>:is(header,footer){opacity:0}
-.idle.stg:not(.sung)::before{opacity:0}
-/* a phone */
-.ph{z-index:5;position:absolute;grid-template-rows:auto minmax(0,1fr) auto;touch-action:none;border-radius:22px 22px 0 0}
-.ph .slyr *{touch-action:pan-y}
-.ph>header{padding:calc(10px + env(safe-area-inset-top)) 14px 0;min-height:64px}
-.ph>header::before{content:"";position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 6px);width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,246,240,.4)}
-.ph>header .seg{margin:0 auto}.ph>header .seg[hidden]+button{margin-left:auto}.ph>header>button:last-child{margin-left:0}
-.ph>header .seg[hidden]+button:last-child{margin-left:auto}
-.ph>footer{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 24px max(22px,calc(env(safe-area-inset-bottom) + 10px))}
-.screen .ph h3{font-size:clamp(28px,8.6cqw,38px)}.ph .sin2 .hrt{margin-left:auto}
-.ph .sin2 p{margin-top:5px!important;font-size:17px}
-.ph :is(.tp,.sx){grid-column:1}.ph .tp{grid-row:3;justify-content:space-between;gap:0}
-.ph .tp>button{width:50px;height:50px}.ph .tp .pp{width:68px;height:68px}.ph .tp>button svg{width:27px;height:27px}.ph .tp .pp svg{width:34px;height:34px}
-.ph .sx{grid-row:4;min-height:44px;margin:-6px 0 -8px}.ph .sx .vol{display:none}.ph .sx [data-k=toqueue]{display:grid!important;width:44px;height:44px}
-.ph .seek{height:48px}
-.ph .slyr{padding:0 18px;font-size:clamp(25px,7.2cqw,32px)}
-.ph::before{background:linear-gradient(rgba(10,4,6,.5),transparent 18%,transparent 34%,rgba(12,5,8,.8) 66%,rgba(12,5,8,.94))}
-.ph .sart>:is(img,i.na){object-fit:cover}
-.ph.vid .spic{inset:calc(74px + env(safe-area-inset-top)) 14px auto;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px #000}
-.screen .ph.sung:not(.bare) h3{font-size:22px!important}
+:where(.stg).idle{cursor:none}:where(.stg).idle *{cursor:none!important}:where(.stg).idle>:is(header,footer){opacity:0}
+:where(.stg).idle.stg:not(.sung)::before{opacity:0}
+/* a phone (.ph also marks phone screenshots in Projects, so these stay on .stg) */
+:where(.stg).ph{z-index:5;position:absolute;grid-template-rows:auto minmax(0,1fr) auto;touch-action:none;border-radius:22px 22px 0 0}
+:where(.stg).ph .slyr *{touch-action:pan-y}
+:where(.stg).ph>header{padding:calc(10px + env(safe-area-inset-top)) 14px 0;min-height:64px}
+:where(.stg).ph>header::before{content:"";position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 6px);width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,246,240,.4)}
+:where(.stg).ph>header .seg{margin:0 auto}:where(.stg).ph>header .seg[hidden]+button{margin-left:auto}:where(.stg).ph>header>button:last-child{margin-left:0}
+:where(.stg).ph>header .seg[hidden]+button:last-child{margin-left:auto}
+:where(.stg).ph>footer{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 24px max(22px,calc(env(safe-area-inset-bottom) + 10px))}
+.screen :where(.stg).ph h3{font-size:clamp(28px,8.6cqw,38px)}:where(.stg).ph .sin2 .hrt{margin-left:auto}
+:where(.stg).ph .sin2 p{margin-top:5px!important;font-size:17px}
+:where(.stg).ph :is(.tp,.sx){grid-column:1}:where(.stg).ph .tp{grid-row:3;justify-content:space-between;gap:0}
+:where(.stg).ph .tp>button{width:50px;height:50px}:where(.stg).ph .tp .pp{width:68px;height:68px}:where(.stg).ph .tp>button svg{width:27px;height:27px}:where(.stg).ph .tp .pp svg{width:34px;height:34px}
+:where(.stg).ph .sx{grid-row:4;min-height:44px;margin:-6px 0 -8px}:where(.stg).ph .sx .vol{display:none}:where(.stg).ph .sx [data-k=toqueue]{display:grid!important;width:44px;height:44px}
+:where(.stg).ph .seek{height:48px}
+:where(.stg).ph .slyr{padding:0 18px;font-size:clamp(25px,7.2cqw,32px)}
+:where(.stg).ph::before{background:linear-gradient(rgba(10,4,6,.5),transparent 18%,transparent 34%,rgba(12,5,8,.8) 66%,rgba(12,5,8,.94))}
+:where(.stg).ph .sart>:is(img,i.na){object-fit:cover}
+:where(.stg).ph.vid .spic{inset:calc(74px + env(safe-area-inset-top)) 14px auto;aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px #000}
+.screen :where(.stg).ph.sung:not(.bare) h3{font-size:22px!important}
 
 @container os (max-width:760px){
   .w-afterglow .wb{padding-bottom:0}
