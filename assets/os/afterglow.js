@@ -138,7 +138,7 @@
           return page('Songs', playAll('library', 'all songs') + addBtn, `${more}${mine.length ? sec('Your music', rows(mine)) + sec('From Joelito', rows(M.tracks.filter(t => t.store === 'demo'))) : rows(M.tracks)}`, 'Music you add stays in this browser.'); },
         artists: () => page('Artists', '', tiles(people(groups(t => t.artist)))), albums: () => page('Albums', '', groups(t => t.album).length ? tiles(records(groups(t => t.album))) : none(G.albums, 'No albums yet.')),
         videos: () => { const l = videos(), n = lists.push(l) - 1; return page('Music videos', '', l.length ? tiles(l.map((t, i) => `<li><button data-v="${n}:${i}"><span class="ta">${art(t)}<i class="tv">${I.ui.play}</i></span><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></button></li>`), 'wide big') : none(G.videos, 'No music videos here yet.')); },
-        likes: () => page('Favorites', M.likes.length ? playAll('likes', 'Favorites') : '', M.likes.length ? rows(M.likes) : none(G.heart, 'Songs you mark with a heart are kept here.')),
+        likes: () => page('Favorites', M.likes.length ? playAll('likes', 'Favorites') : '', (M.likes.length ? rows(M.likes) : none(G.heart, 'Songs you mark with a heart are kept here.')) + '<div data-saved></div>'),
         recent: () => page('Recently played', M.recent.length ? '<button class="btn" data-k="forget">Forget history</button>' : '', M.recent.length ? rows(M.recent) : none(G.recent, 'Nothing played yet.')),
         playlists: () => page('Playlists', '', tiles(pl(M.playlists), 'big')),
         playlist: id => { const p = M.playlist(id); return p ? detail(cover(p.cover), p.name, `${p.note ? esc(p.note) + ' ' : ''}${long(p.tracks)}`, 'playlist:' + id, p.tracks) : detail('', '', '', '', []); },
@@ -146,7 +146,7 @@
         album: n => { const l = coll('album:' + n); return l.length ? detail(mosaic(l), n, [new Set(l.map(t => t.artist)).size > 1 ? 'Various artists' : esc(l[0].artist), l[0].year, long(l)].filter(Boolean).join(', '), 'album:' + n, l) + credit(l) : detail('', '', '', '', []); },
         open: () => M.open.length ? page('Full songs', playAll('open', 'all full songs'), tiles(MOODS.map(([k, n]) => tile('mood:' + k, mosaic(coll('mood:' + k)), n, count(coll('mood:' + k).length, 'song'), '', 'mood:' + k)), 'six') + groups(t => t.genre, M.open).map(([g, l]) => sec(esc(g), rows(l) + credit(l))).join(''), 'Shared by the artists under Creative Commons licences.') : none(G.songs, 'These songs need a connection.', '<button class="btn" data-go="home">Home</button>'),
         mood: k => { const l = coll('mood:' + k), m = MOODS.find(x => x[0] === k); return detail(l.length ? mosaic(l) : '', m ? m[1] : '', long(l), 'mood:' + k, l) + credit(l); },
-        record: () => `${back()}<div data-far aria-live="polite"></div>`,
+        record: () => `${back()}<div data-far aria-live="polite"></div>`, singer: () => `${back()}<div data-far aria-live="polite"></div>`,
         song: () => `${back()}<div data-far aria-live="polite"></div>`,
         queue: () => { const real = AG.player.queue.length > 0, q = M.queue; return page('Queue', real && q.length > 1 ? '<button class="btn" data-k="clear">Clear</button>' : '', rows(q, real ? { cls: 'move', tail: (t, i) => `<button class="rm" data-rm="${i}" aria-label="Remove ${esc(t.title)} from the queue">${I.ui.close}</button><button class="grip" data-grip="${i}" aria-label="Move ${esc(t.title)}. Arrow keys change its place.">${G.grip}</button>` } : {})); },
         lyrics: () => { const t = M.track, l = M.lines(t), mine = M.own(t); return `<div class="agy${l ? '' : ' quiet'}"><div class="ybg" aria-hidden="true">${art(t, false)}</div><div class="yl"></div>${l ? '' : `<div class="yn"><h3>${esc(t.title)}</h3><p>${t.instrumental ? 'Instrumental' : 'No lyrics for this song'}</p>${credit([t])}</div>`}
@@ -162,7 +162,7 @@
         const f = document.activeElement, li = view.contains(f) && f.closest('li'), had = view.contains(f), fi = li ? [...$$('li', view)].indexOf(li) : -1, which = li ? [...$$('button', li)].indexOf(f) : -1;
         offLyr && offLyr(); offLyr = null; lists = []; view.innerHTML = VIEW[loc.v](loc.id); view.dataset.v = loc.v; ag.classList.toggle('onlyrics', loc.v === 'lyrics');
         if (fi >= 0) { const l = $$('li', view)[Math.min(fi, $$('li', view).length - 1)], x = l && ($$('button', l)[which] || $('button', l)); x ? x.focus({ preventScroll: true }) : view.focus({ preventScroll: true }); } else if (had && f.isConnected === false) view.focus({ preventScroll: true });
-        if (loc.v === 'search') { local(); far(loc.id); } if (loc.v === 'song' || loc.v === 'record') { const kind = loc.v, id = loc.id; JOS.need('discover', false).then(() => loc.v === kind && loc.id === id && JOS.discover[kind]($('[data-far]', view), id), lost); }
+        if (loc.v === 'search') { local(); far(loc.id); } if (loc.v === 'likes') JOS.need('discover', false).then(() => { const el = $('[data-saved]', view); JOS.discover.saved(el); if (el && el.childElementCount) { const n = $('.none', view); n && n.remove(); } }).catch(() => {}); if (/^(song|record|singer)$/.test(loc.v)) { const kind = loc.v, id = loc.id; JOS.need('discover', false).then(() => loc.v === kind && loc.id === id && JOS.discover[kind]($('[data-far]', view), id), lost); }
         if (loc.v === 'lyrics') lyrics(); if (loc.v === 'settings') offLyr = JOS.musicPane($('.set', view)); mark();
       }
       const lost = () => { const el = $('[data-far]', view); if (el) el.innerHTML = '<p class="agw">Search beyond this collection needs a connection.</p>'; };
@@ -180,7 +180,7 @@
         const t = M.track; if (loc.v === 'home' && hero && $('.hero', view) && $('.hero', view).dataset.hero !== t.id + (t.cover || '')) { hero = t; $('.hero', view).outerHTML = heroOf(t); }
         if (loc.v === 'lyrics' && song.was !== t.id + !!M.lines(t)) draw(); if (loc.v === 'queue') { const s = M.queue.map(x => x.id).join() + AG.player.queue.length; if (song.q !== s) { song.q = s; draw(); } } song.was = t.id + !!M.lines(t); mark(); stg && stg.paint();
       };
-      const listed = () => { drawNav(); if (!/^(search|song|record|settings|queue)$/.test(loc.v) || loc.v === 'search' && !$('[data-far]', view)) { const y = view.scrollTop; draw(); view.scrollTop = y; } else { loc.v === 'search' && local(); mark(); } };
+      const listed = () => { drawNav(); if (!/^(search|song|record|singer|settings|queue)$/.test(loc.v) || loc.v === 'search' && !$('[data-far]', view)) { const y = view.scrollTop; draw(); view.scrollTop = y; } else { loc.v === 'search' && local(); mark(); } };
       function lyrics() {
         song.was = M.track.id + !!M.lines(); if (shown) offLyr = sing($('.yl', view)); timing();
       }
@@ -190,11 +190,11 @@
       function local() {
         const el = $('[data-local]', view), q = (loc.id || '').trim().toLowerCase(); lists = [];
         sug(q); if (!q) { el.innerHTML = sec('Artists', tiles(people(groups(t => t.artist, [...M.tracks, ...M.open]).slice(0, 12)), 'six')); return mark(); }
-        const w = q.split(/\s+/), hit = s => w.every(x => s.toLowerCase().includes(x)), s = [...M.tracks, ...M.open].filter(t => hit(`${t.title} ${t.artist} ${t.album || ''} ${t.genre || ''}`)).slice(0, 8), p = M.playlists.filter(x => hit(x.name));
+        const flat = t => ' ' + t.toLowerCase().replace(/[’'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), w = flat(q).split(' ').filter(Boolean), hit = s => w.length && w.every(x => flat(s).includes(' ' + x)), s = [...M.tracks, ...M.open].filter(t => hit(`${t.title} ${t.artist} ${t.album || ''} ${t.genre || ''}`)).slice(0, 8), p = M.playlists.filter(x => hit(x.name));
         el.innerHTML = s.length || p.length ? sec('Play now', (s.length ? rows(s) : '') + (p.length ? tiles(pl(p), 'six') : '')) : ''; mark();
       }
       // Finished words under the search field, from the songs here and from earlier searches.
-      function sug(q) { const el = $('[data-sug]', view), l = q && AG.quick ? AG.quick.suggest(q, [...M.tracks, ...M.open], 5) : []; el.innerHTML = l.map(x => `<button data-q="${esc(x.text)}">${esc(x.text)}</button>`).join(''); }
+      function sug(q) { const el = $('[data-sug]', view), l = q && AG.find ? AG.find.complete(q, { tracks: [...M.tracks, ...M.open], limit: 5 }) : []; el.innerHTML = l.map(x => `<button data-q="${esc(x.text)}">${esc(x.text)}</button>`).join(''); }
       view.addEventListener('click', e => { const x = e.target.closest('[data-q]'); if (!x) return; const f = $('[type=search]', view); f.value = loc.id = x.dataset.q; local(); far(loc.id); f.focus({ preventScroll: true }); });
       const far = q => { const el = $('[data-far]', view); if ((q || '').trim().length < 2) { JOS.discover && JOS.discover.stop(); el.textContent = ''; return; } JOS.need('discover', false).then(() => el.isConnected && (loc.id || '') === q && JOS.discover.results(el, q.trim()), lost); };
       view.addEventListener('input', e => { if (e.target.type === 'search') { loc.id = e.target.value; local(); far(loc.id); } });

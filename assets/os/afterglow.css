@@ -200,6 +200,24 @@
 .over .drop{display:grid}
 
 /* ---------- a window of medium size ---------- */
+/* the search: what was meant, first */
+.agbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 16px}
+.agchips{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.screen .agchips button{flex:none;min-height:34px;padding:0 14px;border-radius:17px;background:var(--m-sunk);font-size:13.5px;font-weight:560;color:var(--ink-2)}
+.screen .agchips [aria-pressed=true]{background:var(--ink);color:var(--paper,#17100f)}
+.agsort select{height:34px;max-width:170px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:var(--ink-2);font:inherit;font-size:13.5px;cursor:pointer}.agsort option{background:#221a19;color:#f5ece8}
+.agmeant{margin:0 0 14px!important;color:var(--ink-3)}.agmeant b{color:var(--ink)}
+.agbest{position:relative;isolation:isolate;display:grid;grid-template-columns:170px minmax(0,1fr);align-items:end;gap:22px;padding:20px;border-radius:18px;overflow:hidden;background:#241b1a;color:#fdf6f2;animation:agin .45s cubic-bezier(.2,.8,.2,1)}
+.agbest .bg{position:absolute;inset:-30%;z-index:-1;filter:blur(50px) saturate(1.3) brightness(.5)}
+.agbest .ta{margin:0;box-shadow:0 18px 40px -14px rgba(0,0,0,.7)}.agbest.who .ta{border-radius:50%}
+.screen .agbest h3{margin:3px 0 6px;font-size:clamp(24px,4.4cqw,38px);font-weight:650;letter-spacing:-.04em;line-height:1.05;overflow-wrap:anywhere;color:inherit}
+.screen .agbest :is(p,small){margin:2px 0 0;font-size:14px;color:rgba(253,246,242,.8)}.agbest .lnk{color:#fdf6f2;font-weight:600}.screen .agbest .agno,.agno{font-weight:600;color:#fdf6f2;margin-top:8px}
+.agbest .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}.agbest .btn:not(.main){color:#fdf6f2;background:rgba(255,255,255,.13)}.ag .agbest .hrt{width:38px;height:38px;color:#fdf6f2;opacity:1!important;display:grid!important}
+.ag .hrt[data-keep] svg{width:18px}.ag .hrt[data-keep][aria-pressed=true]{color:var(--accent)}.ag .hrt[data-keep][aria-pressed=true] svg{fill:currentColor}
+.tw{aspect-ratio:16/9!important}
+@keyframes agin{from{opacity:0;transform:translateY(8px)}}@media (prefers-reduced-motion:reduce){.agbest{animation:none}}
+@container view (max-width:520px){.agbest{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;align-items:center}.agbar{flex-wrap:wrap}.agchips{flex:1 1 100%}}
+
 @container app (max-width:900px){
   .ag{grid-template-columns:176px minmax(0,1fr)}
   .agp{grid-template-columns:minmax(0,1fr) minmax(250px,1.4fr) auto;gap:14px}

@@ -4,7 +4,7 @@
   const RESTING = 'Search is resting right now. Try again in a moment.';
   // GitHub Pages has no server of its own, so the public page asks the portfolio's. That server only answers pages it knows.
   const PUBLIC = 'https://portfolio-iota-sand-jgrv3gwq99.vercel.app/api/discover', onPages = typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname || '');
-  const settings = { base: onPages ? PUBLIC : '/api/discover', country: 'PH' }, WAIT = { search: 45, video: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12, playable: 12 };
+  const settings = { base: onPages ? PUBLIC : '/api/discover', country: 'PH' }, WAIT = { search: 45, video: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12, playable: 12, charts: 12 };
   const guest = () => typeof location !== 'undefined' && !/^https?:$/.test(location.protocol); // opened as a file: there is no server
   class DiscoverError extends Error { constructor(code, message, status = 0, retryAfter = null) { super(message); this.name = 'DiscoverError'; this.code = code; this.status = status; this.retryAfter = retryAfter; } }
 
@@ -39,6 +39,7 @@
   const getSongDetails = (track, { include = ['album', 'artist', 'related'], country = settings.country, ...how } = {}) => ask('song', drop({ ...facts(track), recordingId: mbid(track.recordingId) || mbid(track.source === 'musicbrainz' ? track.id : ''), albumId: mbid(track.albumId), isrc: track.isrc, country, include }), how);
   // Official videos and what YouTube says about each. js/video.js decides which may be tried.
   const getMusicVideos = (track, { country = settings.country, limit, ...how } = {}) => ask('video', drop({ ...facts(track), country, limit }), how);
+  const getCharts = ({ country = settings.country, ...how } = {}) => ask('charts', { country }, how); // the most played songs of a country, in order
   // Recordings with an open licence that may be played here: { query } or { title, artist }.
   const findPlayable = (what, how = {}) => ask('playable', drop(typeof what === 'string' ? { query: what } : { query: what.query, title: what.title, artist: what.artist }), how);
   const getSynchronizedLyrics = (track, { offsetMs, ...how } = {}) => ask('lyrics', drop({ ...facts(track), featuredArtists: undefined, lrclibId: track.lrclibId, offsetMs }), how);
@@ -91,6 +92,6 @@
   const toLines = lyrics => (lyrics?.lines || []).map(l => ({ time: l.startMs / 1000, text: l.text, ...(l.endMs != null && !l.endEstimated && { end: l.endMs / 1000 }), ...(l.words?.length && { words: l.words.map(w => ({ time: w.startMs / 1000, text: w.text })) }) }));
   const use = changes => Object.assign(settings, changes);
 
-  AG.discover = { searchMusic, getSongDetails, getMusicVideos, findPlayable, getSynchronizedLyrics, getArtistDetails, getAlbumDetails, getRecommendations, checkBackendHealth, createSearch, searchLibrary, toLines, use, DiscoverError };
+  AG.discover = { searchMusic, getSongDetails, getMusicVideos, getCharts, findPlayable, getSynchronizedLyrics, getArtistDetails, getAlbumDetails, getRecommendations, checkBackendHealth, createSearch, searchLibrary, toLines, use, DiscoverError };
   if (typeof module !== 'undefined') module.exports = AG.discover;
 })(typeof window !== 'undefined' ? window : globalThis);

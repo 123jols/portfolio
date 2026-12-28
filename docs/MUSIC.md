@@ -13,6 +13,7 @@ One system plays sound: `JOS.music` (`assets/os/music.js`). It wraps the engine 
 | `assets/os/now.js`, `now.css` | entrance panel, desktop widget, Now Playing in the menu bar, phone mini player, the Afterglow dock icon | always |
 | `assets/os/afterglow.js`, `afterglow.css`, `discover.js` | the Afterglow window | always, `discover.js` on first search |
 | `assets/afterglow/discover.js`, `api/_proxy.cjs` | lyrics for songs found online. Copies from the Afterglow repository | when the Lyrics tab of a found song opens |
+| `assets/afterglow/search.js` | `AG.find`: works out whether a song, artist or album was meant, ranks the answers, suggests names. Shared with the Afterglow app | with the Afterglow window |
 | `assets/afterglow/quick.js` | music search: kept answers, spacing, retries, original recordings first | with the Afterglow window |
 | `assets/afterglow/open-catalog.js`, `open/` | full songs shared under Creative Commons licences, and their covers. The sound comes from archive.org | with the Afterglow window |
 | `assets/afterglow/video.js` | the official YouTube player and what is known about each video | when a found song opens |
@@ -74,6 +75,8 @@ Wallpaper (`#wall`), living light, video, shade, lyrics, desktop icons and widge
 Nothing is downloaded before the visitor presses play. One `requestAnimationFrame` loop per module, stopped when the page is hidden, the music is paused and settled, or the layer is covered. Animate `transform` and `opacity` only. Remove elements and listeners when a feature is switched off.
 
 ## Found songs
+
+`JOS.discover.results()` draws what `AG.find.explore()` returns: top result, songs, artists, popular songs, albums and, when asked, videos. The ranking and its weights are in `assets/afterglow/search.js`; edit it in the Afterglow repository. The only listening figure is the song's place in Apple Music's daily list of a country, from `/api/discover/charts`. Never show a listener or play count that no source gave. `singer(el, name)` draws an artist. Favorites without a recording here are kept in `localStorage` under `joelito:found`.
 
 Search uses Apple's public catalog from the browser through `AG.quick`. These are facts, not music. A found song can be heard in three ways: the visitor's own file, the public or open collection, or the artist's official video.
 

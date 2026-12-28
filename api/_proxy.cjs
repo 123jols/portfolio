@@ -20,7 +20,8 @@ const ROUTES = {
   song: { seconds: 95, perMinute: 10, minutes: 0, fields: ['title', 'artist', 'featuredArtists', 'album', 'albumId', 'recordingId', 'isrc', 'durationMs', 'durationSeconds', 'country', 'include'] },
   video: { seconds: 40, perMinute: 10, minutes: 60, fields: ['title', 'artist', 'featuredArtists', 'album', 'durationMs', 'durationSeconds', 'country', 'limit'] }, // facts about official videos, for the visible player
   recommendations: { seconds: 75, perMinute: 6, minutes: 0, fields: ['consent', 'favoriteArtists', 'genres', 'recent', 'likes', 'skips', 'library', 'shelves', 'limit'] },
-  playable: { seconds: 8, perMinute: 20, minutes: 360, fields: ['query', 'title', 'artist'] } // answered right here, not by n8n
+  playable: { seconds: 8, perMinute: 20, minutes: 360, fields: ['query', 'title', 'artist'] }, // answered right here, not by n8n
+  charts: { seconds: 10, perMinute: 10, minutes: 360, fields: ['country'] } // Apple's public list of most played songs, also answered here
 };
 const MAX_BODY = 64 * 1024, MAX_ANSWER = 4 * 1024 * 1024, HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 const oops = (status, code, message, more) => Object.assign(new Error(message), { status, code, more });
@@ -52,6 +53,11 @@ function tracksOf(item, words) {
     const near = words.filter(w => fold(title).includes(w)).length * 2 + words.filter(w => fold(artist).includes(w)).length;
     return { near, track: { id: `open-ia-${slug(id).slice(0, 60)}-${slug(title).slice(0, 40) || slug(f.name).slice(0, 40) || 'song'}`, title, artist, album: tidy(m.title, artist) || album || null, artwork: pictures[0] ? address(pictures[0].name) : null, durationMs: Math.round(time * 1000), playable: true, playbackType: 'authorized', hasVideo: false, hasLyrics: null, audio: address(f.name), genre: (g => g ? g[0].toUpperCase() + g.slice(1).toLowerCase() : null)(subjects.find(s => GENRE.test(s))), licence, source: { name: 'Internet Archive', url: `${ARCHIVE}details/${id}` } } };
   }).filter(Boolean).sort((a, b) => b.near - a.near).slice(0, 4);
+}
+// The feed cannot be read by a browser from another website, so the server fetches it. It gives an order, never a number of plays.
+async function findCharts({ country }, send, limit) {
+  const res = await send(`https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/100/songs.json`, { signal: AbortSignal.timeout(limit), headers: { Accept: 'application/json' } }); if (!res.ok) throw Object.assign(new Error('Chart ' + res.status), { status: 502, code: 'provider_unavailable' });
+  const { feed } = await res.json(); return { success: true, source: 'Apple Music', country: country.toUpperCase(), updated: feed?.updated || null, songs: (feed?.results || []).filter(s => s.name && s.artistName).slice(0, 100).map((s, i) => ({ id: String(s.id || ''), title: String(s.name).slice(0, 300), artist: String(s.artistName).slice(0, 300), rank: i + 1, artistId: String(s.artistId || ''), artwork: String(s.artworkUrl100 || '').slice(0, 500), releaseDate: String(s.releaseDate || '').slice(0, 10), genre: (s.genres || []).map(g => g.name).find(n => n !== 'Music') || null })) };
 }
 async function findPlayable(body, send, limit = 8000) {
   const wordsIn = v => [...new Set(fold(v).split(' ').filter(w => w.length > 1 || !/[a-z0-9]/.test(w)))].slice(0, 8), words = wordsIn(body.query || `${body.artist ?? ''} ${body.title ?? ''}`), first = !body.query && wordsIn(body.artist).length ? wordsIn(body.artist) : words, answer = (status, results = []) => ({ success: true, results, provider: { status } });
@@ -108,7 +114,7 @@ function createProxy(options = {}) {
     const route = ROUTES[name], id = name + JSON.stringify(body), kept = memory.get(id);
     if (kept && kept.until > Date.now()) return kept.answer; if (kept) memory.delete(id);
     if (running.has(id)) return running.get(id);
-    const job = (name === 'playable' ? findPlayable(body, send, route.seconds * 1000).then(data => ({ status: 200, data })) : toN8n(name, 'POST', body, route.seconds).then(a => name === 'video' ? a : { ...a, data: withoutVideos(a.data) })).then(answer => {
+    const job = (name === 'charts' ? findCharts(body, send, route.seconds * 1000).then(data => ({ status: 200, data })) : name === 'playable' ? findPlayable(body, send, route.seconds * 1000).then(data => ({ status: 200, data })) : toN8n(name, 'POST', body, route.seconds).then(a => name === 'video' ? a : { ...a, data: withoutVideos(a.data) })).then(answer => {
       const problem = answer.data.provider && !['ok', 'lrclib'].includes(answer.data.provider.status ?? answer.data.provider) || Object.values(answer.data.providers || {}).some(s => ['rate_limited', 'timeout', 'unreachable', 'error'].includes(s)); // a source was down: ask again next time
       if (route.minutes && answer.status === 200 && answer.data.success && !problem) { memory.set(id, { answer, until: Date.now() + route.minutes * 60000 }); if (memory.size > 200) memory.delete(memory.keys().next().value); }
       return answer;
@@ -120,6 +126,7 @@ function createProxy(options = {}) {
     const out = {}; for (const f of ROUTES[name].fields) if (body[f] !== undefined) out[f] = body[f];
     if (typeof out.query === 'string' && out.query.length > 120) throw oops(400, 'invalid_request', 'Search text can be up to 120 characters.');
     if (name === 'playable') for (const f of ROUTES.playable.fields) if (out[f] !== undefined) { if (typeof out[f] !== 'string') throw oops(400, 'invalid_request', 'That could not be read.'); out[f] = out[f].trim().slice(0, 200); }
+    if (name === 'charts') out.country = /^[a-z]{2}$/i.test(out.country || '') ? out.country.toLowerCase() : 'ph';
     if (name === 'song') out.include = Array.isArray(out.include) ? out.include.filter(p => p !== 'videos' && p !== 'video') : ['album', 'artist', 'related', 'lyrics'];
     return out;
   }

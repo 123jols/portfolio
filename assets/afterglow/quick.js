@@ -78,8 +78,8 @@
   function rank(songs, query) {
     const q = fold(query), asked = VERSIONS.filter(([, re]) => re.test(q)).map(v => v[0]), words = q.split(' '), once = new Map();
     const points = (s, i) => { const all = fold(`${s.title} ${s.artist}`), title = base(s.title), own = s.versions.filter(v => v !== 'remaster' && !asked.includes(v)); return words.filter(w => all.includes(w)).length / words.length + (title === q || `${title} ${fold(s.artist)}` === q || `${fold(s.artist)} ${title}` === q ? .3 : 0) - (own.length ? .35 : 0) - (own.some(v => v === 'cover' || v === 'instrumental') ? .5 : 0) - i / 60; };
-    for (const x of songs.map((s, i) => ({ s, p: points(s, i) })).sort((a, b) => b.p - a.p)) { const k = [base(x.s.title), fold(x.s.artist), x.s.versions.filter(v => v !== 'remaster').join()].join('|'); if (!once.has(k)) once.set(k, x.s); }
-    return [...once.values()];
+    for (const x of songs.map((s, i) => ({ s, p: points(s, i) })).sort((a, b) => b.p - a.p)) { const k = [base(x.s.title), fold(x.s.artist), x.s.versions.filter(v => v !== 'remaster').join()].join('|'); const old = once.get(k); if (!old) once.set(k, Object.assign(x.s, { order: songs.indexOf(x.s), releases: 1 })); else { old.releases++; old.order = Math.min(old.order, songs.indexOf(x.s)); } }
+    return [...once.values()]; // `order` is the place in Apple's own answer, `releases` on how many records the song appears
   }
 
   // ---------- Search ----------
@@ -185,7 +185,7 @@
       if (!from) { songs = (await apple('search', { term: name, media: 'music', entity: 'song', attribute: 'artistTerm', limit: 50, country }, s)).filter(isSong); const mine = songs.find(x => fold(x.artistName) === fold(name)) || songs.find(x => sameArtist(x.artistName, name)); if (!mine) throw oops('not_found', 'This artist was not found.'); from = mine.artistId; }
       const [a, b] = await Promise.all([apple('lookup', { id: from, entity: 'album', limit: 100, country }, s), songs.length ? songs : apple('lookup', { id: from, entity: 'song', limit: 50, country }, s)]), who = a.find(x => x.wrapperType === 'artist');
       const seen = new Set(), albums = a.filter(isAlbum).map(albumOf).filter(x => { const k = fold(x.title) + x.releaseType; return !seen.has(k) && seen.add(k); }).sort((x, y) => y.releaseDate.localeCompare(x.releaseDate)), full = say(who?.artistName) || name;
-      return { name: full, genre: say(who?.primaryGenreName) || null, topSongs: rank(b.filter(isSong).filter(x => sameArtist(x.artistName, full)).map(songOf), full).slice(0, 20), albums: albums.filter(x => x.releaseType === 'Album'), singles: albums.filter(x => x.releaseType !== 'Album'), apple: { artist: from } };
+      return { name: full, genre: say(who?.primaryGenreName) || null, topSongs: rank(b.filter(isSong).filter(x => sameArtist(x.artistName, full)).map(songOf), full).slice(0, 50), albums: albums.filter(x => x.releaseType === 'Album'), singles: albums.filter(x => x.releaseType !== 'Album'), apple: { artist: from } };
     });
     if (enrich && onMore && AG.discover?.getArtistDetails) AG.discover.getArtistDetails(r.value.name, { signal }).then(m => { if (!signal?.aborted && m.artist && fold(m.artist.name) === fold(r.value.name)) onMore({ ...r.value, ...{ artistId: m.artist.id, genres: m.artist.genres, biography: m.artist.biography, photo: m.artist.photo, area: m.artist.area, activeFrom: m.artist.activeFrom, relatedArtists: m.relatedArtists || [] } }); }).catch(() => {});
     return { ...r.value, cached: r.cached };
@@ -196,6 +196,6 @@
   const warm = want => { const l = line('apple'); if (l.tokens >= 3 && l.closed < settings.now()) album(want, { enrich: false }).catch(() => {}); };
   function forget() { memory.clear(); const d = disk(); if (d) for (const k of Object.keys(d)) if (k.startsWith(PREFIX)) d.removeItem(k); }
 
-  AG.quick = { search, createSearch, suggest, album, artist, ask, has, warm, forget, merge, sameSong, use: changes => Object.assign(settings, changes), reset: () => { memory.clear(); lines.clear(); running.clear(); }, rows, hasRows };
+  AG.quick = { search, createSearch, suggest, album, artist, ask, has, warm, forget, merge, sameSong, use: changes => Object.assign(settings, changes), reset: () => { memory.clear(); lines.clear(); running.clear(); }, rows, hasRows, picture: u => art(u), hasSearch: (query, country = settings.country) => !!kept(`s:${country}:${fold(tidy(query)) || tidy(query)}`), remembered: () => [...memory].reverse().filter(([k]) => k.startsWith('s:')).flatMap(([, r]) => [...(r.value.results || []).slice(0, 25), ...(r.value.albums || [])]) };
   if (typeof module !== 'undefined') module.exports = AG.quick;
 })(typeof window !== 'undefined' ? window : globalThis);
