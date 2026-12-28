@@ -1,0 +1,43 @@
+/* Live Lyrics on the desktop (live.js): the layer over the wallpaper, the offer and the small panel. Materials: the notes at the top of os.css. */
+.lw{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;opacity:0;transition:opacity var(--fade,1.6s) cubic-bezier(.45,.05,.35,1)}
+.lw.in{opacity:1}
+/* a light theme over a dark wallpaper: icon names turn dark with it */
+.lw~.desk .fo span{transition:color .5s}
+.screen.lv-dark:not(.on-dark) .fo{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.6)}
+.screen.lw-light:is(.lv-dark,.on-dark,.screen) .fo{color:#1D1618;text-shadow:0 0 10px rgba(255,255,255,.65),0 1px 1px rgba(255,255,255,.55)}
+.screen.lw-light:not(.smoke) .fo span{background:none}
+
+/* ---------- the offer ---------- */
+.lwask{position:absolute;left:50%;bottom:calc(var(--foot,96px) + 26px);width:min(500px,calc(100% - 28px));margin-left:calc(min(500px,100% - 28px)/-2);display:flex;align-items:center;gap:18px;padding:20px 50px 20px 24px;border-radius:22px;overflow:hidden;isolation:isolate;color:#FFF5E5;background:#390810;box-shadow:inset 0 0 0 1px rgba(255,236,214,.16),0 24px 60px -20px rgba(0,0,0,.8);opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.9,.25,1)}
+.lwask.in{opacity:1;transform:none}
+.lwsilk{position:absolute;inset:-30% -12%;z-index:-1;background:linear-gradient(90deg,rgba(16,9,12,.82),rgba(16,9,12,.3)),url(../wall/silk.webp) 50% 40%/cover;animation:lwsilk 14s ease-in-out infinite alternate}
+@keyframes lwsilk{from{transform:translate(-3%,-3%) scale(1.02)}to{transform:translate(4%,5%) scale(1.12)}}
+.lwask p{flex:1;min-width:0;margin:0}
+.lwask b{display:block;font:400 27px/1.05 'Bodoni Moda','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:-.015em}
+.lwask p span{display:block;margin-top:5px;font-size:14px;line-height:1.3;color:#F0DCC8}
+.screen .lwyes{flex:none;height:42px;padding:0 18px;border-radius:21px;background:#FFF5E5;color:#390810;font-size:14.5px;font-weight:620;transition:background-color var(--t1),transform var(--t2) var(--spring)}
+.screen .lwyes:hover{background:#fff}.lwyes:active{transform:scale(.97)}
+.screen .lwno{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#F0DCC8}.screen .lwno:hover{background:rgba(255,245,229,.14)}.lwno svg{width:18px;height:18px}
+.lwask :focus-visible{outline:2px solid #FFF5E5;outline-offset:2px}
+:is(.calm,.gentle) :is(.lwsilk){animation:none}:is(.calm,.gentle) .lwask{transform:none;transition-duration:.2s}
+
+/* ---------- themes and settings ---------- */
+.lwpan{position:absolute;z-index:58;width:min(568px,calc(100% - 20px));max-height:calc(100% - 54px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden;color:#F1F0ED;--ink:#F1F0ED;--ink-2:#C4C2BE;--line:rgba(255,255,255,.13);--hover:rgba(255,255,255,.07);--press:rgba(255,255,255,.12);background:rgba(24,20,21,.86);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.11),0 2px 6px rgba(0,0,0,.3),0 24px 60px -14px rgba(0,0,0,.8);outline:0}
+.lwpan>header{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 10px 18px}.screen .lwpan h2{font-size:17px;font-weight:620;letter-spacing:-.015em}
+.screen .lwpan .switch{width:40px;height:24px;background:rgba(255,255,255,.22)}.lwpan .switch::after{width:18px;height:18px}.lwpan .switch[aria-checked=true]::after{transform:translateX(16px)}.screen .lwpan .switch[aria-checked=true]{background:#C8102E}
+.screen .lwseg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 16px 14px;padding:3px;border-radius:11px;background:rgba(255,255,255,.09)}
+.screen .lwseg button{height:30px;padding:0 4px;border-radius:8px;font-size:13px;font-weight:550;color:var(--ink-2);background:none;box-shadow:none}.screen .lwseg button[aria-pressed=true]{background:rgba(255,255,255,.18);color:#fff}
+.lwth{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 10px;padding:4px 16px 6px;scrollbar-width:none}
+.screen .lwth button{padding:0;text-align:left;font-size:13px;font-weight:530;color:var(--ink-2);border-radius:10px}
+.lwth img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:9px;margin-bottom:5px;box-shadow:0 0 0 1px rgba(255,255,255,.14);transition:box-shadow var(--t2)}
+.lwth button:hover img{box-shadow:0 0 0 1px rgba(255,255,255,.45)}.screen .lwth button[aria-checked=true]{color:#fff}.lwth button[aria-checked=true] img{box-shadow:0 0 0 2px #181415,0 0 0 4px #FFF5E5}
+.lwpan>footer{justify-content:flex-end;display:flex;gap:8px;padding:12px 16px 16px}.screen .lwpan .btn{flex:0 1 150px;height:36px;border-radius:11px;font-size:14px;color:#fff;background:rgba(255,255,255,.13);box-shadow:none}.screen .lwpan .btn.main{background:#FFF5E5;color:#390810}
+.lwpan :focus-visible{outline:2px solid #FFF5E5;outline-offset:2px}
+.lwpan:has(.lwtune){width:min(380px,calc(100% - 20px))}.lwpan .lwtune{min-height:0;border-radius:0;background:none;display:flex;flex-direction:column}.lwpan .lwtune .lx-set{position:static;width:auto;max-height:min(560px,calc(100cqh - 80px));background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+
+@container os (max-width:760px){
+  .lwask{bottom:auto;gap:12px;padding:16px 44px 16px 18px}.lwask b{font-size:23px}.lwask p span{font-size:13.5px}.screen .lwask .lwyes{padding:0 14px;font-size:14px}.screen .lwyes{height:44px}.screen .lwno{width:44px;height:44px;top:2px;right:2px}
+  .lwpan{left:10px!important;right:10px;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom));width:auto}.lwpan .lwth{grid-template:repeat(2,auto)/auto;grid-auto-flow:column;grid-auto-columns:112px;overflow-x:auto;padding-inline:16px}.screen .lwpan .btn{flex:1;height:44px}
+}
+@media (prefers-reduced-motion:reduce){.lwsilk{animation:none}.lwask{transform:none;transition-duration:.2s}}
+@media (prefers-reduced-transparency:reduce){.lwpan{background:#181415;-webkit-backdrop-filter:none;backdrop-filter:none}}

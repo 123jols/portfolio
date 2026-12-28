@@ -4,11 +4,13 @@
   const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const G = {
     heart: line('<path d="M12 19.200 5.300 12.600a4.200 4.200 0 0 1 0-6 4.200 4.200 0 0 1 6 0l.7.7.7-.7a4.200 4.200 0 0 1 6 6z"/>'), words: line('<path d="M4.500 7h15M4.500 12h10M4.500 17h12.500"/>'),
+    live: line('<path d="M4 6.500h9M4 11.500h5.500M4 16.500h4"/><path d="M13 19.500c.2-4 1.400-9.500 6.500-13M13 19.500c3.600.2 6-1.400 6.700-4.600.6-2.700.3-5.600-.2-8.400"/>'), themes: line('<rect x="3.500" y="5" width="11" height="14" rx="2.500"/><path d="m17.200 6.700 2.300.7a1.500 1.500 0 0 1 1 1.900l-2.500 7.900"/>'), wide: line('<path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/>'),
     more: line('<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.600"/>'), stop: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.500" y="6.500" width="11" height="11" rx="2"/></svg>',
     shuffle: line('<path d="M4 7.500h2.500c5 0 5 9 10.500 9h2.500M4 16.500h2.500c1.800 0 3-1.100 4-2.600M13 9.900c1-1.400 2.200-2.400 4-2.400h2.500M17 5l2.500 2.500L17 10M17 14l2.500 2.500L17 19"/>'), mute: line('<path d="M4.500 9.500v5h3.500l4.500 4v-13l-4.500 4zM16.500 9.500l4 5M20.500 9.500l-4 5"/>')
   };
   const SIZES = [['compact', 'Compact'], ['expanded', 'Expanded'], ['lyrics', 'Lyrics'], ['artwork', 'Artwork'], ['hidden', 'Hidden']], still = () => calm() || gentle() || !M.get('effects');
-  const lyr = () => !!(M.get('lyrics') && M.get('effects')), setLyr = on => M.set(on ? { lyrics: true, effects: true } : { lyrics: false }), full = () => document.body.classList.contains('full');
+  const lyr = () => !!(M.get('lyrics') && M.get('effects')), full = () => document.body.classList.contains('full');
+  const live = fn => JOS.need('live').then(() => fn(JOS.live), () => JOS.toast('Live Lyrics did not load', 'Check the connection and try again.'));
   const el = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
   // a fade in or out that also works as the only motion for visitors who want less of it
   const show = (e, on, from = 'translateY(8px) scale(.98)') => {
@@ -27,7 +29,8 @@
 
   // ---------- one set of controls, used by every surface ----------
   const btn = (k, icon, label, cls = '') => `<button class="nb ${cls}" data-m="${k}" aria-label="${label}" title="${label}">${icon}</button>`;
-  const PP = `<button class="nb npp" data-m="toggle"></button>`, PREV = btn('prev', U.prev, 'Previous song'), NEXT = btn('next', U.skip, 'Next song'), LIKE = btn('like', G.heart, 'Favorite', 'nlike'), WORDS = btn('words', G.words, 'Lyrics on the desktop', 'nwords'), OPEN = btn('open', U.out, 'Open Afterglow');
+  const PP = `<button class="nb npp" data-m="toggle"></button>`, PREV = btn('prev', U.prev, 'Previous song'), NEXT = btn('next', U.skip, 'Next song'), LIKE = btn('like', G.heart, 'Favorite', 'nlike'), OPEN = btn('open', U.out, 'Open Afterglow');
+  const SHUF = btn('shuffle', G.shuffle, 'Shuffle', 'nshuf'), LIVE = `<div class="nlive"><button class="nlv" role="switch" data-m="live" aria-label="Live Lyrics"><span>Live Lyrics</span><i></i></button>${btn('themes', G.themes, 'Lyric themes')}${btn('full', G.wide, 'Live Lyrics on the whole screen')}</div>`;
   const WHO = '<span class="nwho"><b></b><small></small></span>', EQ = '<i class="neq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>', SEEK = '<div class="nseek"><canvas aria-hidden="true"></canvas><input type="range" min="0" value="0" step="1" aria-label="Position in the song"></div>', TIMES = '<div class="ntimes" aria-hidden="true"><span></span><span></span></div>';
   const surfaces = new Set(), art = (box, t) => {
     const src = t.cover || ''; if (box._s === src) return; box._s = src; const old = [...box.children], im = src ? Object.assign(new Image(), { alt: '', draggable: false, src }) : el('', I.app.afterglow, 'span'); if (src) im.style.objectPosition = `${t.focus || '50%'} 50%`;
@@ -38,7 +41,7 @@
     const t = M.track; if (!t) return; r.style.setProperty('--accent', tint(t, night(r))); r._ink = null;
     $$('.nart', r).forEach(b => art(b, t)); put($('.nwho b', r), t.title); put($('.nwho small', r), t.artist);
     const p = $('.npp', r), s = M.playing ? 'Pause' : 'Play'; if (p && p.title !== s) { p.innerHTML = M.playing ? U.pause : U.play; p.title = s; name(p, s); }
-    press($('.nlike', r), M.liked(t)); press($('.nwords', r), lyr());
+    press($('.nlike', r), M.liked(t)); press($('.nshuf', r), M.shuffle); const lv = $('.nlv', r); if (lv) lv.setAttribute('aria-checked', M.live);
     const v = $('.nvol input', r); if (v) { v.value = Math.round(M.volume * 100); v.style.setProperty('--v', v.value + '%'); const m = $('.nvol button', r); m.innerHTML = M.volume ? U.vol : G.mute; press(m, !M.volume); }
     clock(r);
   }
@@ -47,7 +50,7 @@
     if (i) { i.max = Math.max(1, Math.round(d)); if (!r._held) i.value = n; i.setAttribute('aria-valuetext', `${M.clock(n)} of ${M.clock(d)}`); }
     const [a, z] = $$('.ntimes span', r); if (a) { put(a, M.clock(n)); put(z, M.clock(d)); } if (!raf) draw(r);
   }
-  const DO = { toggle: () => M.toggle(), prev: () => M.prev(), next: () => M.next(), like: () => M.like(), stop: () => M.stop(), words: () => setLyr(!lyr()), mute: () => M.mute(), open: () => { closeCard(); JOS.isPhone() ? JOS.wm.open('afterglow', { view: 'now' }) : JOS.act('open:afterglow'); }, more: e => JOS.menu(e, widgetMenu()) };
+  const DO = { toggle: () => M.toggle(), prev: () => M.prev(), next: () => M.next(), like: () => M.like(), stop: () => M.stop(), shuffle: () => { M.shuffle = !M.shuffle; }, live: () => live(l => l.toggle()), themes: e => { const b = e.target.closest('button'); live(l => l.panel(b)); }, full: () => { closeCard(); live(l => l.open()); }, mute: () => M.mute(), open: () => { closeCard(); JOS.isPhone() ? JOS.wm.open('afterglow', { view: 'now' }) : JOS.act('open:afterglow'); }, more: e => JOS.menu(e, widgetMenu()) };
   function surface(r) {
     surfaces.add(r); const i = $('.nseek input', r), v = $('.nvol input', r);
     r.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && DO[b.dataset.m]) DO[b.dataset.m](e); });
@@ -91,7 +94,7 @@
   let wid, offLines = null, linesAt = 0;
   const widgetMenu = () => [...SIZES.map(([k, label]) => ({ label, on: M.get('widget') === k, run: () => M.set('widget', k) })), '-', { label: 'Open Afterglow', act: 'open:afterglow' }, { label: 'Stop', run: () => M.stop() }];
   function buildWidget() {
-    wid = $('#wMus'); wid.innerHTML = `<button class="nart" data-m="open" aria-label="Open Afterglow"></button><div class="nhead">${WHO}${LIKE}${btn('more', G.more, 'Player size and more')}</div><div class="nlines"></div>${SEEK}${TIMES}<div class="nctl">${WORDS}${PREV}${PP}${NEXT}${OPEN}${btn('stop', G.stop, 'Stop', 'nstop')}</div>`;
+    wid = $('#wMus'); wid.innerHTML = `<button class="nart" data-m="open" aria-label="Open Afterglow"></button><div class="nhead">${WHO}${LIKE}${btn('more', G.more, 'Player size and more')}</div><div class="nlines"></div>${SEEK}${TIMES}<div class="nctl">${SHUF}${PREV}${PP}${NEXT}${OPEN}${btn('stop', G.stop, 'Stop', 'nstop')}</div>${LIVE}`;
     surface(wid); wid.addEventListener('contextmenu', e => { e.stopPropagation(); JOS.menu(e, widgetMenu()); });
   }
   async function lines(want) { // two lines in time with the song, from the same reader as the wallpaper lyrics
@@ -120,10 +123,10 @@
   let isl, card, wideTo = 0, cardFrom;
   function buildIsland() {
     isl = surface(el('isl', `<span class="nart"></span>${WHO}${EQ}`, 'button')); isl.hidden = true; name(isl, 'Now Playing'); isl.setAttribute('aria-haspopup', 'dialog'); isl.setAttribute('aria-expanded', 'false'); $('#mb').append(isl);
-    card = surface(el('ncard', `<div class="nhead"><span class="nart"></span>${WHO}${LIKE}</div>${SEEK}${TIMES}<div class="nctl">${WORDS}${PREV}${PP}${NEXT}${OPEN}</div><div class="nvol">${btn('mute', U.vol, 'Mute')}<input type="range" min="0" max="100" aria-label="Volume"></div>`)); card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Now Playing'); scr.append(card);
+    card = surface(el('ncard', `<div class="nhead"><span class="nart"></span>${WHO}${LIKE}</div>${SEEK}${TIMES}<div class="nctl">${SHUF}${PREV}${PP}${NEXT}${OPEN}</div>${LIVE}<div class="nvol">${btn('mute', U.vol, 'Mute')}<input type="range" min="0" max="100" aria-label="Volume"></div>`)); card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Now Playing'); scr.append(card);
     isl.addEventListener('click', e => card._on ? closeCard() : openCard(e.detail === 0));
-    document.addEventListener('pointerdown', e => { if (card._on && !e.target.closest('.ncard,.isl')) closeCard(); }); addEventListener('blur', () => closeCard());
-    card.addEventListener('focusout', e => { if (e.relatedTarget && !card.contains(e.relatedTarget) && e.relatedTarget !== isl) closeCard(); });
+    document.addEventListener('pointerdown', e => { if (card._on && !e.target.closest('.ncard,.isl,.lwpan')) closeCard(); }); addEventListener('blur', () => closeCard());
+    card.addEventListener('focusout', e => { if (e.relatedTarget && !card.contains(e.relatedTarget) && e.relatedTarget !== isl && !e.relatedTarget.closest('.lwpan')) closeCard(); });
   }
   function bar() { // the free part of the menu bar, between the menus and the status icons
     const b = scr.getBoundingClientRect(), k = b.width / scr.clientWidth || 1, l = ($('#mb .menus').getBoundingClientRect().right - b.left) / k + 14, r = ($('#mb .r').getBoundingClientRect().left - b.left) / k - 14, wide = Math.min(280, r - l), size = isl.classList.contains('wide') && wide > 120 ? wide : 50;
@@ -147,7 +150,7 @@
   // ---------- phone: a mini player beside the last icons, or a bar under an open app ----------
   let mini, small = false;
   function buildMini() {
-    mini = surface(el('nmini', `<button class="nopen" aria-label="Open Afterglow"><span class="nart"></span>${WHO}</button>${PP}${NEXT}<button class="nhide sr">Make the player smaller</button><i class="nline" aria-hidden="true"></i>`)); mini.hidden = true; mini.setAttribute('role', 'group'); mini.setAttribute('aria-label', 'Now Playing'); scr.append(mini);
+    mini = surface(el('nmini', `<button class="nopen" aria-label="Open Afterglow"><span class="nart"></span>${WHO}</button>${PP}${NEXT}${btn('full', G.live, 'Live Lyrics', 'nfull')}<button class="nhide sr">Make the player smaller</button><i class="nline" aria-hidden="true"></i>`)); mini.hidden = true; mini.setAttribute('role', 'group'); mini.setAttribute('aria-label', 'Now Playing'); scr.append(mini);
     let y = null, dy = 0, moved = false; const fold = () => { if (!M.playing && M.on) return M.stop(); small = true; place(); };
     mini.addEventListener('pointerdown', e => { y = e.clientY; dy = 0; moved = false; });
     mini.addEventListener('pointermove', e => { if (y == null) return; dy = e.clientY - y; if (!moved && Math.abs(dy) > 8) { moved = true; mini.setPointerCapture(e.pointerId); } if (moved) mini.style.translate = `0 ${(Math.sign(dy) * Math.min(26, Math.abs(dy) * .45)).toFixed(1)}px`; });
@@ -188,7 +191,7 @@
     if (!dk) return; const t = M.track, on = M.on && !!t; dk.classList.toggle('music', on); dk.classList.toggle('live', M.playing); dk.classList.toggle('lit', M.playing && M.get('effects')); dk.classList.toggle('arted', on && M.get('dockArt') && !!t.cover);
     if (on) { dk.style.setProperty('--song', t.tint); art($('.dkart', dk), t); } const s = on ? `<span>Afterglow</span><small>${esc(t.title)} · ${esc(t.artist)}</small>` : 'Afterglow'; if (tip._s !== s) { tip._s = s; tip.innerHTML = s; }
   }
-  JOS.dockMusic = () => ['-', { label: M.playing ? 'Pause' : 'Play', run: () => M.toggle() }, { label: 'Next song', run: () => M.next() }, { label: 'Previous song', run: () => M.prev() }, '-', { label: 'Favorite', on: M.liked(M.track), run: () => M.like() }, { label: 'Lyrics on the desktop', on: lyr(), run: () => setLyr(!lyr()) },
+  JOS.dockMusic = () => ['-', { label: M.playing ? 'Pause' : 'Play', run: () => M.toggle() }, { label: 'Next song', run: () => M.next() }, { label: 'Previous song', run: () => M.prev() }, '-', { label: 'Favorite', on: M.liked(M.track), run: () => M.like() }, { label: 'Live Lyrics', on: M.live, run: () => live(l => l.toggle()) }, { label: 'Live Lyrics on the whole screen', run: () => live(l => l.open()) },
     { label: 'Artwork on the icon', on: !!M.get('dockArt'), run: () => M.set('dockArt', !M.get('dockArt')) }, { label: 'Player on the desktop', on: M.get('widget') !== 'hidden' && !scr.classList.contains('no-widgets'), run: () => { const off = M.get('widget') === 'hidden' || scr.classList.contains('no-widgets'); if (off) JOS.setWidgets(true); M.set('widget', off ? 'compact' : 'hidden'); } }, ...(wm.wins.afterglow ? ['-'] : [])];
 
   // ---------- the first visit ----------
@@ -199,7 +202,7 @@
   function buildIntro() {
     intro = surface(el('nintro', `<h2 id="niH">What should we listen to?</h2><p>Pick a soundtrack while you explore my world.</p><div class="nsong"><span class="nart"></span><div>${WHO}<div class="nctl">${PREV}${PP}${NEXT}</div></div></div>
       <div class="nfind"><label>${U.search}<input type="search" placeholder="Search songs" aria-label="Search songs" autocomplete="off" spellcheck="false"></label><button class="nb" data-k="shuffle">${G.shuffle}<span>Shuffle</span></button></div><ul class="nhits" hidden></ul><p class="nnone" role="status"></p>
-      <div class="nopt"><span>Lyrics on the desktop</span><button class="switch" role="switch" data-k="words" aria-label="Lyrics on the desktop" aria-checked="${lyr()}"></button></div><div class="nopt"><span>Remember my preference</span><button class="switch" role="switch" data-k="keep" aria-label="Remember my preference" aria-checked="true"></button></div>
+      <div class="nopt"><span>Live Lyrics on the wallpaper</span><button class="switch" role="switch" data-k="words" aria-label="Live Lyrics on the wallpaper" aria-checked="${M.live}"></button></div><div class="nopt"><span>Remember my preference</span><button class="switch" role="switch" data-k="keep" aria-label="Remember my preference" aria-checked="true"></button></div>
       <button class="nb ngo" data-k="go"></button>`, 'section')); intro.setAttribute('aria-labelledby', 'niH'); intro.hidden = true;
     const q = $('[type=search]', intro), hits = $('.nhits', intro), none = $('.nnone', intro); let own = 0; intro._mine = () => own;
     // inside the panel, moving to another song only starts it when music was already playing
@@ -209,7 +212,7 @@
     intro.addEventListener('click', e => {
       const m = e.target.closest('[data-m]'), b = e.target.closest('[data-k],[data-id]'); if (m) { e.stopImmediatePropagation(); own = 1; return m.dataset.m === 'toggle' ? M.toggle() : pick(m.dataset.m === 'next' ? 1 : -1); } if (!b) return; if (b.dataset.id) return choose(b.dataset.id);
       const k = b.dataset.k; if (k === 'go') return leave(true); if (k === 'shuffle') { own = 1; const l = M.tracks.filter(t => t !== M.track); M.shuffle = true; return M.start(l[Math.floor(Math.random() * l.length)] || M.track, M.tracks); }
-      const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); if (k === 'words') setLyr(on);
+      const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); if (k === 'words') M.set(on ? { live: true, effects: true } : { live: false });
     }, true);
     q.addEventListener('input', find); intro.addEventListener('contextmenu', e => e.stopPropagation());
     intro.addEventListener('keydown', e => { const l = [q, ...$$('.nhits button', intro)], i = l.indexOf(document.activeElement); if (i < 0) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); } else if (e.key === 'Enter' && e.target === q && l[1]) { e.preventDefault(); choose(l[1].dataset.id); } });
@@ -233,8 +236,8 @@
       const id = M.track && M.track.id; if (M.on && !on) small = false; if (intro && intro._on) { M.playing && !intro._mine() ? leave(false) : (paint(intro), goLabel()); }
       surfaces.forEach(r => r !== dk && r !== intro && shown(r) && paint(r)); dockIcon(); run(); if (M.on !== on || id !== was) place(); else if (isPhone() || lyr()) place(); on = M.on; was = id;
     };
-    JOS.on('music', music); JOS.on('musicset', () => { surfaces.forEach(r => r !== dk && shown(r) && paint(r)); if (intro) $('[data-k=words]', intro).setAttribute('aria-checked', lyr()); dockIcon(); place(); });
-    JOS.on('musictime', () => surfaces.forEach(r => r !== dk && shown(r) && clock(r))); JOS.on('look', () => { surfaces.forEach(r => r !== dk && paint(r)); run(); });
+    JOS.on('music', music); JOS.on('musicset', () => { surfaces.forEach(r => r !== dk && shown(r) && paint(r)); if (intro) $('[data-k=words]', intro).setAttribute('aria-checked', M.live); dockIcon(); place(); });
+    JOS.on('livelook', () => { surfaces.forEach(r => r !== dk && shown(r) && paint(r)); }); JOS.on('musictime', () => surfaces.forEach(r => r !== dk && shown(r) && clock(r))); JOS.on('look', () => { surfaces.forEach(r => r !== dk && paint(r)); run(); });
     JOS.on('wins', () => { if (intro && wm.visible().length) leave(false); place(); greet(); });
     new MutationObserver(() => { const l = scr.classList.contains('locked'); mini.inert = l; if (l) closeCard(); place(); surfaces.forEach(r => r !== dk && shown(r) && paint(r)); greet(); }).observe(scr, { attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', () => { closeCard(); place(); seat(); }); document.addEventListener('visibilitychange', () => { run(); greet(); }); addEventListener('desk:entered', () => setTimeout(() => { place(); greet(); }, 900));

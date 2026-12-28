@@ -373,4 +373,5 @@
 /* The official YouTube player: nothing lies over it, its controls stay its own. */
 .agtube{aspect-ratio:16/9;min-height:200px;max-height:62vh;margin:0 auto;background:#000}
 .agvc{display:flex;align-items:center;gap:12px;margin-top:10px}.screen .agvc button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent,#1b0f0c)}.agvc button svg{width:18px;height:18px}
+.screen .agvc .agbeside{background:none;color:var(--ink)}.screen .agvc .agbeside:hover{background:var(--hover)}.agvc .agbeside svg{width:21px;height:21px}
 .agvc time{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}.agvc .to{flex:1;width:auto;min-width:60px}.agvc .loud{width:84px}.agvid{margin-bottom:22px}.screen .agvid .agby{margin-top:8px}.agvid .agby:empty{display:none}

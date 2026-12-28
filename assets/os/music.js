@@ -46,6 +46,7 @@
     effects: true,                                          // the master switch: false turns every visual effect off
     lyrics: false, style: 'floating',                       // floating cinematic immersive letter mini
     size: 1, align: 'center', font: 'auto', opacity: 1, motion: 'full', color: 'auto', shade: .35, place: 'auto',
+    live: false, liveWall: 'cinema',                        // Live Lyrics on the wallpaper; on my wallpaper (mine), the cover's colours (album) or the theme (cinema)
     living: true, scene: null, amount: 1, grain: false,     // scene: null is "my wallpaper, gently lit"; original silk midnight golden cherry dream aura cinema
     fit: 'cover', dim: .35, blur: 0, edges: true, quality: 'auto',
     widget: 'compact', island: true, dockArt: false, resume: false, intro: null
@@ -97,7 +98,7 @@
     get: k => SET[k], defaults: DEFAULTS,
     set(k, v) { if (typeof k === 'object') Object.assign(SET, k); else SET[k] = v; pref.set('osMusic', JSON.stringify(SET)); emit('musicset'); },
     // Effects are off for good with `effects`, and stay small when the visitor asks for less motion.
-    get lively() { return SET.effects && SET.living && SET.scene !== 'original'; }, get calm() { return JOS.calm() || JOS.gentle() || SET.motion === 'none'; },
+    get lively() { return SET.effects && SET.living && SET.scene !== 'original' && !SET.live; }, get live() { return !!(SET.effects && SET.live); }, get calm() { return JOS.calm() || JOS.gentle() || SET.motion === 'none'; },
     resetSettings() { SET = { ...DEFAULTS, intro: SET.intro }; pref.set('osMusic', JSON.stringify(SET)); emit('musicset'); },
 
     // The one silent video that follows the song. The last one to ask for it has it; give it back with the function returned.
@@ -145,6 +146,6 @@
 
   // Lyrics on the wallpaper and the living desktop are fetched the first time they are needed.
   const got = {}; JOS.need = (name, css = true) => got[name] ||= (css && document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `assets/os/${name}.css` })), script(`assets/os/${name}.js`).catch(e => { delete got[name]; throw e; }));
-  const wake = () => { if (!M.on) return; if (SET.effects && SET.lyrics) JOS.need('lyrics').catch(() => {}); if (M.lively) JOS.need('living').catch(() => {}); };
+  const wake = () => { if (!M.on) return; if (SET.effects) JOS.need('live').catch(() => {}); if (SET.effects && SET.lyrics && !SET.live) JOS.need('lyrics').catch(() => {}); if (M.lively) JOS.need('living').catch(() => {}); };
   addEventListener('DOMContentLoaded', () => { JOS.on('music', wake); JOS.on('musicset', wake); JOS.on('wins', quiet); if ([...likes, ...recent].some(id => /^open-/.test(id))) (window.requestIdleCallback || setTimeout)(() => openMusic().catch(() => {}), { timeout: 4000 }); if (pref.get('osOwnMusic')) (window.requestIdleCallback || setTimeout)(() => library().catch(() => {}), { timeout: 4000 }); });
 })();

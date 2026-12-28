@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, unlink
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = join(dirname(fileURLToPath(import.meta.url)), '..'), args = process.argv.slice(2), check = args.includes('--check');
-const from = args.find(a => !a.startsWith('--')) || join(here, '..', 'afterglow'), files = [...['player.js', 'library.js', 'match.js', 'tags.js', 'lyrics.js'].map(n => ['js/' + n, 'assets/afterglow/' + n]), ['js/quick.js', 'assets/afterglow/quick.js'], ['js/search.js', 'assets/afterglow/search.js'], ['js/video.js', 'assets/afterglow/video.js'], ['js/open-catalog.js', 'assets/afterglow/open-catalog.js'], ['js/afterglow-api.js', 'assets/afterglow/discover.js'], ['afterglow-proxy.cjs', 'api/_proxy.cjs']];
+const from = args.find(a => !a.startsWith('--')) || join(here, '..', 'afterglow'), files = [...['player.js', 'library.js', 'match.js', 'tags.js', 'lyrics.js'].map(n => ['js/' + n, 'assets/afterglow/' + n]), ['js/quick.js', 'assets/afterglow/quick.js'], ['js/search.js', 'assets/afterglow/search.js'], ['js/video.js', 'assets/afterglow/video.js'], ['js/open-catalog.js', 'assets/afterglow/open-catalog.js'], ...['live-plan.js', 'live-back.js', 'live.js', 'live-view.js', 'live-demo.js'].map(n => ['js/' + n, 'assets/afterglow/' + n]), ['css/live.css', 'assets/afterglow/live.css'], ['js/afterglow-api.js', 'assets/afterglow/discover.js'], ['afterglow-proxy.cjs', 'api/_proxy.cjs']];
 const read = path => existsSync(path) ? readFileSync(path, 'utf8').replace(/\r\n/g, '\n') : null; let off = 0;
 for (const [name, place] of files) {
   const text = read(join(from, name)), to = join(here, place);
@@ -19,4 +19,7 @@ for (const n of wanted) {
   const a = readFileSync(cover); if (existsSync(to) && readFileSync(to).equals(a)) continue; off++; if (!check) writeFileSync(to, a); console.log((check ? 'differs  ' : 'copied   ') + n);
 }
 for (const n of readdirSync(covers).filter(n => !wanted.has(n))) { off++; if (!check) unlinkSync(join(covers, n)); console.log((check ? 'unused   ' : 'removed  ') + n); }
+// The lettering and the theme pictures of Live Lyrics, with the licence of the fonts.
+const own = join(here, 'assets/afterglow/live'), kit = readdirSync(join(from, 'assets')).filter(n => /^(archivo|bodoni|bodoni-italic|serif|serif-italic|dm)\.woff2$|^live-[\w-]+\.webp$/.test(n)).map(n => [join(from, 'assets', n), n]); mkdirSync(own, { recursive: true }); kit.push([join(from, 'OFL.txt'), 'OFL.txt']);
+for (const [path, n] of kit) { const a = readFileSync(path), to = join(own, n); if (existsSync(to) && readFileSync(to).equals(a)) continue; off++; if (!check) writeFileSync(to, a); console.log((check ? 'differs  ' : 'copied   ') + n); }
 console.log(off ? '' : 'All shared files match.'); if (check && off) process.exit(1);
