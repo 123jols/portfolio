@@ -19,6 +19,7 @@ window.AG = window.AG || {};
   // Seconds from the song's own clock to the clock of the file that is playing.
   const shift = (track, from) => from === 'video' && track.audio ? track.videoOffset || 0 : 0;
 
+  const simple = new Set(); // addresses that only play the plain way
   function empty(el) { el.key = null; el.pause(); if (el.hasAttribute('src')) { el.removeAttribute('src'); el.load(); } }
   async function fill(el, track, from) {
     const key = keyOf(track, from);
@@ -26,7 +27,9 @@ window.AG = window.AG || {};
     empty(el); el.key = key;
     const url = await AG.library.url(track, from);
     if (el.key !== key) return false;
+    if (simple.has(url) && plugged.has(el)) { el.key = null; el = decks[decks.indexOf(el)] = wire(new Audio()); el.key = key; } else if (context && !simple.has(url)) plug(el);
     if (!url) { el.key = null; return false; }
+    const away = /^https?:/.test(url) && new URL(url).origin !== location.origin; el.crossOrigin = away && !simple.has(url) ? 'anonymous' : null; el.address = url; // needed to hear its loudness and use the equalizer
     el.preload = 'auto'; el.src = url; el.track = track; el.from = from;
     return true;
   }
@@ -37,7 +40,7 @@ window.AG = window.AG || {};
     if (mine !== run) return;
     if (!filled) { deck().pause(); return failed(track, from); }
     const old = deck();
-    if (at || next.currentTime) next.currentTime = at;
+    next.wish = at; if (at || next.currentTime) next.currentTime = at;
     old.pause(); active = 1 - active;
     next.volume = volume; next.muted = muted;
     empty(old);
@@ -45,7 +48,7 @@ window.AG = window.AG || {};
     emit('time'); picture.update(); session();
   }
   function start() {
-    const el = deck(), mine = run; if (context && context.state !== 'running') context.resume().catch(() => {});
+    const el = deck(), mine = run; if (gains) connect(); if (context && context.state !== 'running') context.resume().catch(() => {});
     el.play().catch(error => {
       if (mine !== run || error.name === 'AbortError') return;
       if (error.name === 'NotAllowedError') { wanted = false; emit('state'); }
@@ -59,7 +62,7 @@ window.AG = window.AG || {};
     wanted = false; emit('state');
   }
 
-  for (const el of decks) {
+  const wire = el => {
     el.preload = 'auto';
     const mine = fn => () => { if (el === deck() && el.key) fn(); };
     el.addEventListener('playing', mine(() => { failures = 0; picture.sync(); emit('state'); }));
@@ -70,13 +73,21 @@ window.AG = window.AG || {};
     el.addEventListener('timeupdate', mine(() => { picture.sync(); prepare(); emit('time'); }));
     for (const name of ['loadedmetadata', 'durationchange', 'seeked']) el.addEventListener(name, mine(() => { picture.sync(); emit('time'); session(); }));
     el.addEventListener('ended', mine(ended));
-    el.addEventListener('error', mine(() => { const { track, from } = el; el.key = null; failed(track, from); }));
-  }
+    el.addEventListener('error', mine(() => {
+      const { track, from, address } = el; el.key = null;
+      // Some hosts allow playing but not listening in. A new element, outside the equalizer, plays those.
+      if (el.crossOrigin && !simple.has(address)) { simple.add(address); const at = el.currentTime || 0; decks[1 - active] = wire(new Audio()); return open(at || el.wish || 0, from); }
+      failed(track, from);
+    }));
+    return el;
+  };
+  decks.forEach(wire);
 
   function ended() {
     if (repeat === 2) { deck().currentTime = 0; start(); return; }
     if (index < queue.length - 1) return go(index + 1);
     if (repeat === 1) return go(0);
+    emit('end'); if (wanted && index < queue.length - 1) return go(index + 1); // whoever listens may have added more
     wanted = false; deck().currentTime = 0; picture.sync(); emit('state'); emit('time');
   }
 
@@ -194,15 +205,23 @@ window.AG = window.AG || {};
   // ---------- Listening to the sound ----------
   // Real loudness of what is playing, for visual effects. Connected only when an effect asks, because it cannot be undone.
   let context = null, analyser, bins, top = .35, slow1 = 0; const heard = { bass: 0, mid: 0, treble: 0, energy: 0, hit: 0 };
-  function levels() {
-    if (!wanted || deck().paused || !player.volume) { for (const key in heard) heard[key] *= .94; return heard; }
+  // Five bands between the song and the speakers. Flat until the listener changes them.
+  const BANDS = [60, 230, 910, 3600, 14000]; let filters = [], gains = read('equalizer', null);
+  const plugged = new WeakSet(), plug = el => { if (plugged.has(el) || (el.src && !el.crossOrigin && new URL(el.src).origin !== location.origin && !el.src.startsWith('blob:'))) return; plugged.add(el); context.createMediaElementSource(el).connect(filters[0]); };
+  function connect() {
     if (!context) {
-      const Context = window.AudioContext || window.webkitAudioContext; if (!Context) return heard;
+      const Context = window.AudioContext || window.webkitAudioContext; if (!Context || location.protocol === 'file:') return false; // a page opened as a file would be muted
       context = new Context({ latencyHint: 'playback' }); analyser = context.createAnalyser(); analyser.fftSize = 1024; analyser.smoothingTimeConstant = .72; bins = new Uint8Array(analyser.frequencyBinCount);
-      for (const el of decks) context.createMediaElementSource(el).connect(analyser);
-      analyser.connect(context.destination);
+      filters = BANDS.map((hz, i) => { const f = context.createBiquadFilter(); f.type = i === 0 ? 'lowshelf' : i === 4 ? 'highshelf' : 'peaking'; f.frequency.value = hz; f.Q.value = .9; f.gain.value = gains?.[i] || 0; return f; });
+      decks.forEach(plug);
+      filters.reduce((a, b) => a.connect(b)).connect(analyser); analyser.connect(context.destination);
     }
     if (context.state !== 'running') context.resume().catch(() => {});
+    return true;
+  }
+  function levels() {
+    if (!wanted || deck().paused || !player.volume) { for (const key in heard) heard[key] *= .94; return heard; }
+    if (!connect()) return heard;
     analyser.getByteFrequencyData(bins);
     const step = context.sampleRate / analyser.fftSize, band = (from, to) => { let sum = 0, n = 0; for (let i = Math.max(1, Math.round(from / step)); i <= to / step && i < bins.length; i++) { sum += bins[i]; n++; } return sum / (n || 1) / 255; };
     const bass = band(35, 170), mid = band(170, 2200), treble = band(2200, 9000), all = bass * .45 + mid * .4 + treble * .15;
@@ -261,13 +280,13 @@ window.AG = window.AG || {};
     },
     watch(on) { picture.watching = on; picture.update(); },
 
-    play(track, list) {
+    play(track, list, at = 0) {
       if (!track) { if (current()) { wanted = true; start(); emit('state'); } return; }
       wanted = true;
       if (list) { unshuffled = shuffle ? list.slice() : null; queue = shuffle ? mix(list, track) : list.slice(); }
       let to = queue.findIndex(item => item.id === track.id);
       if (to < 0) { queue.splice(index + 1, 0, track); to = index + 1; }
-      go(to); emit('state');
+      go(to, at); emit('state');
     },
     toggle() { if (!current()) return; wanted = !wanted; if (wanted) start(); else deck().pause(); emit('state'); session(); },
     pause() { wanted = false; deck().pause(); emit('state'); },
@@ -285,7 +304,10 @@ window.AG = window.AG || {};
       open(Math.max(0, el.currentTime - shift(track, el.from) + shift(track, from)), from);
     },
     setVolume(to) { muted = to === 0; if (to) { volume = clamp(to, 0, 1); write('volume', Math.round(volume * 100)); } for (const el of decks) { el.muted = muted; el.volume = volume; } emit('state'); },
-    mute() { player.setVolume(muted ? volume : 0); }, levels,
+    mute() { player.setVolume(muted ? volume : 0); }, levels, bands: BANDS,
+    get equalizer() { return gains || BANDS.map(() => 0); },
+    // Five gains in decibels, or null for flat.
+    equalize(to) { gains = to && to.some(Boolean) ? to.map(g => clamp(+g || 0, -12, 12)) : null; write('equalizer', gains); if (!gains && !context) return; if (connect()) filters.forEach((f, i) => f.gain.setTargetAtTime(gains?.[i] || 0, context.currentTime, .04)); },
     setShuffle(on) {
       shuffle = on; write('shuffle', on); const now = current();
       if (on) { unshuffled = queue.slice(); queue = queue.slice(0, index + 1).concat(mix(queue.slice(index + 1))); if (index === 0 || !now) queue = mix(queue, now); }

@@ -5,11 +5,25 @@
   const read = (k, d) => { try { return JSON.parse(pref.get(k)) ?? d; } catch (e) { return d; } }, emit = k => JOS.emit && JOS.emit(k);
 
   // ---------- tracks: the public collection, then what this visitor added ----------
-  const wear = t => Object.assign(t, { len: t.duration || 0, tint: t.tint || (t.colors && t.colors[0]) || '#F29B7C', cover: t.store === 'demo' ? t.art : t.cover || null });
+  const wear = t => Object.assign(t, { len: t.duration || 0, tint: t.tint || (t.colors && t.colors[0]) || '#F29B7C', cover: /^(demo|open)$/.test(t.store) ? t.art : t.cover || null });
   const PUBLIC = DATA.tracks.map(t => wear({ profile: null, sound: 'audio', videoOffset: 0, files: {}, ...t, store: 'demo', peaks: t.peaks ? [...t.peaks].map(c => parseInt(c, 36) / 35) : null }));
   let T = [...PUBLIC], cur = T[0] || null, on = false, cued = true, book = null;
   AG.library = { tracks: T, url: async (t, kind) => t && t[kind] || null };
-  const byId = id => T.find(t => t.id === id) || null;
+  const byId = id => T.find(t => t.id === id) || OPEN.find(t => t.id === id) || null;
+
+  // Full songs that artists share under Creative Commons licences. The list is fetched when music is looked for, a song only when it is played.
+  let OPEN = [], opening = null;
+  const openMusic = () => opening ||= script('assets/afterglow/open-catalog.js').then(() => { OPEN = AG.openCatalog.filter(t => !t.hidden).map(t => wear({ files: {}, peaks: null, ...t, art: t.art && t.art.replace(/^assets\/open-/, 'assets/afterglow/open/') })); emit('musiclist'); return OPEN; }).catch(e => { opening = null; throw e; });
+  // Their colours come from the cover, for the living desktop and the accents.
+  async function colour(t) {
+    if (t.colors || !t.art) return; t.colors = [];
+    try {
+      const img = new Image(); img.src = t.art; await img.decode(); const c = document.createElement('canvas'); c.width = c.height = 12; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 12, 12); const d = x.getImageData(0, 0, 12, 12).data, l = [];
+      for (let i = 0; i < d.length; i += 4) { const p = [d[i], d[i + 1], d[i + 2]], hi = Math.max(...p), lo = Math.min(...p); l.push({ p, sat: hi - lo, lum: (hi + lo) / 2 }); }
+      const hex = p => '#' + p.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''), vivid = [...l].sort((a, b) => b.sat * (b.lum > 60 ? 1 : .4) - a.sat * (a.lum > 60 ? 1 : .4)), far = (a, b) => Math.hypot(...a.map((v, i) => v - b[i])), one = vivid[0].p, two = (vivid.find(v => far(v.p, one) > 70) || vivid[20]).p, dark = [...l].sort((a, b) => a.lum - b.lum)[14].p;
+      t.colors = [hex(one), hex(two), hex(dark)]; t.tint = t.colors[0]; if (cur === t) emit('music');
+    } catch (e) { }
+  }
 
   // The library code (reading files, matching, storage) is only fetched for visitors who add their own music.
   const script = src => new Promise((done, fail) => { const s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = () => fail(new Error('Could not load ' + src)); document.head.append(s); });
@@ -23,7 +37,7 @@
     const own = AG.library.tracks.filter(t => t.store !== 'demo' && !t.hidden); T = [...PUBLIC, ...own]; own.forEach(wear);
     pref.set('osOwnMusic', own.length ? '1' : null);
     own.forEach(async t => { if (t.art && t._art !== t.art) { t._art = t.art; t.cover = await AG.library.url(t, 'art'); emit('musiclist'); emit('music'); } else if (!t.art) t.cover = null; });
-    if (P.current) P.refresh(T); if (!T.includes(cur)) cur = byId(cur && cur.id) || T[0] || null;
+    if (P.current) P.refresh([...T, ...OPEN]); if (!T.includes(cur)) cur = byId(cur && cur.id) || T[0] || null;
     emit('musiclist'); emit('music');
   }
 
@@ -52,7 +66,8 @@
     // Loudness right now: bass, mid, treble, energy and hit (a sudden beat), each 0 to 1. Call it from an animation frame.
     levels: () => P.levels(),
 
-    byId, start(t, list) { if (!t) return; cur = t; cued = false; on = true; P.play(t, list || (P.queue.includes(t) ? null : T)); },
+    byId, openMusic, get open() { return OPEN; }, own: t => !!t && !/^(demo|open)$/.test(t.store),
+    start(t, list) { if (!t) return; cur = t; cued = false; on = true; P.play(t, list || (P.queue.includes(t) ? null : t.store === 'open' ? OPEN : T)); },
     pick(n, start = true) { const t = T[(n + T.length) % T.length]; if (start) M.start(t); else { cur = t; cued = true; emit('music'); } },
     play() { if (!cur) return; if (cued || !P.current) M.start(cur); else { on = true; P.play(); } },
     pause() { P.pause(); }, toggle() { M.playing ? P.pause() : M.play(); },
@@ -77,7 +92,7 @@
 
     // Files stay in this browser. Resolves to { added, updated, skipped, results }.
     async import(files, options) { const lib = await library(), out = await lib.importFiles(files, options); gather(); return out; },
-    async remove(t) { if (t.store === 'demo') return; const lib = await library(); if (t === cur && P.queue.length < 2) M.stop(); await lib.remove(t.id); }, library,
+    async remove(t) { if (!M.own(t)) return; const lib = await library(); if (t === cur && P.queue.length < 2) M.stop(); await lib.remove(t.id); }, library,
 
     get: k => SET[k], defaults: DEFAULTS,
     set(k, v) { if (typeof k === 'object') Object.assign(SET, k); else SET[k] = v; pref.set('osMusic', JSON.stringify(SET)); emit('musicset'); },
@@ -101,7 +116,7 @@
   }
 
   // ---------- what the engine says ----------
-  P.on('track', () => { if (!P.current || !on) return; cur = P.current; emit('music'); measure(cur); });
+  P.on('track', () => { if (!P.current || !on) return; cur = P.current; emit('music'); measure(cur); if (cur.store === 'open') colour(cur); });
   P.on('state', () => { if (P.playing && P.current) { on = true; cur = P.current; cued = false; } emit('music'); });
   P.on('queue', () => emit('music')); P.on('time', () => on && emit('musictime')); P.on('mode', () => emit('musicscreen'));
   P.on('error', e => { if (e.part !== 'data') JOS.toast && JOS.toast(e.part === 'video' ? 'Showing the artwork' : 'That song would not play', e.message); });
@@ -116,7 +131,7 @@
 
   // The waveform of a file the visitor added, worked out in the browser.
   async function measure(t) {
-    if (!t || t.peaks || t.store === 'demo' || t._measured) return; t._measured = true;
+    if (!t || t.peaks || !M.own(t) || t._measured) return; t._measured = true;
     try {
       const url = await AG.library.url(t, t.audio ? 'audio' : 'video'), file = await (await fetch(url)).blob(); if (file.size > 4e7) return;
       const d = (await new OfflineAudioContext(1, 8000, 8000).decodeAudioData(await file.arrayBuffer())).getChannelData(0), n = 120, s = d.length / n, r = [];
@@ -131,5 +146,5 @@
   // Lyrics on the wallpaper and the living desktop are fetched the first time they are needed.
   const got = {}; JOS.need = (name, css = true) => got[name] ||= (css && document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `assets/os/${name}.css` })), script(`assets/os/${name}.js`).catch(e => { delete got[name]; throw e; }));
   const wake = () => { if (!M.on) return; if (SET.effects && SET.lyrics) JOS.need('lyrics').catch(() => {}); if (M.lively) JOS.need('living').catch(() => {}); };
-  addEventListener('DOMContentLoaded', () => { JOS.on('music', wake); JOS.on('musicset', wake); JOS.on('wins', quiet); if (pref.get('osOwnMusic')) (window.requestIdleCallback || setTimeout)(() => library().catch(() => {}), { timeout: 4000 }); });
+  addEventListener('DOMContentLoaded', () => { JOS.on('music', wake); JOS.on('musicset', wake); JOS.on('wins', quiet); if ([...likes, ...recent].some(id => /^open-/.test(id))) (window.requestIdleCallback || setTimeout)(() => openMusic().catch(() => {}), { timeout: 4000 }); if (pref.get('osOwnMusic')) (window.requestIdleCallback || setTimeout)(() => library().catch(() => {}), { timeout: 4000 }); });
 })();

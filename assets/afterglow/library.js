@@ -134,7 +134,7 @@
     async url(track, kind) {
       const key = track?.[kind];
       if (!key) return null;
-      if (track.store === 'demo') return key;
+      if (track.store === 'demo' || track.store === 'open') return key; // demos and openly licensed music have plain addresses
       if (storeOf(track) === server) return server.url(track, kind);
       if (!addresses.has(key)) addresses.set(key, browser.url(track, kind).then(url => { if (!url) addresses.delete(key); return url; }, () => { addresses.delete(key); return null; }));
       return addresses.get(key);
@@ -265,6 +265,7 @@
 
   // Work that can wait: missing length, cover and colours, then the timing between song and video.
   function settle(track, timing = true) {
+    if (track.store === 'server' && home !== server) return; // only the owner changes that library
     if (timing && track.audio && track.video && !track.aligned) background(async () => {
       const { offset, confidence } = await align(track).catch(() => ({ offset: 0, confidence: 0 }));
       if (!track.aligned) await patch(track, { aligned: true, ...(confidence >= 0.5 && { videoOffset: offset }) });
@@ -305,7 +306,7 @@
       items.push(item);
     }
     await identify(new Set(items.map(i => i.size)));
-    const { changes, results } = match.plan(items, { tracks: lib.tracks, wanted: catalog.wanted });
+    const { changes, results } = match.plan(items, { tracks: lib.tracks.filter(t => t.store !== 'server' || home === server), wanted: catalog.wanted });
     const live = new Map(), failed = new Map(), placed = new Map();
     for (const c of changes) {
       const files = {}, facts = {}, data = { ...c.fill };
@@ -347,7 +348,7 @@
   }
   const within = (n, low, high) => Math.min(high, Math.max(low, n));
   async function colors(address) {
-    const img = new Image(); img.src = address;
+    const img = new Image(); if (/^https?:/.test(address)) img.crossOrigin = 'anonymous'; img.src = address;
     let pixels;
     try {
       await img.decode();
@@ -425,7 +426,7 @@
     lib.tracks = catalog.demos.map(t => ({ ...blank(), ...t, hidden: hidden.includes(t.id), lines: setting('lines' + t.id, null) }));
     if (!catalog.guest && location.protocol.startsWith('http') && ['127.0.0.1', 'localhost'].includes(location.hostname)) {
       const answer = await fetch('api/library', { headers: { 'X-Afterglow': '1' }, cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
-      if (answer?.app === 'afterglow') { lib.mode = 'server'; home = server; lib.tracks.push(...answer.tracks.map(t => shape(t, 'server'))); }
+      if (answer?.app === 'afterglow') { lib.mode = 'server'; if (catalog.manage) home = server; /* what a listener adds stays in their browser */ lib.tracks.push(...answer.tracks.map(t => shape(t, 'server'))); }
     }
     let problem = null;
     try { lib.tracks.push(...await browser.load()); } catch (error) { problem = error; }

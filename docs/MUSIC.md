@@ -13,6 +13,9 @@ One system plays sound: `JOS.music` (`assets/os/music.js`). It wraps the engine 
 | `assets/os/now.js`, `now.css` | entrance panel, desktop widget, Now Playing in the menu bar, phone mini player, the Afterglow dock icon | always |
 | `assets/os/afterglow.js`, `afterglow.css`, `discover.js` | the Afterglow window | always, `discover.js` on first search |
 | `assets/afterglow/discover.js`, `api/_proxy.cjs` | lyrics for songs found online. Copies from the Afterglow repository | when the Lyrics tab of a found song opens |
+| `assets/afterglow/quick.js` | music search: kept answers, spacing, retries, original recordings first | with the Afterglow window |
+| `assets/afterglow/open-catalog.js`, `open/` | full songs shared under Creative Commons licences, and their covers. The sound comes from archive.org | with the Afterglow window |
+| `assets/afterglow/video.js` | the official YouTube player and what is known about each video | when a found song opens |
 | `assets/os/lyrics.js`, `lyrics.css` | lyrics on the wallpaper | first song with lyrics switched on |
 | `assets/os/living.js`, `living.css` | living desktop, visual modes, video wallpaper | first song with effects on |
 
@@ -21,14 +24,14 @@ One system plays sound: `JOS.music` (`assets/os/music.js`). It wraps the engine 
 `{ id, title, artist, album, year, duration, len, cover, tint, colors, focus, peaks, video, canvas, lines, instrumental, effect, store }`
 
 - `cover` is a ready address or null. Never use `art`, `audio` or `video` as an address.
-- `video`, `canvas`: truthy when the song has one. `store` is `demo` for the public collection and `browser` for the visitor's own files.
+- `video`, `canvas`: truthy when the song has one. `store` is `demo` for the public collection, `open` for Creative Commons songs and `browser` for the visitor's own files. Open songs also have `licence`, `source`, `genre` and `moods`; always show the licence.
 - `lines`: `[{ time, text, end?, words?: [{ time, text }] }]` or null. `AG.lyrics.find(lines, time)` gives `{ line, word, part }`.
 - Songs with `instrumental` or without lines show a visualizer. Nothing is ever invented.
 
 ## JOS.music
 
 State: `on` (started and not stopped), `playing`, `waiting`, `track`, `tracks`, `queue`, `time`, `songTime` (use this one for lyrics), `duration`, `volume`, `shuffle`, `repeat` (`off` `all` `one`), `likes`, `recent`, `playlists`, `featured`.
-Do: `start(track, list?)`, `pick(index, start?)`, `play()`, `pause()`, `toggle()`, `next()`, `prev()`, `seek(s)`, `stop()`, `mute()`, `add(t)`, `playNext(t)`, `move(a, b)`, `removeAt(i)`, `clear()`, `playList(listOrPlaylist, track?)`, `like(t?)`, `liked(t)`, `soundtrack(slug)`, `import(files)`, `remove(t)`, `nudge(t?)`, `setNudge(s, t?)`, `lines(t?)`, `byId(id)`, `forget()`.
+Do: `start(track, list?)`, `pick(index, start?)`, `play()`, `pause()`, `toggle()`, `next()`, `prev()`, `seek(s)`, `stop()`, `mute()`, `add(t)`, `playNext(t)`, `move(a, b)`, `removeAt(i)`, `clear()`, `playList(listOrPlaylist, track?)`, `like(t?)`, `liked(t)`, `soundtrack(slug)`, `import(files)`, `remove(t)`, `nudge(t?)`, `setNudge(s, t?)`, `lines(t?)`, `byId(id)`, `forget()`, `openMusic()` (loads the open songs into `open`), `own(t)` (the visitor's own file).
 Looks: `levels()` gives `{ bass, mid, treble, energy, hit }`. `wave(peaks)` gives a CSS mask. `clock(s)` gives `1:04`. `screen(host)` puts the synced silent video in `host` and returns a function that gives it back; the last caller has it.
 Lyrics anywhere: `await JOS.need('lyrics'); const off = JOS.lyrics.render(el, { mode: 'full' })`. `two` is a two-line version. Add `data-keep-clear` to a desktop element that wallpaper lyrics must avoid.
 Settings: `get(key)`, `set(key, value)` or `set({ … })`, `defaults`, `resetSettings()`. `lively` says whether wallpaper effects may run. `calm` says motion must stay minimal.
@@ -70,9 +73,15 @@ Wallpaper (`#wall`), living light, video, shade, lyrics, desktop icons and widge
 
 Nothing is downloaded before the visitor presses play. One `requestAnimationFrame` loop per module, stopped when the page is hidden, the music is paused and settled, or the layer is covered. Animate `transform` and `opacity` only. Remove elements and listeners when a feature is switched off.
 
-## Found songs: lyrics
+## Found songs
 
-Search uses the Apple iTunes Search API from the browser. The Lyrics tab asks `/api/discover/lyrics`, a Vercel function that adds the webhook key and asks n8n. In Vercel, set `N8N_WEBHOOK_BASE` and `N8N_WEBHOOK_KEY`, and `AFTERGLOW_ALLOWED_ORIGINS=https://123jols.github.io` if the public Afterglow may use it too. Without them the tab shows links only. The key must never be in this repository.
+Search uses Apple's public catalog from the browser through `AG.quick`. These are facts, not music. A found song can be heard in three ways: the visitor's own file, the public or open collection, or the artist's official video.
+
+- **Video**: `/api/discover/video` asks n8n, which asks the YouTube Data API. `AG.video.best()` only takes an original from the artist's own channel that YouTube reports as embeddable in the Philippines and without an age limit. That is a promise to try, not proof that it plays; "verified" needs one uninterrupted listen to the end.
+- **The player** is YouTube's own and stays that way: visible, at least 200 by 200, its controls and links untouched, nothing over it. It starts after a press and pauses when it is hidden or covered. Never take its sound or picture.
+- **Lyrics**: `/api/discover/lyrics`. Words are shown only when the answer is `available`.
+
+In Vercel, set `N8N_WEBHOOK_BASE` and `N8N_WEBHOOK_KEY`, and `AFTERGLOW_ALLOWED_ORIGINS=https://123jols.github.io` if the public Afterglow may use it too. Without them, or when the 100 YouTube searches of a day are used up, the page says that the recording can't be played and offers full songs instead. The keys must never be in this repository.
 
 ## Publishing
 
