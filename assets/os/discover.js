@@ -1,9 +1,10 @@
 // JOS.discover: songs beyond this collection, found with the Apple iTunes Search API. Loaded on the first search.
-// It reads facts and links only: no previews are played, no lyrics are fetched, and other services are plain search links.
+// It reads facts and links only: no previews are played, and other services are plain search links.
+// Videos (official YouTube player only) and lyrics come from this site's own server, /api/discover. Without it the tabs offer links instead.
 // results(el, words) and song(el, id) draw into `el`; the Afterglow window handles the data-go and data-play buttons in it.
 (() => {
-  const { $, $$, esc, I } = JOS, M = JOS.music, API = 'https://itunes.apple.com/', cache = new Map(), known = new Map(); let ctl = null;
-  const stop = () => { ctl && ctl.abort(); ctl = null; }, wait = (ms, s) => new Promise((ok, no) => { const t = setTimeout(ok, ms); s.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }); });
+  let hush = null; const { $, $$, esc, I } = JOS, M = JOS.music, API = 'https://itunes.apple.com/', cache = new Map(), known = new Map(); let ctl = null;
+  const stop = () => { ctl && ctl.abort(); ctl = null; hush = null; }, wait = (ms, s) => new Promise((ok, no) => { const t = setTimeout(ok, ms); s.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }); });
 
   // Only addresses of Apple itself are used from an answer.
   const safe = u => { try { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || !/(^|\.)(apple\.com|mzstatic\.com)$/.test(x.hostname)) return ''; x.protocol = 'https:'; return x.href; } catch (e) { return ''; } };
@@ -53,11 +54,33 @@
     } catch (e) { fail(el, e, () => results(el, q)); } finally { if (ctl === c) el.classList.remove('stale'); }
   }
 
+  // ---------- this site's own server: videos and lyrics ----------
+  const PARTS = { video: 'getMusicVideos', lyrics: 'getSynchronizedLyrics' }; let api = null, off = false;
+  const server = () => api ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/afterglow/discover.js'; s.onload = () => ok(AG.discover); s.onerror = no; document.head.append(s); }).catch(e => { api = null; throw e; });
+  // null: the server is not there or not set up, so nothing is said about it. It is not asked again on this visit.
+  async function more(kind, x, signal, extra) {
+    if (off) return null;
+    try { const d = await server(); return await d[PARTS[kind]]({ title: x.title, artist: x.artist, album: x.album, durationMs: Math.round(x.len * 1000) || undefined, ...extra }, { signal }); }
+    catch (e) { if (e.code === 'cancelled') throw new DOMException('', 'AbortError'); if (/^(not_configured|not_published|bad_answer|offline)$/.test(e.code)) off = true; return null; }
+  }
+  const https = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
+  const VER = { official_video: 'Music video', artist_upload: 'From the artist', visualizer: 'Visualizer', official_lyric_video: 'Official lyric video', official_audio: 'Official audio', lyric_video: 'Lyric video', live: 'Live', acoustic: 'Acoustic', remix: 'Remix', cover: 'Cover', unofficial: 'Not official' };
+  const tubes = l => `<div class="agtube" hidden></div><ul class="agg wide">${l.slice(0, 6).map((v, i) => { const can = AG.discover.embedUrl(v) && v.availableInRegion !== false, img = https(v.thumbnail), body = `<span class="ta">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}${can ? `<i class="tv">${I.ui.play}</i>` : ''}</span><b>${esc(v.title)}</b><small>${esc([VER[v.version] || '', v.channel].filter(Boolean).join(', '))}</small>`; return `<li>${can ? `<button data-tube="${i}" aria-label="Play ${esc(v.title)}">${body}</button>` : out(https(v.watchUrl), body)}</li>`; }).join('')}</ul>
+    <p class="agby">Videos play from YouTube. <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a>, <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a></p>`;
+  const lrclib = '<p class="agby">Lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a></p>';
+  function verses(l) {
+    if (l.instrumental || l.status === 'instrumental') return '<p class="agw">This song is instrumental.</p>';
+    if (l.status === 'needs_selection') return `<p class="agw">There is more than one recording. Which one is it?</p><div class="agpick">${(l.candidates || []).slice(0, 5).map(c => `<button class="btn" data-lrclib="${+c.lrclibId}">${esc([c.album || c.title, c.durationSeconds ? M.clock(c.durationSeconds) : ''].filter(Boolean).join(', '))}</button>`).join('')}</div>`;
+    if (l.status !== 'available') return ''; // also when they were found but may not be shown
+    return (l.lines && l.lines.length ? `<div class="agwords" tabindex="0" role="group" aria-label="Lyrics">${l.lines.map(x => `<p>${esc(x.text || '♪')}</p>`).join('')}</div>` : `<div class="agwords plain" tabindex="0" role="group" aria-label="Lyrics">${esc(l.plainLyrics || '')}</div>`) + lrclib;
+  }
+
   // ---------- one song, with everything around it ----------
+  JOS.on('music', () => hush && hush()); // one thing plays at a time
   async function song(el, id) {
     stop(); const c = ctl = new AbortController(), s = c.signal; busy(el); let x = known.get(+id);
     try { if (!x) x = (await ask('lookup', { id, entity: 'song' }, s)).find(r => r.kind === 'song'); if (!x) throw new Error('Apple Music does not have this song any more.'); } catch (e) { return fail(el, e, () => song(el, id)); }
-    if (s.aborted) return; const mine = local(x), q = `${x.artist} ${x.title.replace(/[[\]()]/g, ' ')}`.replace(/\s+/g, ' '), TABS = [['listen', 'Listen'], ['video', 'Video'], ['lyrics', 'Lyrics'], ['album', 'Album']]; let tab = 'listen', near = null, disc = null, wrong = null, discWrong = null;
+    if (s.aborted) return; const mine = local(x), q = `${x.artist} ${x.title.replace(/[[\]()]/g, ' ')}`.replace(/\s+/g, ' '), TABS = [['listen', 'Listen'], ['video', 'Video'], ['lyrics', 'Lyrics'], ['album', 'Album']]; let tab = 'listen', near = null, disc = null, wrong = null, discWrong = null, tube, sung;
     el.innerHTML = `<header class="agh one"><span class="ta">${store(x, true)}</span><div><h3>${esc(x.title)}</h3><p><button class="lnk" data-go="search:${esc(x.artist)}">${esc(x.artist)}</button></p>
       <dl class="agfacts">${[['Album', x.album], ['Released', day(x.date)], ['Length', x.len ? M.clock(x.len) : ''], ['Genre', x.genre]].filter(f => f[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></header>
       <div class="agtabs" role="tablist" aria-label="${esc(x.title)}">${TABS.map(([k, n]) => `<button role="tab" id="dt-${k}" data-tab="${k}" aria-controls="dtPane">${n}</button>`).join('')}</div><div id="dtPane" class="agpane" role="tabpanel"></div><div data-near></div>${by}`;
@@ -65,13 +88,21 @@
     const PANE = {
       listen: () => (mine ? `<div class="agmine"><button class="btn main" data-play="${esc(mine.id)}">${I.ui.play}Play in Afterglow</button><p>${mine.store === 'demo' ? 'This song is in the collection here.' : 'You added this song to this browser.'}</p></div>` : '') + links([['Apple Music', 'Open this song', x.url], ...others.map(([n, h]) => [n, 'Search for it', h])]),
       video: () => { const v = near && near.filter(r => r.kind === 'video'), l = near && near.filter(r => live(r) && !acoustic(r)), a = near && near.filter(acoustic), m = v && v.filter(r => !live(r) && !acoustic(r));
-        return (mine && mine.video ? `<div class="agmine"><button class="btn main" data-film="${esc(mine.id)}">${I.ui.play}Watch in Afterglow</button></div>` : '') + (near ? sec('Music video', m.length ? shelf(m.slice(0, 4), 'wide') : '') + sec('Live', l.length ? rowsOut(l.slice(0, 5)) : '') + sec('Acoustic', a.length ? rowsOut(a.slice(0, 5)) : '') : wrong ? `<p class="agw">${esc(wrong)}</p>` : wait1('Looking for videos and other versions'))
+        return (mine && mine.video ? `<div class="agmine"><button class="btn main" data-film="${esc(mine.id)}">${I.ui.play}Watch in Afterglow</button></div>` : '') + (tube === undefined ? wait1('Looking for videos') : tube && tube.length ? tubes(tube) : '') + (near ? sec('Music video', m.length ? shelf(m.slice(0, 4), 'wide') : '') + sec('Live', l.length ? rowsOut(l.slice(0, 5)) : '') + sec('Acoustic', a.length ? rowsOut(a.slice(0, 5)) : '') : wrong ? `<p class="agw">${esc(wrong)}</p>` : wait1('Looking for videos and other versions'))
           + sec('On YouTube', links([['Music video', 'Search YouTube', yt(q + ' official video')], ['Live performances', 'Search YouTube', yt(q + ' live')], ['Acoustic versions', 'Search YouTube', yt(q + ' acoustic')]])); },
-      lyrics: () => mine && M.lines(mine) ? `<div class="agmine"><button class="btn main" data-sing="${esc(mine.id)}">${I.ui.play}Play with lyrics</button><p>${M.lines(mine).length} timed lines in ${mine.store === 'demo' ? 'this collection' : 'this browser'}.</p></div>` : `<p class="agw">There are no lyrics for this song here. Look for them here.</p>` + links([['Apple Music', 'Open this song', x.url], ['Musixmatch', 'Search for the lyrics', 'https://www.musixmatch.com/search?query=' + encodeURIComponent(q)]]),
+      lyrics: () => mine && M.lines(mine) ? `<div class="agmine"><button class="btn main" data-sing="${esc(mine.id)}">${I.ui.play}Play with lyrics</button><p>${M.lines(mine).length} timed lines in ${mine.store === 'demo' ? 'this collection' : 'this browser'}.</p></div>` : sung === undefined ? wait1('Looking for lyrics') : sung && verses(sung) || `<p class="agw">${sung && sung.status === 'display_not_authorized' ? `${sung.syncType === 'plain' ? 'Lyrics' : 'Timed lyrics'} exist for this song, but they are not shown here.` : 'There are no lyrics for this song here.'} Look for them here.</p>` + links([['Apple Music', 'Open this song', x.url], ['Musixmatch', 'Search for the lyrics', 'https://www.musixmatch.com/search?query=' + encodeURIComponent(q)]]),
       album: () => disc ? `<div class="agdisc">${x.albumUrl ? out(x.albumUrl, `<b>${esc(x.album)}</b> on Apple Music`, 'lnk') : ''}<span>${disc.length} songs${year(x) ? ', ' + year(x) : ''}</span></div>${rows(disc, true)}` : discWrong ? `<p class="agw">${esc(discWrong)}</p>` : x.albumId ? wait1('Opening the album') : '<p class="agw">Apple Music does not list an album for this song.</p>'
     };
     const rowsOut = l => `<ol class="agr far">${l.map(r => `<li>${store(r)}${out(r.url, `<span class="rt"><b>${esc(r.title)}</b><small>${esc(r.kind === 'video' ? 'Music video' : r.album)}</small></span><time>${r.len ? M.clock(r.len) : ''}</time>`, 'agrow')}</li>`).join('')}</ol>`;
-    const show = k => { tab = k; $$('[role=tab]', el).forEach(t => { const on = t.dataset.tab === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }); pane.setAttribute('aria-labelledby', 'dt-' + k); pane.innerHTML = PANE[k](); if (k === 'album' && !disc && x.albumId) ask('lookup', { id: x.albumId, entity: 'song' }, s).then(l => { disc = l.filter(r => r.kind === 'song').sort((a, b) => a.disc - b.disc || a.no - b.no); }, e => { if (e.name !== 'AbortError') discWrong = e.message; }).then(() => !s.aborted && tab === 'album' && (pane.innerHTML = PANE.album())); };
+    const show = k => { tab = k; $$('[role=tab]', el).forEach(t => { const on = t.dataset.tab === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }); pane.setAttribute('aria-labelledby', 'dt-' + k); pane.innerHTML = PANE[k](); if (k === 'video' && tube === undefined || k === 'lyrics' && sung === undefined && !(mine && M.lines(mine))) find(k); if (k === 'album' && !disc && x.albumId) ask('lookup', { id: x.albumId, entity: 'song' }, s).then(l => { disc = l.filter(r => r.kind === 'song').sort((a, b) => a.disc - b.disc || a.no - b.no); }, e => { if (e.name !== 'AbortError') discWrong = e.message; }).then(() => !s.aborted && tab === 'album' && (pane.innerHTML = PANE.album())); };
+    // Asked only when a tab is opened, once per song.
+    const find = async (k, extra) => { let r; try { r = await more(k, x, s, extra); } catch (e) { return; } if (s.aborted) return; if (k === 'video') tube = r ? r.videos || [] : null; else sung = r; if (tab === k) pane.innerHTML = PANE[k](); };
+    pane.addEventListener('click', e => {
+      const v = e.target.closest('[data-tube]'), l = e.target.closest('[data-lrclib]'); if (l) { sung = undefined; pane.innerHTML = PANE.lyrics(); find('lyrics', { lrclibId: +l.dataset.lrclib }); } if (!v) return;
+      const box = $('.agtube', pane), f = document.createElement('iframe'), t = tube[v.dataset.tube]; M.pause(); dispatchEvent(new CustomEvent('joelito:pause-media', { detail: { source: 'youtube' } }));
+      Object.assign(f, { title: t.title, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', src: AG.discover.embedUrl(t, { autoplay: true }) }); box.replaceChildren(f); box.hidden = false; box.scrollIntoView({ block: 'nearest' });
+    });
+    hush = () => { const box = $('.agtube', pane); if (box && !box.hidden && M.playing) { box.replaceChildren(); box.hidden = true; } };
     const tabs = $('.agtabs', el);
     tabs.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (!t) return; show(t.dataset.tab); if (tab === 'listen' && mine && !(M.playing && M.track === mine)) M.start(mine); });
     tabs.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const i = TABS.findIndex(t => t[0] === tab), k = TABS[(i + d + 4) % 4][0]; show(k); $('#dt-' + k, el).focus(); });
