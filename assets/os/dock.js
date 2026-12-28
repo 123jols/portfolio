@@ -60,7 +60,7 @@
     dock.addEventListener('dragstart', e => e.preventDefault());
 
     // resting on a running app shows its window
-    const box = document.createElement('div'); box.className = 'peek'; box.setAttribute('aria-hidden', 'true'); dock.after(box); let wait = 0, on = null;
+    const box = document.createElement('div'); box.className = 'peek'; box.setAttribute('aria-hidden', 'true'); dock.after(box); let wait = 0, on = null, used = null; // `used`: just clicked, so no picture until the pointer moves on
     function peek(el) {
       if (el === on) return; on = el; clearTimeout(wait); box.classList.remove('on'); dock.classList.remove('peeking'); const w = el && JOS.wm.wins[el.dataset.app]; if (!w || held) return;
       wait = setTimeout(() => {
@@ -69,8 +69,8 @@
         box.style.left = Math.max(135, (d.left - s.left) / k + el.offsetLeft + el.offsetWidth / 2) + 'px'; box.style.bottom = dock.offsetHeight + 40 + 'px'; box.classList.add('on'); dock.classList.add('peeking');
       }, 520);
     }
-    dock.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !isPhone()) peek(e.target.closest('.dk')); });
-    dock.addEventListener('pointerdown', () => peek(null));
+    dock.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !isPhone()) { const el = e.target.closest('.dk'); if (el !== used) { used = null; peek(el); } } });
+    dock.addEventListener('pointerdown', () => { used = on; peek(null); }); dock.addEventListener('pointerleave', () => { used = null; }); JOS.on('wins', () => { if (on) { used = on; peek(null); } }); // the picture would show a window that has moved on
 
     // an app that starts hops once and settles; a window arriving in the dock gives a small nudge
     const HOP = [{ transform: 'none', easing: 'cubic-bezier(.2,.7,.35,1)' }, { transform: 'translateY(-19px)', offset: .32, easing: 'cubic-bezier(.6,0,.85,.4)' }, { transform: 'translateY(0) scale(1.05,.95)', offset: .6, easing: 'cubic-bezier(.2,.7,.35,1)' }, { transform: 'translateY(-5px)', offset: .79, easing: 'cubic-bezier(.6,0,.85,.4)' }, { transform: 'none' }];
