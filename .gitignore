@@ -1,0 +1,4 @@
+# Keys stay on this computer and in the settings of the host
+.env
+.env.*
+!.env.example

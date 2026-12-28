@@ -1,7 +1,8 @@
-// Music discovery for Afterglow and Joelito OS: asks the Afterglow server, which asks n8n. No keys here. Browser and Node.
+// Music discovery for Afterglow and Joelito OS: asks the Afterglow server. No keys here. Messages are for listeners, `code` is for developers. Browser and Node.
 (root => {
   const AG = root.AG = root.AG || {};
-  const settings = { base: '/api/discover', country: 'PH' }, WAIT = { search: 45, video: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12 };
+  const RESTING = 'Search is resting right now. Try again in a moment.';
+  const settings = { base: '/api/discover', country: 'PH' }, WAIT = { search: 45, video: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12, playable: 12 };
   const guest = () => typeof location !== 'undefined' && !/^https?:$/.test(location.protocol); // opened as a file: there is no server
   class DiscoverError extends Error { constructor(code, message, status = 0, retryAfter = null) { super(message); this.name = 'DiscoverError'; this.code = code; this.status = status; this.retryAfter = retryAfter; } }
 
@@ -9,21 +10,21 @@
   const known = new Map(); // answers for this page only, gone after a reload
   async function ask(name, body, { signal, fresh = false } = {}) {
     if (signal?.aborted) throw new DiscoverError('cancelled', 'Cancelled.');
-    if (guest() && !/^https?:/.test(settings.base)) throw new DiscoverError('offline', 'Music discovery needs the Afterglow server.');
+    if (guest() && !/^https?:/.test(settings.base)) throw new DiscoverError('offline', 'Search needs a connection. Music you already have still plays.');
     const id = name + JSON.stringify(body ?? null), keep = !['health', 'recommendations'].includes(name);
     if (keep && !fresh && known.has(id)) return structuredClone(known.get(id));
     const stop = new AbortController(), cancel = () => stop.abort(); let late = false; const timer = setTimeout(() => { late = true; stop.abort(); }, WAIT[name] * 1000); signal?.addEventListener('abort', cancel, { once: true });
     try {
       const res = await fetch(`${settings.base}/${name}`, { method: body ? 'POST' : 'GET', signal: stop.signal, cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json', 'X-Afterglow': '1' }) }, body: body && JSON.stringify(body) });
-      let data; try { data = await res.json(); } catch (error) { if (stop.signal.aborted) throw error; throw new DiscoverError('bad_answer', 'Music discovery sent an answer that could not be read.', res.status); }
-      if (!res.ok || data?.success !== true) throw Object.assign(new DiscoverError(data?.error?.code || 'error', data?.error?.message || (typeof data?.error === 'string' ? data.error : 'Music discovery had a problem.'), res.status, Number(res.headers.get('Retry-After')) || null), { data });
+      let data; try { data = await res.json(); } catch (error) { if (stop.signal.aborted) throw error; throw new DiscoverError('bad_answer', RESTING, res.status); }
+      if (!res.ok || data?.success !== true) throw Object.assign(new DiscoverError(data?.error?.code || 'error', data?.error?.message || (typeof data?.error === 'string' ? data.error : RESTING), res.status, Number(res.headers.get('Retry-After')) || null), { data });
       const unfinished = data.provider?.status && data.provider.status !== 'ok' || data.status === 'provider_unavailable' || data.errors?.length || Object.values(data.providers || {}).some(s => ['rate_limited', 'timeout', 'unreachable', 'error'].includes(s));
       if (keep && !unfinished) { known.set(id, data); if (known.size > 60) known.delete(known.keys().next().value); }
       return structuredClone(data);
     } catch (error) {
       if (error instanceof DiscoverError) throw error;
       if (late) throw new DiscoverError('timeout', 'That took too long. Try again.'); if (signal?.aborted) throw new DiscoverError('cancelled', 'Cancelled.');
-      throw new DiscoverError('unreachable', 'Music discovery cannot be reached right now.');
+      throw new DiscoverError('unreachable', 'Search cannot be reached right now. Check your connection.');
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', cancel); }
   }
   const drop = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)));
@@ -33,12 +34,15 @@
 
   // ---------- The functions ----------
   const searchMusic = (query, { type = 'all', limit = 10, offset = 0, country = settings.country, ...how } = {}) => ask('search', { query: String(query ?? '').trim(), type, limit, offset, country }, how);
-  const getSongDetails = (track, { include, country = settings.country, ...how } = {}) => ask('song', drop({ ...facts(track), recordingId: mbid(track.recordingId) || mbid(track.source === 'musicbrainz' ? track.id : ''), albumId: mbid(track.albumId), isrc: track.isrc, country, include }), how);
+  const getSongDetails = (track, { include = ['album', 'artist', 'related'], country = settings.country, ...how } = {}) => ask('song', drop({ ...facts(track), recordingId: mbid(track.recordingId) || mbid(track.source === 'musicbrainz' ? track.id : ''), albumId: mbid(track.albumId), isrc: track.isrc, country, include }), how);
+  // Official videos and what YouTube says about each. js/video.js decides which may be tried.
   const getMusicVideos = (track, { country = settings.country, limit, ...how } = {}) => ask('video', drop({ ...facts(track), country, limit }), how);
+  // Recordings with an open licence that may be played here: { query } or { title, artist }.
+  const findPlayable = (what, how = {}) => ask('playable', drop(typeof what === 'string' ? { query: what } : { query: what.query, title: what.title, artist: what.artist }), how);
   const getSynchronizedLyrics = (track, { offsetMs, ...how } = {}) => ask('lyrics', drop({ ...facts(track), featuredArtists: undefined, lrclibId: track.lrclibId, offsetMs }), how);
   const getArtistDetails = (artist, { type, limit, offset, ...how } = {}) => ask('artist', drop({ ...(typeof artist === 'string' ? { artist } : { artist: artist.name || artist.artist, artistId: mbid(artist.artistId || artist.id) }), type, limit, offset }), how);
   const getAlbumDetails = (album, how = {}) => ask('album', drop(typeof album === 'string' ? { album } : { album: album.album || album.title, artist: album.artist, albumId: mbid(album.albumId), releaseId: mbid(album.releaseId) }), how);
-  async function checkBackendHealth(how = {}) { try { const r = await ask('health', null, how); return { online: true, configured: r.configured === true, version: r.version, checkedAt: r.timestamp, message: r.configured ? null : 'The webhook key is missing on the server.' }; } catch (error) { return { online: false, configured: error.code !== 'not_configured', code: error.code, message: error.message }; } }
+  async function checkBackendHealth(how = {}) { try { const r = await ask('health', null, how); return { online: true, configured: r.configured === true, version: r.version, checkedAt: r.timestamp, message: r.configured ? null : RESTING }; } catch (error) { return { online: false, configured: error.code !== 'not_configured', code: error.code, message: error.message }; } }
 
   // On Repeat and Forgotten Favorites are made here, from data that stays on this computer.
   // Nothing personal is sent unless `consent` is exactly true, and then only the fields you pass.
@@ -83,10 +87,8 @@
   // ---------- Helpers for the player ----------
   // Lyrics in the format of AG.lyrics: seconds, not milliseconds. An estimated line end is left out, as in AG.lyrics.parse.
   const toLines = lyrics => (lyrics?.lines || []).map(l => ({ time: l.startMs / 1000, text: l.text, ...(l.endMs != null && !l.endEstimated && { end: l.endMs / 1000 }), ...(l.words?.length && { words: l.words.map(w => ({ time: w.startMs / 1000, text: w.text })) }) }));
-  // The official player address. The video must stay visible, with its own controls.
-  const embedUrl = (video, { autoplay = false } = {}) => video?.embeddable && /^[\w-]{11}$/.test(video.videoId) ? `https://www.youtube-nocookie.com/embed/${video.videoId}?playsinline=1&rel=0&enablejsapi=1${autoplay ? '&autoplay=1' : ''}${typeof location !== 'undefined' && /^http/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}` : null;
   const use = changes => Object.assign(settings, changes);
 
-  AG.discover = { searchMusic, getSongDetails, getMusicVideos, getSynchronizedLyrics, getArtistDetails, getAlbumDetails, getRecommendations, checkBackendHealth, createSearch, searchLibrary, toLines, embedUrl, use, DiscoverError };
+  AG.discover = { searchMusic, getSongDetails, getMusicVideos, findPlayable, getSynchronizedLyrics, getArtistDetails, getAlbumDetails, getRecommendations, checkBackendHealth, createSearch, searchLibrary, toLines, use, DiscoverError };
   if (typeof module !== 'undefined') module.exports = AG.discover;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -77,7 +77,8 @@
   // The page must say who it is, or YouTube answers with error 153.
   const address = (id, at = 0) => { const p = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', ...(at > 0 && { start: String(Math.floor(at)) }), ...(/^http/.test(root.location?.origin || '') && { origin: location.origin, widget_referrer: location.origin + location.pathname }) }); return `https://www.youtube-nocookie.com/embed/${id}?${p}`; };
   const STATES = { '-1': 'ready', 0: 'ended', 1: 'playing', 2: 'paused', 3: 'buffering', 5: 'ready' };
-  let current = null; // only one video exists at a time
+  let current = null, joined = false; // only one video exists at a time
+  const join = () => { if (joined || !AG.player?.on) return; joined = true; AG.player.on('state', () => { if (AG.player.playing && current?.playing) current.pause(); }); }; // the music player and a video never sound together
 
   function create(host, { onState, onTime, minimum = 200 } = {}) {
     let player = null, frame = null, timer = 0, seer = null, video = null, state = 'idle', error = null, turn = 0, wanted = false, watch = null, seen = 1, covered = 0, level = 1, quiet = false, raw = 0, rawAt = 0, est = 0, rate = 1, dead = false;
@@ -87,7 +88,7 @@
     const time = () => { read(); let t = raw + (state === 'playing' ? Math.min(1, Math.max(0, clock() - rawAt) / 1000) * rate : 0); if (t < est && est - t < .3 && state === 'playing') t = est; return est = t; };
     // Things of Afterglow or of the desktop in front of the player: it pauses, because it must be seen while it plays.
     function hidden() {
-      if (document.hidden) return true; if (document.fullscreenElement) return false; if (seen < .5) return true;
+      if (document.hidden || !frame?.isConnected) return true; if (document.fullscreenElement) return false; if (seen < .5) return true;
       const b = frame.getBoundingClientRect(), points = [[.5, .5], [.15, .2], [.85, .2], [.15, .8], [.85, .8]], over = points.filter(([x, y]) => { const px = b.left + b.width * x, py = b.top + b.height * y; if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) return false; const el = document.elementFromPoint(px, py); return el && el !== frame && !el.contains(frame); }).length;
       covered = over > 1 ? covered + 1 : 0; return covered > 1;
     }
@@ -122,7 +123,7 @@
       get volume() { return level; }, set volume(n) { level = clamp(+n || 0, 0, 1); call('setVolume', Math.round(level * 100)); if (level && quiet) self.muted = false; }, get muted() { return quiet; }, set muted(on) { quiet = !!on; call(quiet ? 'mute' : 'unMute'); },
       stop() { clear(); video = null; watch = null; say('idle'); }, destroy() { if (dead) return; clear(); document.removeEventListener('visibilitychange', away); dead = true; }
     };
-    document.addEventListener('visibilitychange', away); return self;
+    join(); document.addEventListener('visibilitychange', away); return self;
   }
 
   AG.video = { create, availability, playable, best, label: v => LABEL[typeof v === 'string' ? v : availability(v)] || '', parseId, session, problem, address, heard, remember, get current() { return current; }, LABEL };
