@@ -47,7 +47,7 @@
     if (i) { i.max = Math.max(1, Math.round(d)); if (!r._held) i.value = n; i.setAttribute('aria-valuetext', `${M.clock(n)} of ${M.clock(d)}`); }
     const [a, z] = $$('.ntimes span', r); if (a) { put(a, M.clock(n)); put(z, M.clock(d)); } if (!raf) draw(r);
   }
-  const DO = { toggle: () => M.toggle(), prev: () => M.prev(), next: () => M.next(), like: () => M.like(), stop: () => M.stop(), words: () => setLyr(!lyr()), mute: () => M.mute(), open: () => { closeCard(); JOS.act('open:afterglow'); }, more: e => JOS.menu(e, widgetMenu()) };
+  const DO = { toggle: () => M.toggle(), prev: () => M.prev(), next: () => M.next(), like: () => M.like(), stop: () => M.stop(), words: () => setLyr(!lyr()), mute: () => M.mute(), open: () => { closeCard(); JOS.isPhone() ? JOS.wm.open('afterglow', { view: 'now' }) : JOS.act('open:afterglow'); }, more: e => JOS.menu(e, widgetMenu()) };
   function surface(r) {
     surfaces.add(r); const i = $('.nseek input', r), v = $('.nvol input', r);
     r.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && DO[b.dataset.m]) DO[b.dataset.m](e); });

@@ -130,7 +130,7 @@
         const s = p.screenshots, n = shown.length, i = shown.indexOf(p), r = x => (x.w / x.h).toFixed(4), F = films(p);
         const sec = (h, v) => arr(v).length ? `<section><h4>${h}</h4>${arr(v).map(t => `<p>${esc(t)}</p>`).join('')}</section>` : '', ul = (h, v) => arr(v).length ? `<section><h4>${h}</h4><ul>${arr(v).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : '';
         const sib = (k, cls, ic) => { const x = shown[(k + n) % n]; return `<button class="${cls}" data-p="${esc(x.slug)}">${ic}<span><small>${cls === 'pr' ? 'Previous' : 'Next'}</small>${esc(x.name)}</span></button>`; };
-        body.innerHTML = `<article class="pj" style="${tone(p)}"><header><div><h3 tabindex="-1">${esc(p.name)}</h3><p class="lead">${esc(p.description)}</p></div><div class="acts">${links(p)}<button class="btn" data-act="case:${esc(p.slug)}">Case study</button>${star(p)}</div></header>
+        body.innerHTML = `<article class="pj" style="${tone(p)}"><header><div><h3 tabindex="-1">${esc(p.name)}</h3><p class="lead">${esc(p.description)}</p></div><div class="acts">${links(p)}<button class="btn" data-act="case:${esc(p.slug)}">Case study</button>${song(p)}${star(p)}</div></header>
           <div class="gal${s[0].kind === 'phone' ? ' tall' : ''}${s.length < 2 ? ' solo' : ''}"><div class="trk" tabindex="0" role="group" aria-label="${esc(p.name)} pictures. Arrow keys change the picture, Enter enlarges it.">${s.map((x, k) => `<figure class="${x.kind}" data-k="${k}" style="--r:${r(x)}"><img src="${esc(x.src)}" alt="${esc(x.alt)}" ${k > 1 ? 'loading="lazy"' : ''} width="${x.w}" height="${x.h}" draggable="false"></figure>`).join('')}</div>
             <div class="gbar"><p class="cap"></p><span class="cnt"></span><button class="tbb" data-g="-1" aria-label="Previous picture">${I.ui.back}</button><button class="tbb" data-g="1" aria-label="Next picture">${I.ui.next}</button><button class="tbb" data-zoom aria-label="Enlarge">${G.zoom}</button></div>
             <div class="fs">${s.map((x, k) => `<button data-k="${k}" class="${x.kind}" aria-label="Picture ${k + 1}: ${esc(x.caption || x.alt)}" style="aspect-ratio:${r(x)}"><img src="${esc(x.small || x.src)}" alt="" loading="lazy" draggable="false"></button>`).join('')}</div></div>
@@ -143,6 +143,12 @@
         body.scrollTop = 0; stat.textContent = n > 1 ? `${i + 1} of ${n} in ${place()}` : ''; gallery(p);
         $('h3', body).focus({ preventScroll: true });
       }
+      // A project can have a soundtrack (assets/data/music.js). It only plays when asked for.
+      const heard = s => JOS.music.playing && s.tracks.includes(JOS.music.track) && JOS.music.queue.length === s.tracks.length && s.tracks.every(t => JOS.music.queue.includes(t));
+      const song = p => { const s = JOS.music && JOS.music.soundtrack(p.slug), on = s && heard(s); return s ? `<button class="btn" data-snd="${esc(p.slug)}" title="${esc(s.name)}">${on ? I.ui.pause : I.ui.play}${on ? 'Pause' : 'Play'} project soundtrack</button>` : ''; };
+      const sound = () => { const x = $('[data-snd]', body), p = x && get(x.dataset.snd); if (!p) return; const h = song(p), had = document.activeElement === x; if (h !== x.outerHTML) { x.outerHTML = h; had && $('[data-snd]', body).focus({ preventScroll: true }); } };
+      const listen = s => { const M = JOS.music; if (heard(s)) M.pause(); else if (M.on && s.tracks.includes(M.track) && M.queue.length === s.tracks.length) M.play(); else M.playList(s); };
+      if (JOS.music) { JOS.on('music', sound); w._close = () => JOS.off('music', sound); }
       function gallery(p) {
         const trk = $('.trk', body), figs = $$('figure', trk), th = $$('.fs button', body), fs = $('.fs', body), s = p.screenshots; let busy = 0;
         const mark = i => {
@@ -215,7 +221,7 @@
         else if (d.view) setView(d.view); else if (d.sort) { dir = sort.value === d.sort ? -dir : 1; sort.value = d.sort; list(); }
         else if (d.p) open(d.p); else if ('up' in d) up(); else if (d.fav) toggle(d.fav); else if ('quick' in d) quick(sel); else if ('open' in d) { shut(); open(sel); }
         else if (d.tool) { q.value = 'tool:' + d.tool; past.push(loc); ahead = []; loc = { set: 'all', slug: null }; list(true); }
-        else if (d.k) gal(+d.k); else if (d.g) gal(shot + +d.g); else if ('zoom' in d) zoom(shot); else if ('x' in d) leave();
+        else if (d.k) gal(+d.k); else if (d.g) gal(shot + +d.g); else if ('zoom' in d) zoom(shot); else if (d.snd) listen(JOS.music.soundtrack(d.snd)); else if ('x' in d) leave();
         else if ('clear' in d) { q.value = ''; list(); q.focus(); }
         else if (d.n) ({ back: goBack, fwd: goFwd, info: setInfo })[d.n]();
       });
@@ -400,6 +406,9 @@
       };
       const miss = (what, a, list, pre) => { const n = near(a, list); return [`${what}: nothing called ${hd(a)}.${n ? ` Did you mean ${cmd(pre + n)}?` : ''}`]; };
       const entry = e => [`${hd(e.title)}  ${dim(`${e.org}, ${e.when}`)}`, `<p>${esc(e.text)}</p>`, ...arr(e.projects).map(s => cmd('open ' + s))];
+      // the parts of `music`: [what to type, what it does]
+      const MUSIC = [['play', 'start, or go on'], ['pause', 'hold the song'], ['next', 'the next song'], ['previous', 'the song before'], ['stop', 'stop and go quiet'], ['shuffle', 'mix the order'], ['list', 'every song here'], ['search', ''], ['now', 'what is playing'], ['favorite', 'keep this song, or let it go'], ['volume 50', 'from 0 to 100'], ['lyrics on', 'words on the desktop'], ['lyrics off', ''], ['visualizer on', 'a desktop that moves with the song'], ['visualizer off', ''], ['wallpaper', 'the look of the desktop while music plays'], ['wallpaper cinema', ''], ['wallpaper original', '']];
+      const SCENES = [['original', 'the wallpaper, untouched'], ['gentle', 'your wallpaper, gently lit'], ['silk', 'red silk'], ['midnight', 'moonlight and shadow'], ['golden', 'the last sun of the day'], ['cherry', 'dark cherry and wine'], ['dream', 'soft focus'], ['aura', 'the colours of the artwork'], ['cinema', 'the music video']];
       const C = {
         help: ['this list', () => [table(Object.entries(C).filter(c => c[1][0]).map(([k, v]) => [cmd(k), dim(v[0])])), '', dim('Tab goes through the suggestions. The up arrow brings back earlier commands.')]],
         about: ['a short introduction', () => [`<p>${esc(ME.about)}</p>`, `<p>${esc(arr(ME.goals).join(' '))}</p>`, dim(ME.availability + '.')]],
@@ -428,13 +437,26 @@
           }]
         } : {}),
         ...(M ? {
-          music: ['music, or music play, pause, next, <track>', a => {
-            const now = () => `${M.playing ? 'Playing' : 'Paused'}: ${hd(M.track.title)} ${dim('by ' + M.track.artist)}`;
-            if (!a || a === 'list') return [table(tracks().map((t, i) => [dim(i + 1), cmd('music ' + (i + 1), t.title), dim(t.artist)]), 'n'), '', M.on ? now() : `${cmd('music play')} ${dim('starts the first one')}`];
-            if (a === 'pause' || a === 'stop') { if (!M.on) return [dim('Nothing is playing.')]; a === 'pause' ? M.playing && M.toggle() : M.stop(); return [a === 'pause' ? 'Paused' : 'Stopped']; }
-            if (a === 'play') M.play(); else if (a === 'next') M.next(); else if (a === 'prev') M.prev();
-            else { const t = byName(tracks(), a, x => x.title, x => x.title.toLowerCase()); if (!t) return miss('music', a, tracks().map(x => x.title.toLowerCase()), 'music '); M.pick(tracks().indexOf(t)); }
-            return [`Playing ${hd(M.track.title)} ${dim('by ' + M.track.artist)}. ${cmd('music pause')} ${dim('stops it.')}`];
+          music: ['play and control music, from play to wallpaper', a => {
+            const say = t => `${hd(t.title)} ${dim('by ' + t.artist)}`, now = () => `${M.playing ? 'Playing' : 'Paused'}: ${say(M.track)} ${dim(`${M.clock(M.time)} of ${M.clock(M.duration)}`)}`, idle = [`${dim('Nothing is playing.')} ${cmd('music play')} ${dim('starts')} ${esc(M.track.title)}`];
+            const songs = l => table(l.map(t => { const i = tracks().indexOf(t) + 1; return [dim(i), cmd('music ' + i, t.title), dim(t.artist)]; }), 'n'), [k, ...r] = (a || '').split(/\s+/), v = r.join(' '), usage = (...l) => [`${dim('Usage:')} ${l.map(x => cmd('music ' + x)).join(dim(', '))}`];
+            const flip = { on: true, off: false }[v], started = () => [`Playing ${say(M.track)}. ${cmd('music pause')} ${dim('stops it.')}`];
+            if (!k) return [M.on ? now() : idle[0], '', table(MUSIC.filter(m => m[1]).map(([c, d]) => [cmd('music ' + c), dim(d)]))];
+            const DO = {
+              list: () => [songs(tracks()), '', M.on ? now() : idle[0]], now: () => M.on ? [now(), dim(`Volume ${Math.round(M.volume * 100)}, shuffle ${M.shuffle ? 'on' : 'off'}, repeat ${M.repeat}`)] : idle,
+              play: () => { if (v) return song(v); M.play(); return started(); }, pause: () => { if (!M.playing) return M.on ? [dim('It is paused already.')] : idle; M.pause(); return ['Paused']; }, stop: () => { if (!M.on) return idle; M.stop(); return ['Stopped']; },
+              next: () => { M.next(); return started(); }, previous: () => { M.on && M.time > 4 && M.seek(0); M.prev(); return started(); }, shuffle: () => { if (v && flip == null) return usage('shuffle on', 'shuffle off'); M.shuffle = flip ?? !M.shuffle; return [`Shuffle is ${M.shuffle ? 'on' : 'off'}`]; },
+              search: () => { if (!v) return [`${dim('Usage: music search <words>. For example')} ${cmd('music search ' + tracks()[0].artist.toLowerCase())}`]; const w = v.split(/\s+/), l = tracks().filter(t => w.every(x => `${t.title} ${t.artist} ${t.album || ''}`.toLowerCase().includes(x))); return [l.length ? songs(l) : dim(`Nothing called “${v}” in this collection.`), `<button data-find="${esc(v)}">Search Apple Music for “${esc(v)}”</button> ${dim('opens Afterglow')}`]; },
+              volume: () => { if (!v) return [`Volume is ${Math.round(M.volume * 100)}. ${dim('Set it with')} ${cmd('music volume 50')}`]; const n = +v.replace('%', ''); if (!(n >= 0 && n <= 100)) return [`music volume: use a number from 0 to 100, like ${cmd('music volume 50')}`]; M.volume = n / 100; return [`Volume is now ${Math.round(M.volume * 100)}`]; },
+              lyrics: () => { if (flip == null) return [`Lyrics on the desktop are ${M.get('lyrics') && M.get('effects') ? 'on' : 'off'}.`, ...usage('lyrics on', 'lyrics off')]; M.set(flip ? { lyrics: true, effects: true } : { lyrics: false }); return [`Lyrics on the desktop are ${v}`, ...(flip && !M.lines() ? [dim(`${M.track.title} has no timed lyrics, so you will see its visualizer.`)] : [])]; },
+              visualizer: () => { if (flip == null) return [`The living desktop is ${M.lively ? 'on' : 'off'}.`, ...usage('visualizer on', 'visualizer off')]; M.set(flip ? { living: true, effects: true, scene: M.get('scene') === 'original' ? null : M.get('scene') } : { living: false }); return [`The living desktop is ${v}`, ...(flip && !M.playing ? [dim('It moves while music plays.')] : [])]; },
+              wallpaper: () => { const mine = M.get('scene') || 'gentle', on = M.get('effects') && M.get('living'); if (!v) return [table(SCENES.map(([s, d]) => [cmd('music wallpaper ' + s, s), dim(d + (s === (on ? mine : 'original') ? ' (now)' : ''))]))]; if (!SCENES.some(s => s[0] === v)) return miss('music wallpaper', v, SCENES.map(s => s[0]), 'music wallpaper '); M.set({ scene: v === 'gentle' ? null : v, ...(v !== 'original' && { living: true, effects: true }) });
+                return [v === 'original' ? 'Your wallpaper is as it was' : `Music wallpaper set to ${hd(v)}`, ...(v === 'cinema' && !M.track.video ? [dim(`${M.track.title} has no music video.`) + (tracks().some(t => t.video) ? ` ${cmd('music ' + (tracks().findIndex(t => t.video) + 1), tracks().find(t => t.video).title)} ${dim('has one.')}` : '')] : v !== 'original' && !M.playing ? [dim('You will see it while music plays.')] : [])]; },
+              favorite: () => { M.like(); return [M.liked(M.track) ? `Added ${say(M.track)} to Favorites` : `Removed ${say(M.track)} from Favorites`]; }
+            };
+            const song = n => { const t = byName(tracks(), n, x => x.title, x => x.title.toLowerCase()); if (!t) return [...miss('music', n, [...tracks().map(x => x.title.toLowerCase()), ...MUSIC.map(m => m[0].split(' ')[0])], 'music '), `${cmd('music search ' + n)} ${dim('looks further.')}`]; M.start(t); return started(); };
+            const c = { prev: 'previous', back: 'previous', skip: 'next', favourite: 'favorite', like: 'favorite', vol: 'volume', find: 'search', ls: 'list' }[k] || k;
+            return Object.hasOwn(DO, c) ? DO[c]() : song(a);
           }]
         } : {}),
         theme: ['theme light or theme dark', a => { const dark = () => JOS.root.classList.contains('dark'); if (a && !/^(light|dark)$/.test(a)) return [`theme: use ${cmd('theme light')} or ${cmd('theme dark')}`]; JOS.setTheme(a ? a === 'dark' : !dark(), true); return [`Theme is now ${a || (dark() ? 'dark' : 'light')}`]; }],
@@ -453,7 +475,7 @@
       C.ls = ['', C.projects[1]]; if (C.films) C.filmography = ['', C.films[1]];
       const ARGS = {
         open: () => [...P.map(p => [p.slug, p.category]), ...Object.keys(apps).map(k => [k, 'App'])], watch: () => FILMS.map(f => [f.id, f.genre]), wallpaper: () => JOS.walls.map(x => [x.id, x.name]), theme: () => [['light', ''], ['dark', '']],
-        music: () => [['play', ''], ['pause', ''], ['next', ''], ['stop', ''], ...tracks().map(t => [t.title.toLowerCase(), t.artist])]
+        music: () => [...MUSIC, ...SCENES.map(([k, d]) => ['wallpaper ' + k, d]).filter(s => !MUSIC.some(m => m[0] === s[0])), ...tracks().map(t => [t.title.toLowerCase(), t.artist])]
       };
       const START = ['help', 'projects', C.films ? 'films' : 'skills', 'about', 'experience', 'contact'];
       const need = c => c === 'open' || c === 'watch';
@@ -496,6 +518,7 @@
       });
       b.addEventListener('click', e => {
         const r = e.target.closest('[data-run]'), s = e.target.closest('[data-i]');
+        const q = e.target.closest('[data-find]'); if (q) return wm.open('afterglow', { view: 'search', q: q.dataset.find });
         if (r) { inp.value = ''; run(r.dataset.run); suggest(); }
         else if (s) { const o = opts[s.dataset.i]; if (/ $/.test(o.v)) { put(o.v); suggest(); inp.focus({ preventScroll: true }); return; } inp.value = ''; run(o.v); suggest(); }
         if (!e.target.closest('a') && !String(getSelection()) && !isPhone() && wm.top() === w) inp.focus({ preventScroll: true });
