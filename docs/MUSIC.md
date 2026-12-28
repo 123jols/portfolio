@@ -12,7 +12,7 @@ One system plays sound: `JOS.music` (`assets/os/music.js`). It wraps the engine 
 | `assets/os/music.js` | `JOS.music`, settings, lazy loading | always |
 | `assets/os/now.js`, `now.css` | entrance panel, desktop widget, Now Playing in the menu bar, phone mini player, the Afterglow dock icon | always |
 | `assets/os/afterglow.js`, `afterglow.css`, `discover.js` | the Afterglow window | always, `discover.js` on first search |
-| `assets/afterglow/discover.js`, `api/_proxy.cjs` | videos and lyrics for songs found online. Copies from the Afterglow repository | when the Video or Lyrics tab of a found song opens |
+| `assets/afterglow/discover.js`, `api/_proxy.cjs` | lyrics for songs found online. Copies from the Afterglow repository | when the Lyrics tab of a found song opens |
 | `assets/os/lyrics.js`, `lyrics.css` | lyrics on the wallpaper | first song with lyrics switched on |
 | `assets/os/living.js`, `living.css` | living desktop, visual modes, video wallpaper | first song with effects on |
 
@@ -70,9 +70,9 @@ Wallpaper (`#wall`), living light, video, shade, lyrics, desktop icons and widge
 
 Nothing is downloaded before the visitor presses play. One `requestAnimationFrame` loop per module, stopped when the page is hidden, the music is paused and settled, or the layer is covered. Animate `transform` and `opacity` only. Remove elements and listeners when a feature is switched off.
 
-## Found songs: videos and lyrics
+## Found songs: lyrics
 
-Search uses the Apple iTunes Search API from the browser. The Video and Lyrics tabs ask `/api/discover/video` and `/api/discover/lyrics`, a Vercel function that adds the webhook key and asks n8n. In Vercel, set `N8N_WEBHOOK_BASE` and `N8N_WEBHOOK_KEY`, and `AFTERGLOW_ALLOWED_ORIGINS=https://123jols.github.io` if the public Afterglow may use it too. Without them the tabs show links only, as before. The key must never be in this repository.
+Search uses the Apple iTunes Search API from the browser. The Lyrics tab asks `/api/discover/lyrics`, a Vercel function that adds the webhook key and asks n8n. In Vercel, set `N8N_WEBHOOK_BASE` and `N8N_WEBHOOK_KEY`, and `AFTERGLOW_ALLOWED_ORIGINS=https://123jols.github.io` if the public Afterglow may use it too. Without them the tab shows links only. The key must never be in this repository.
 
 ## Publishing
 
