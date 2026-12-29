@@ -178,10 +178,13 @@
   function theater(film, opts = {}) {
     if (typeof film === 'string') film = F.get(film);
     if (!film) return;
+    // some films have a second cut for upright screens
+    const room = opts.root && opts.root !== document.body ? opts.root.getBoundingClientRect() : { width: innerWidth, height: innerHeight };
+    if (film.tall && room.height > room.width) film = { ...film, ...film.tall };
     const from = opts.from && opts.from.getBoundingClientRect(), inApp = !!opts.lights;
     const o = overlay('cx-th', `Now playing: ${film.title}`, opts), el = o.el, iOSFull = 'webkitEnterFullscreen' in HTMLVideoElement.prototype && !el.requestFullscreen;
     o.film = film; el.style.setProperty('--r', film.w / film.h);
-    const wide = film.w > film.h, sw = wide ? 160 : 90, sh = Math.round(sw * film.h / film.w), more = F.next(film) !== film;
+    const wide = film.w > film.h, sw = wide ? 160 : 90, sh = Math.round(sw * film.h / film.w), more = F.next(film).id !== film.id;
     el.classList.toggle('cx-tall', !wide);
     const ib = (k, icon, name, tip = name, more = '') => `<button class="cx-ib" data-k="${k}" aria-label="${name}" data-tip="${tip}" ${more}>${icon}</button>`;
     el.innerHTML = `
@@ -465,6 +468,7 @@
   function study(film, opts = {}) {
     if (typeof film === 'string') film = F.get(film);
     if (!film) return;
+    film = F.get(film.id) || film;
     const o = overlay('cx-st', `${label(film)}: ${film.title}`, opts), el = o.el, P = film.productionProcess, t = esc(film.title);
     o.film = film;
     const CH = [['The idea', P.idea], ['Direction', P.direction], ['Working with AI', P.ai], ['Engineering', P.engineering], ['Editing and sound', P.post]].filter(c => c[1]);
