@@ -164,37 +164,43 @@
     },
     {
       id: 'p-afterglow', name: 'Afterglow', slug: 'afterglow', featured: 5,
-      description: 'A browser music player with artists, full-screen video and timed lyrics.',
+      description: 'A music player that turns the lyrics into the wallpaper.',
       longDescription: [
-        'Afterglow starts by asking who you want to listen to, then opens a player built around the cover art. It has timed lyrics, a queue and full-screen video.',
-        'It comes with five original instrumental demos and a video for Midnight Drive. You can add your own music, which stays in your browser.'
+        'Afterglow is a music app I designed and built for the browser. While a song plays, its lyrics appear line by line in large lettering over moving silk. When a song has no timed lyrics, the artwork takes their place.',
+        'It plays 76 full songs that their artists share under open licences, five original demos and any music files you add. Search also finds songs it cannot play, and says so instead of offering a cover or a clip.',
+        'The same player runs inside Joelito OS, the desktop version of this portfolio, where the lyrics fill the desktop.'
       ],
       category: 'Music player', projectType: 'personal', collections: ['web', 'creative'], year: 2026, status: 'In development',
-      technologies: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'GitHub'],
-      alsoUses: [],
+      technologies: ['HTML', 'CSS', 'JavaScript', 'WebGL', 'Node.js', 'GitHub', 'Vercel'],
+      alsoUses: ['Web Audio', 'n8n'],
       screenshots: [
-        desk('afterglow/player', 'Afterglow player with a moonlit lake, the queue and playback controls', 'The player with its queue'),
-        desk('afterglow/lyrics', 'Afterglow showing timed lines over a moonlit lake', 'Timed lines for Blue Hour'),
-        desk('afterglow/artists', 'Afterglow start page asking who you want to listen to', 'Choosing an artist'),
-        desk('afterglow/video', 'Midnight Drive video filling the screen with a bridge at sunset', 'The Midnight Drive video'),
-        phone('afterglow/phone-player', 'Afterglow player on a phone playing Solar Flare', 'The player on a phone'),
-        phone('afterglow/phone-artists', 'Afterglow artist list on a phone', 'Artists on a phone')
+        desk('afterglow/now', 'Afterglow playing Let It In, with the album cover on the left and a lyric in large cream and gold letters over red silk', 'The player. Let It In by Josh Woodward, CC BY 4.0'),
+        desk('afterglow/desktop', 'Joelito OS desktop with a lyric in large letters behind the widgets, icons and dock', 'Lyrics as the desktop wallpaper'),
+        desk('afterglow/song', 'Song page with the cover, the song details and the current lyric line highlighted', 'A song page that follows the music'),
+        desk('afterglow/live', 'A lyric filling the whole screen in large serif letters over red silk', 'The words on the whole screen'),
+        desk('afterglow/home', 'Afterglow home page with a moonlit mountain lake and a row of collections', 'Home, with collections by mood'),
+        phone('afterglow/phone-lyrics', 'Lyrics in large letters above the playback controls on a phone', 'Lyrics on a phone'),
+        phone('afterglow/phone-now', 'Album cover, song title and playback controls on a phone', 'The player on a phone')
       ],
-      tone: { bg: '#1A0B0F', ink: '#F7E9E4', accent: '#F08A72' },
+      tone: { bg: '#1A0B0F', ink: '#FFF5E5', accent: '#E8C9A0' },
       githubUrl: GH + 'afterglow', demoUrl: 'https://123jols.github.io/afterglow/', demoLabel: 'Open the player',
-      updatedAt: '2026-12-26T09:15:50Z',
-      focus: 'Building an interactive music and video player.',
+      updatedAt: '2026-12-29T09:46:34Z',
+      focus: 'Making the lyrics follow every song more closely.',
       role: 'Design and development.',
-      problem: 'I wanted a player for my own files that feels like putting a record on.',
-      approach: 'The artwork sets the mood of the whole screen. No framework and no packages, so it opens from a single HTML file.',
+      problem: 'Music apps keep lyrics in a side panel. I wanted them to be the thing you look at, in a player for my own files.',
+      approach: 'One audio engine feeds everything, so the lyrics, the artwork and the controls always agree. The silk and the lettering are drawn live in the browser, with no framework and no packages.',
       features: [
-        'Pick an artist first, then their music',
-        'Timed lyrics and a queue',
-        'Full-screen video and a focus mode',
-        'Import your own audio, covers and video',
-        'Five original demo tracks included'
+        'Live Lyrics in eleven looks, from Velvet to Chrome',
+        '76 full songs under open licences, each with its credit',
+        'Your own files, or a music folder that is checked for new songs',
+        'Search with artist pages and a filter for songs you can play',
+        'The same player on the Joelito OS desktop'
       ],
-      progress: 'In development. No commercial music is bundled. The bigger artist pages only list songs and link to outside services.',
+      challenges: [
+        'Finding a song is easy, but having the right to play it is not. Afterglow only plays your own files and music that is shared openly, and explains why when a song has no sound here.',
+        'Lyric times differ between versions of the same song. Afterglow looks for times made for the recording that is playing, and shows the artwork when it finds none.'
+      ],
+      progress: 'In development. Playback, your own files and Live Lyrics work today. Timed lyrics cover part of the collection so far, and no commercial music is included.',
       visibility: 'public'
     },
     {

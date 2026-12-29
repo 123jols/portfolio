@@ -55,7 +55,7 @@
         <div class="wrap jnav"><div class="jbar" aria-hidden="true"><i></i></div><button type="button" class="rb2" data-by="-1" aria-label="Earlier images">${ARROW(-1)}</button><button type="button" class="rb2" data-by="1" aria-label="More images">${ARROW(1)}</button></div>`;
     },
     afterglow(p) {
-      const v = pick(p, [['player', 'Player'], ['lyrics', 'Lyrics'], ['video', 'Full-screen video'], ['artists', 'Artists'], ['phone-player', 'On a phone']]);
+      const v = pick(p, [['now', 'Player'], ['desktop', 'On Joelito OS'], ['song', 'Song page'], ['live', 'Live Lyrics'], ['phone-lyrics', 'On a phone']]);
       return `<div class="vw cine" data-vw><div class="amb" aria-hidden="true">${v.map((x, i) => `<img class="${i ? '' : 'on'}" src="${esc(x.s.small)}" alt="" loading="lazy">`).join('')}</div>
         <div class="chead2"><div>${name(p)}<p class="pdesc">${esc(p.description)}</p></div><div>${meta(p)}${acts(p)}</div></div>
         ${stage('f-glow', v, { sizes: '(max-width:820px) 95vw, 800px' })}${tabs('f-glow', v, 'Afterglow scenes', 'queue', x => `<span class="qi">${thumb(x.s)}</span><span class="qt"><b>${esc(x.label)}</b><small>${esc(x.s.caption)}</small></span>`)}</div>`;

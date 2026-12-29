@@ -26,7 +26,7 @@ Publish the portfolio first. The new Afterglow page depends on it.
 ## 2. Afterglow (GitHub Pages)
 
 1. Merge `feature/listener-app` into the branch GitHub Pages publishes, and push.
-2. Open the live page, search for a song and open it. The official video should load.
+2. Open the live page, play "Let It In" and check that its lyrics follow the song.
 
 If the portfolio's web address ever changes, update `PUBLIC` in Afterglow's `js/afterglow-api.js`.
 
