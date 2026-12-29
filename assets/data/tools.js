@@ -35,6 +35,10 @@ window.TOOLS = {
       { name: 'OpenAI API', icon: 'assets/icons/openai-api.svg', core: false, color: '#412991' },
       { name: 'AI agents', icon: 'assets/icons/ai-agents.svg', core: false, color: '#C8102E' }
     ] },
+    { id: 'automation', name: 'Automation and CRM', tools: [
+      { name: 'n8n', icon: 'assets/icons/n8n.svg', core: true, color: '#FF7F9C' },
+      { name: 'GoHighLevel', icon: 'assets/icons/gohighlevel.svg', core: true, color: '#188BF6' }
+    ] },
     { id: 'creative', name: 'Creative and Interactive', tools: [
       { name: 'Three.js', icon: 'assets/icons/three-js.svg', core: true, color: '#000000' },
       { name: 'WebGL', icon: 'assets/icons/webgl.svg', core: false, color: '#990000' },
