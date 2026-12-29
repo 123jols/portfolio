@@ -166,6 +166,7 @@
       case 'folder': return wm.open('projects', { set: v });
       case 'film': return wm.open('cinema', { film: v });
       case 'films': return wm.open('cinema', { view: v });
+      case 'song': return wm.open('afterglow', { view: 'search', q: v });
       case 'about': return wm.open('about', { tab: v });
       case 'set': return wm.open('settings', { pane: v });
       case 'case': return isPhone() ? JOS.goSite('project=' + v) : wm.open('portfolio', { q: 'project=' + v });
@@ -199,7 +200,7 @@
   // ---------- menus ----------
   // Every menu is a list of items: { label, act | run(win), key?, note?, on? (a tick), off? (disabled), sub? } or '-' for a line.
   const FILMS = apps.cinema ? window.JoelitoFilms.published : [];
-  const M = JOS.music, MUSIC = () => [{ label: 'Lyrics on the desktop', run: () => M.set(M.get('lyrics') && M.get('effects') ? { lyrics: false } : { lyrics: true, effects: true }), on: M.get('lyrics') && M.get('effects') }, { label: 'Living desktop', run: () => M.set(M.lively ? { living: false } : { living: true, effects: true, scene: M.get('scene') === 'original' ? null : M.get('scene') }), on: M.lively }];
+  const M = JOS.music, MUSIC = () => [{ label: 'Live Lyrics', run: () => M.set(M.live ? { live: false } : { live: true, effects: true }), on: M.live }, { label: 'Living desktop', run: () => M.set(M.lively ? { living: false } : { living: true, effects: true, scene: M.get('scene') === 'original' ? null : M.get('scene') }), on: M.lively }];
   const MENUS = {
     os: () => [{ label: 'About Joelito', act: 'open:about' }, { label: 'Contact', sub: [{ label: 'New message', act: 'open:mail' }, { label: 'Copy email address', act: 'copy' }, { label: 'GitHub', act: 'github' }] }, { label: 'Help and shortcuts', act: 'open:help' }, '-', { label: 'Settings', act: 'open:settings' }, { label: 'Classic portfolio', act: 'site' }, '-', { label: 'Lock screen', act: 'lock' }, { label: 'Go back to the desk', act: 'desk' }],
     app: () => { const w = wm.top(); return w ? [{ label: `Close ${apps[w._id].name}`, act: 'closeTop', key: 'Esc' }, { label: 'Minimize', act: 'min' }, { label: 'Hide the other windows', run: () => wm.visible().slice(1).reverse().forEach(wm.minimize), off: wm.visible().length < 2 }] : [{ label: 'Settings', act: 'open:settings' }, { label: 'Help and shortcuts', act: 'open:help' }]; },
@@ -290,6 +291,7 @@
     const q = sq.value.trim().toLowerCase(), words = q.split(/\s+/), score = i => { const n = i.n.toLowerCase(), t = (n + ' ' + i.k + ' ' + (i.x || '')).toLowerCase(); return n.startsWith(q) ? 0 : n.split(/\s+/).some(w => w.startsWith(q)) ? 1 : n.includes(q) ? 2 : words.every(w => t.includes(w)) ? 3 : 9; };
     let r = q ? ITEMS.map(i => [score(i), i]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 9).map(x => x[1]) : ITEMS.filter(i => ['open:projects', 'open:cinema', 'open:about', 'open:mail'].includes(i.a)).concat(P.filter(p => p.featured).slice(0, 3).map(p => ITEMS.find(i => i.a === 'proj:' + p.slug)));
     const groups = [...new Set(r.map(i => i.g))]; r = groups.flatMap(g => r.filter(i => i.g === g)); // the group of the best match comes first
+    if (q.length > 1) r.push({ g: 'Music', n: `Find “${sq.value.trim()}” in Afterglow`, k: 'Songs, artists and albums', art: I.app.afterglow, a: 'song:' + sq.value.trim() });
     hits = r; sel = Math.min(sel, Math.max(0, hits.length - 1));
     sres.innerHTML = hits.map((i, n) => `${n && hits[n - 1].g === i.g ? '' : `<h3 role="presentation">${i.g}</h3>`}<div class="sr-i" role="option" id="sr${n}" data-n="${n}" aria-selected="${n === sel}">${i.art || '<i></i>'}<b>${esc(i.n)}</b><small>${esc(i.k)}</small></div>`).join('') || `<p>Nothing matches “${esc(sq.value.trim())}”. Try a project, a film or a tool such as React.</p>`;
     hits.length ? sq.setAttribute('aria-activedescendant', 'sr' + sel) : sq.removeAttribute('aria-activedescendant'); const s = $('[aria-selected=true]', sres); if (s) sel ? s.scrollIntoView({ block: 'nearest' }) : sres.scrollTop = 0;

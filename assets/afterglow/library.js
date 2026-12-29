@@ -1,5 +1,6 @@
 // Every track: where it is kept, how files are added and matched, colours and video timing.
 // Two stores with the same functions: `browser` (IndexedDB) and `server` (server.cjs, files in media/ and watched folders).
+// In the browser store a part is a stored file, `dir:<folder>/<path>` (a file read where it is, in a folder the listener connected) or `web:<address>` (a link they gave).
 (() => {
   const AG = window.AG = window.AG || {}, { match, tags, catalog } = AG;
   const PARTS = ['audio', 'video', 'canvas', 'art', 'profile'], MEDIA = ['audio', 'video', 'canvas'], MB = 1048576;
@@ -41,11 +42,12 @@
     },
     async load() {
       const db = await this.open(), tx = db.transaction(['tracks', 'files']);
-      const [records, keys] = await Promise.all([done(tx.objectStore('tracks').getAll()), done(tx.objectStore('files').getAllKeys())]);
+      const [records, keys, linked] = await Promise.all([done(tx.objectStore('tracks').getAll()), done(tx.objectStore('files').getAllKeys()), done(tx.objectStore('files').get('folders'))]);
+      disk.list = linked || []; const kept = key => there.has(key) || /^web:/.test(key) || disk.list.some(f => key?.startsWith?.(`dir:${f.id}/`));
       const old = await this.openOld(), olds = old ? await done(old.transaction('tracks').objectStore('tracks').getAll()).catch(() => []) : [];
       const there = new Set([...keys, ...olds.map(o => 'old:' + o.id)]), known = new Set(records.map(r => r.id));
       const tracks = records.map(record => {
-        const parts = Object.fromEntries(PARTS.map(k => [k, there.has(record[k]) ? record[k] : null]));
+        const parts = Object.fromEntries(PARTS.map(k => [k, kept(record[k]) ? record[k] : null]));
         return shape({ ...record, ...parts, lines: 'lines' in record ? record.lines : setting('lines' + record.id, null) }, 'browser');
       });
       for (const { id, file } of olds) if (!known.has(id) && file) {
@@ -54,13 +56,14 @@
       }
       return tracks;
     },
-    async blob(track, kind) {
+    async blob(track, kind, ask = false) {
       const key = track[kind];
-      if (!key) return null;
+      if (!key || key.startsWith?.('web:')) return null;
+      if (key.startsWith?.('dir:')) return disk.file(key, ask).catch(() => null);
       if (key.startsWith?.('old:')) { const old = await this.openOld(); return old ? (await done(old.transaction('tracks').objectStore('tracks').get(key.slice(4))))?.file || null : null; }
       return await done((await this.open()).transaction('files').objectStore('files').get(key)) || null;
     },
-    async url(track, kind) { const file = await this.blob(track, kind); return file ? URL.createObjectURL(file) : null; },
+    async url(track, kind) { if (track[kind]?.startsWith?.('web:')) return track[kind].slice(4); const file = await this.blob(track, kind, true); return file ? URL.createObjectURL(file) : null; },
     // Files and track go in together or not at all.
     async commit(work, released) {
       const db = await this.open(), tx = db.transaction(['tracks', 'files'], 'readwrite');
@@ -75,6 +78,7 @@
       for (const [kind, file] of Object.entries(files)) {
         if (!file) { record[kind] = null; delete record.files[kind]; continue; }
         if (file.from) { record[kind] = file.from[kind]; record.files[kind] = file.from.files[kind]; continue; }
+        if (file.ref) { record[kind] = file.ref; record.files[kind] = facts[kind]; continue; }
         record[kind] = crypto.randomUUID(); record.files[kind] = facts[kind]; puts.push([file, record[kind]]);
       }
       await this.commit((tracks, stored) => { puts.forEach(([file, key]) => stored.put(file, key)); tracks.put(record); }, unused(before, next.id, record));
@@ -122,6 +126,94 @@
     },
     remove: track => api('tracks/' + track.id, undefined, 'DELETE')
   };
+  // ---------- Folders of this computer, read where they are ----------
+  // Needs the File System Access API (Chromium). Only the permission to look is remembered, music is never copied. Kept as [{ id, name, handle, seen: { path: stamp }, gone: [path] }].
+  const SKIP = /^([.$~]|system volume information$|node_modules$|appdata$|windows$|program files|programdata$)/i;
+  const disk = {
+    list: [], open: new Set(), asking: new Map(), busy: new Set(), eyes: new Map(), checked: 0,
+    get supported() { return typeof window.showDirectoryPicker === 'function' && home === browser; },
+    async keep() { const tx = (await browser.open()).transaction('files', 'readwrite'); tx.objectStore('files').put(this.list, 'folders'); await new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(new Error('This browser could not remember the folder.')); }); },
+    // The browser asks the listener again only when this follows a press.
+    async allowed(folder, ask) {
+      let state = await folder.handle.queryPermission({ mode: 'read' }).catch(() => 'denied');
+      if (state === 'prompt' && ask && navigator.userActivation?.isActive !== false) {
+        if (!this.asking.has(folder.id)) this.asking.set(folder.id, folder.handle.requestPermission({ mode: 'read' }).catch(() => 'prompt').finally(() => this.asking.delete(folder.id)));
+        state = await this.asking.get(folder.id); if (state === 'granted') setTimeout(() => this.index(folder).then(() => this.watch(folder)), 1500);
+      }
+      const on = state === 'granted', was = this.open.has(folder.id); on ? this.open.add(folder.id) : this.open.delete(folder.id); if (on !== was) tell('folders'); return on;
+    },
+    folderOf(key) { const id = key?.startsWith?.('dir:') && key.slice(4, key.indexOf('/')); return id ? this.list.find(f => f.id === id) || null : null; },
+    async file(key, ask) {
+      const folder = this.folderOf(key); if (!folder || !await this.allowed(folder, ask)) return null;
+      const parts = key.slice(key.indexOf('/') + 1).split('/'), name = parts.pop(); let at = folder.handle; for (const p of parts) at = await at.getDirectoryHandle(p);
+      return (await at.getFileHandle(name)).getFile();
+    },
+    async walk(handle, found, way = '', depth = 0) {
+      for await (const [name, entry] of handle.entries()) {
+        if (SKIP.test(name) || found.size >= 30000) continue; const path = way + name;
+        if (entry.kind === 'directory') { if (depth < 12) await this.walk(entry, found, path + '/', depth + 1); }
+        else if (match.familyOf(name)) { const file = await entry.getFile(); if (file.size) found.set(path, file); }
+      }
+    },
+    // Looks through a folder. Only files that are new or changed since the last look are opened.
+    async index(folder) {
+      if (!folder || this.busy.has(folder.id) || !this.list.includes(folder) || !await this.allowed(folder, false)) return null;
+      this.busy.add(folder.id); tell('folders');
+      try { return await importing(() => this.look(folder)); } catch (error) { console.error('A connected folder could not be read: ' + (error.name || 'error')); return null; } // an unplugged drive keeps its songs in the list
+      finally { this.busy.delete(folder.id); delete folder.total; delete folder.done; tell('folders'); }
+    },
+    async look(folder) {
+      const found = new Map(), front = `dir:${folder.id}/`, seen = folder.seen || {}, next = {}, lost = [], fresh = [], stamp = f => f.size + '/' + f.lastModified, report = { added: 0, updated: 0, removed: 0 }; await this.walk(folder.handle, found);
+      const known = new Map(); for (const t of lib.tracks) for (const k of MEDIA) if (t[k]?.startsWith?.(front)) known.set(t[k].slice(front.length), { t, k });
+      for (const [path, at] of known) if (!found.has(path)) lost.push({ path, ...at });
+      for (const [path, file] of found) {
+        if (seen[path] === stamp(file)) { next[path] = seen[path]; continue; } const here = known.get(path);
+        if (here) { // the same song with new content
+          const info = await tags.read(file, file.name).catch(() => ({})), old = addresses.get(front + path); addresses.delete(front + path); old?.then(u => u && setTimeout(() => URL.revokeObjectURL(u), 3000));
+          await write(here.t, { rights: here.t.rights, ...(info.duration && { duration: info.duration }) }, { [here.k]: { ref: front + path } }, { [here.k]: { name: file.name, size: file.size } }); report.updated++; next[path] = stamp(file); continue;
+        }
+        const moved = lost.findIndex(l => l.path.split('/').pop() === file.name && l.t.files[l.k]?.size === file.size);
+        if (moved >= 0) { const [{ t, k }] = lost.splice(moved, 1); await write(t, { rights: t.rights }, { [k]: { ref: front + path } }, { [k]: t.files[k] }); next[path] = stamp(file); continue; }
+        if (!folder.gone?.includes(path)) fresh.push([path, file]);
+      }
+      for (const { t, k } of lost) { if (MEDIA.some(m => m !== k && t[m])) await write(t, { rights: t.rights }, { [k]: null }, {}); else await erase(t); report.removed++; }
+      // Folder by folder, so a cover or lyrics file finds the songs next to it.
+      const dirOf = path => path.slice(0, path.lastIndexOf('/') + 1); fresh.sort((a, b) => dirOf(a[0]).localeCompare(dirOf(b[0])) || a[0].localeCompare(b[0]));
+      folder.total = fresh.length; folder.done = 0;
+      while (fresh.length && this.list.includes(folder)) {
+        let n = Math.min(40, fresh.length); while (n < fresh.length && dirOf(fresh[n][0]) === dirOf(fresh[n - 1][0])) n++;
+        const part = fresh.splice(0, n), out = await bring(part.map(p => p[1]), { refs: new Map(part.map(([path, file]) => [file, front + path])) }), failed = new Set(out.skipped.filter(e => /could not/.test(e.reason)).map(e => e.file));
+        report.added += out.added.length; for (const [path, file] of part) if (!failed.has(file)) next[path] = stamp(file);
+        folder.done += n; tell('folders');
+      }
+      if (!this.list.includes(folder)) return report;
+      folder.seen = next; folder.at = Date.now(); await this.keep(); if (report.updated || report.removed) changed(); return report;
+    },
+    // Newer browsers tell about changes at once. Elsewhere the folder is looked through again now and then.
+    async watch(folder) {
+      if (typeof FileSystemObserver !== 'function' || this.eyes.has(folder.id) || !this.list.includes(folder)) return; let wait = 0;
+      const eye = new FileSystemObserver(() => { clearTimeout(wait); wait = setTimeout(() => this.index(folder), 3000); }); this.eyes.set(folder.id, eye);
+      try { await eye.observe(folder.handle, { recursive: true }); } catch { this.eyes.delete(folder.id); }
+    },
+    async wake() { this.checked = Date.now(); for (const f of [...this.list]) if (await this.allowed(f, false)) { await this.index(f); await this.watch(f); } },
+    async add() {
+      if (!this.supported) throw new Error('This browser cannot connect a folder.');
+      let handle; try { handle = await window.showDirectoryPicker({ id: 'afterglow-music', mode: 'read', startIn: 'music' }); } catch (error) { if (error.name === 'AbortError') return null; throw new Error('This folder cannot be opened. Choose another one.'); }
+      for (const f of this.list) if (await f.handle.isSameEntry(handle).catch(() => false)) { f.handle = handle; await this.allowed(f, true); this.index(f); return f; }
+      const folder = { id: crypto.randomUUID().slice(0, 8), name: handle.name, handle, seen: {}, gone: [] }; this.list.push(folder);
+      try { await this.keep(); } catch (error) { this.list.pop(); throw error; }
+      this.open.add(folder.id); tell('folders'); this.index(folder).then(() => this.watch(folder)); return folder;
+    },
+    async drop(id) {
+      const folder = this.list.find(f => f.id === id), front = `dir:${id}/`; if (!folder) return; this.list = this.list.filter(f => f !== folder); this.eyes.get(id)?.disconnect(); this.eyes.delete(id); await this.keep();
+      await importing(async () => { for (const t of [...lib.tracks]) { const here = MEDIA.filter(k => t[k]?.startsWith?.(front)); if (!here.length) continue; if (MEDIA.some(k => t[k] && !here.includes(k))) await write(t, {}, Object.fromEntries(here.map(k => [k, null])), {}); else await erase(t); } });
+      changed(); tell('folders');
+    },
+    // A song the listener removed stays away, although its file is still there.
+    async leave(track) { let any = false; for (const k of MEDIA) { const f = this.folderOf(track[k]); if (f) { (f.gone ||= []).push(track[k].slice(track[k].indexOf('/') + 1)); any = true; } } if (any) await this.keep(); }
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && disk.list.length && Date.now() - disk.checked > (disk.list.every(f => disk.eyes.has(f.id)) ? 600000 : 30000)) disk.wake().catch(() => {}); });
+
   const stores = { browser, server };
   let home = browser;
   const storeOf = track => stores[track.store] || home;
@@ -134,7 +226,8 @@
     async url(track, kind) {
       const key = track?.[kind];
       if (!key) return null;
-      if (track.store === 'demo') return key;
+      if (track.store === 'cloud' || track.store === 'audius') return AG.providers?.address(track, kind) || null;
+      if (track.store === 'demo' || track.store === 'open') return key; // demos and openly licensed music have plain addresses
       if (storeOf(track) === server) return server.url(track, kind);
       if (!addresses.has(key)) addresses.set(key, browser.url(track, kind).then(url => { if (!url) addresses.delete(key); return url; }, () => { addresses.delete(key); return null; }));
       return addresses.get(key);
@@ -179,14 +272,25 @@
       const track = lib.tracks.find(t => t.id === id);
       if (!track) return;
       if (track.store === 'demo') { await saveDemo(track, { hidden: true }, {}); return; }
-      await writing(async () => {
-        await storeOf(track).remove(track);
-        lib.tracks.splice(lib.tracks.indexOf(track), 1);
-        forget(PARTS.map(k => track[k]), id);
-        for (const key of ['lines', 'performer', 'bg']) try { localStorage.removeItem('ag:' + key + id); } catch { /* nothing kept */ }
-      });
+      await disk.leave(track); await erase(track);
       changed();
     },
+
+    // Folders of this computer the listener connected, in the browser store: see `disk`. The event `folders` tells about them.
+    disk: {
+      get supported() { return disk.supported; }, add: () => disk.add(), remove: id => disk.drop(id),
+      list: () => disk.list.map(f => ({ id: f.id, name: f.name, allowed: disk.open.has(f.id), busy: disk.busy.has(f.id), done: f.done || 0, total: f.total || 0, checked: f.at || null, songs: lib.tracks.filter(t => MEDIA.some(k => t[k]?.startsWith?.(`dir:${f.id}/`))).length })),
+      // Call after a press: the browser asks the listener.
+      async allow(id) { let all = true; for (const f of disk.list) if (!id || f.id === id) all = await disk.allowed(f, true) && all; return all; },
+      async look() { const out = { added: 0, updated: 0, removed: 0 }; for (const f of [...disk.list]) { const r = await disk.index(f); for (const k in out) out[k] += r?.[k] || 0; } return out; },
+      of: track => { const f = disk.folderOf(track?.audio) || disk.folderOf(track?.video); return f && { id: f.id, name: f.name, allowed: disk.open.has(f.id) }; }
+    },
+    // A link to a sound file of the listener's own, played from where it is.
+    async addLink(address, facts) {
+      if (home !== browser) throw new Error('Add links in the listening app.'); const key = 'web:' + address, had = lib.tracks.find(t => t.audio === key); if (had) return had;
+      const saved = await write(null, pick(facts, FIELDS), { audio: { ref: key } }, { audio: { name: facts.title, size: 0 } }); changed(); return saved;
+    },
+    touch: () => changed(),
 
     importFiles: (files, options = {}) => importing(() => bring([...files], options)),
 
@@ -221,6 +325,7 @@
   };
   function needServer() { if (lib.mode !== 'server') throw new Error('Start Afterglow with Start-Afterglow.bat to use folders.'); }
 
+  const tell = name => { for (const fn of [...handlers[name] || []]) try { fn(); } catch (error) { console.error(error); } };
   let timer = 0;
   function changed() { clearTimeout(timer); timer = 0; for (const fn of [...handlers.change || []]) try { fn(); } catch (error) { console.error(error); } }
   const soon = () => { timer ||= setTimeout(changed, 300); };
@@ -242,6 +347,12 @@
     const saved = shape(await store.save(next, files, facts, step), name);
     if (live) { Object.assign(live, saved); forget(before, live.id); return live; }
     lib.tracks.push(saved); sort(); return saved;
+  });
+  const erase = track => writing(async () => {
+    await storeOf(track).remove(track);
+    const at = lib.tracks.indexOf(track); if (at >= 0) lib.tracks.splice(at, 1);
+    forget(PARTS.map(k => track[k]), track.id);
+    for (const key of ['lines', 'performer', 'bg']) try { localStorage.removeItem('ag:' + key + track.id); } catch { /* nothing kept */ }
   });
   const patch = (track, data) => lib.tracks.includes(track) ? write(track, data, {}, {}).then(soon, () => {}) : null;
 
@@ -265,6 +376,7 @@
 
   // Work that can wait: missing length, cover and colours, then the timing between song and video.
   function settle(track, timing = true) {
+    if (track.store === 'server' && home !== server) return; // only the owner changes that library
     if (timing && track.audio && track.video && !track.aligned) background(async () => {
       const { offset, confidence } = await align(track).catch(() => ({ offset: 0, confidence: 0 }));
       if (!track.aligned) await patch(track, { aligned: true, ...(confidence >= 0.5 && { videoOffset: offset }) });
@@ -285,33 +397,33 @@
   }
 
   // ---------- Importing ----------
-  async function bring(files, { artist, onItem, onProgress } = {}) {
+  async function bring(files, { artist, onItem, onProgress, refs } = {}) { // refs: files that stay where they are, Map(file => key)
     const out = { added: [], updated: [], duplicates: [], skipped: [], unmatched: [] }, items = [];
     const tell = (item, state, track = null, reason = '', kind = item.kind) => {
       const entry = { file: item.file, name: item.name, kind, state, track, reason };
       out[state === 'duplicate' ? 'duplicates' : state].push(entry); onProgress?.(entry, 1); onItem?.(entry);
     };
     for (const file of files) {
-      const path = file.webkitRelativePath || '', item = { file, name: file.name, dir: path.slice(0, path.lastIndexOf('/') + 1), size: file.size, artist };
+      const ref = refs?.get(file), path = ref || file.webkitRelativePath || '', item = { file, name: file.name, dir: path.slice(0, path.lastIndexOf('/') + 1), size: file.size, artist, ref: ref && ['audio', 'video'].includes(match.familyOf(file.name)) ? ref : null };
       if (!match.familyOf(file.name)) { tell(item, 'skipped', null, 'Afterglow cannot play this kind of file.'); continue; }
       if (!file.size) { tell(item, 'skipped', null, 'This file is empty.'); continue; }
       onProgress?.({ file, name: file.name }, 0.05);
       try {
         item.tags = await tags.read(file, file.name);
         if (item.tags.cover) item.cover = coverFile(item.tags.cover), item.tags = { ...item.tags, cover: null, hasCover: true };
-        item.kind = match.kind(item); item.hash = await tags.hash(file);
+        item.kind = match.kind(item); item.hash = item.ref || await tags.hash(file); // reading every file of a whole folder would take too long
       } catch { tell(item, 'skipped', null, 'This file could not be read.'); continue; }
       onProgress?.({ file, name: file.name }, 0.3);
       items.push(item);
     }
     await identify(new Set(items.map(i => i.size)));
-    const { changes, results } = match.plan(items, { tracks: lib.tracks, wanted: catalog.wanted });
+    const { changes, results } = match.plan(items, { tracks: lib.tracks.filter(t => t.store !== 'server' || home === server), wanted: catalog.wanted });
     const live = new Map(), failed = new Map(), placed = new Map();
     for (const c of changes) {
       const files = {}, facts = {}, data = { ...c.fill };
       for (const k in c.put) {
         const item = c.put[k], at = placed.get(item.hash + k);
-        files[k] = at ? { from: at } : item.file; facts[k] = { name: item.name, size: item.size, hash: item.hash };
+        files[k] = at ? { from: at } : item.ref ? { ref: item.ref } : item.file; facts[k] = { name: item.name, size: item.size, ...(!item.ref && { hash: item.hash }) };
       }
       if (c.from.profile) files.profile = { from: live.get(c.from.profile) || c.from.profile };
       if (c.cover) { files.art = c.cover.cover; facts.art = { name: files.art.name, size: files.art.size, hash: await tags.hash(files.art), embedded: true }; }
@@ -347,7 +459,7 @@
   }
   const within = (n, low, high) => Math.min(high, Math.max(low, n));
   async function colors(address) {
-    const img = new Image(); img.src = address;
+    const img = new Image(); if (/^https?:/.test(address)) img.crossOrigin = 'anonymous'; img.src = address;
     let pixels;
     try {
       await img.decode();
@@ -420,17 +532,27 @@
     const kept = fresh.map(t => { const live = known.get(t.id); return live ? Object.assign(live, t) : t; });
     lib.tracks = [...kept, ...lib.tracks.filter(t => t.store !== 'server')]; sort();
   }
+  // The server looks at its folders by itself. An open page asks for one number now and then, and for the library only when that number changed.
+  function follow(version) {
+    if (version == null) return; let last = Date.now(), busy = false;
+    const look = async () => {
+      if (document.hidden || busy || Date.now() - last < 15000) return; busy = true; last = Date.now();
+      try { const now = (await api('version')).version; if (now !== version) { await reload(); version = now; changed(); } } catch { /* asked again later */ } finally { busy = false; }
+    };
+    setInterval(look, 60000); document.addEventListener('visibilitychange', look);
+  }
   async function start() {
     const hidden = setting('hiddenDemos', []);
     lib.tracks = catalog.demos.map(t => ({ ...blank(), ...t, hidden: hidden.includes(t.id), lines: setting('lines' + t.id, null) }));
     if (!catalog.guest && location.protocol.startsWith('http') && ['127.0.0.1', 'localhost'].includes(location.hostname)) {
       const answer = await fetch('api/library', { headers: { 'X-Afterglow': '1' }, cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
-      if (answer?.app === 'afterglow') { lib.mode = 'server'; home = server; lib.tracks.push(...answer.tracks.map(t => shape(t, 'server'))); }
+      if (answer?.app === 'afterglow') { lib.mode = 'server'; follow(answer.version); if (catalog.manage) home = server; /* what a listener adds stays in their browser */ lib.tracks.push(...answer.tracks.map(t => shape(t, 'server'))); }
     }
     let problem = null;
     try { lib.tracks.push(...await browser.load()); } catch (error) { problem = error; }
     sort();
     if (problem && lib.mode === 'browser') throw problem;
+    if (disk.list.length) setTimeout(() => disk.wake().catch(() => {}), 3000);
     setTimeout(() => { for (const t of [...lib.tracks]) if (t.store !== 'demo' && (!t.duration || (t.art && !t.colors))) settle(t, false); }, 2500);
     return lib.tracks;
   }

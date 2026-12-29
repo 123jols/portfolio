@@ -106,7 +106,7 @@ void main(){
   const S = { k: 0, t: 20, e: 0, bass: 0, mid: 0, dim: 0, px: 0, py: 0 }, aim = { x: 0, y: 0 };
   const front = () => body.classList.contains('full') && !scr.classList.contains('locked');
   const seen = () => !document.hidden && !covered;
-  const amount = () => clamp(M.get('amount'));
+  const amount = () => clamp(M.get('amount')), liveOn = () => !!JOS.live && JOS.live.tone != null; // then Live Lyrics decides how dark the desktop is
 
   function wants() { // the numbers of the scene at the chosen strength
     const id = scene(), s = { ...BASE, ...(SCENES[id] ? SCENES[id]() : {}) }, a = amount(), g = id === 'gentle' ? a : .55 + .45 * a; if (id === 'gentle' && picture().silk) { s.form = 1; s.lit = .8; s.expo = .84; s.glow = .05; s.key = mix([1, .74, .66], hex(M.track.tint), .18); s.vig = .3; }
@@ -122,7 +122,7 @@ void main(){
     el = make('div', 'lv'); el.setAttribute('aria-hidden', 'true'); wallEl.after(el); P = null; k = 0; S.k = 0; step = weak() ? 1 : 0; plain = false; scr.addEventListener('pointermove', point, { passive: true }); addEventListener('resize', fit);
   }
   function unmount() {
-    if (!el) return; cancelAnimationFrame(raf); raf = 0; clearTimeout(revive); revive = 0; pic && pic.kill(); pic = null; busy = null; dropFilm(); el.remove(); el = grain = null; k = 0; scr.classList.remove('lv-dark'); scr.removeEventListener('pointermove', point); removeEventListener('resize', fit); tell();
+    if (!el) return; cancelAnimationFrame(raf); raf = 0; clearTimeout(revive); revive = 0; pic && pic.kill(); pic = null; busy = null; dropFilm(); el.remove(); el = grain = null; k = 0; if (!liveOn()) scr.classList.remove('lv-dark'); scr.removeEventListener('pointermove', point); removeEventListener('resize', fit); tell();
   }
   const point = e => { if (e.pointerType === 'touch') return; const r = scr.getBoundingClientRect(); aim.x = (e.clientX - r.left) / r.width - .5; aim.y = (e.clientY - r.top) / r.height - .5; };
   const fit = () => { if (pic) { pic.size(step > 1 ? .7 : 1); redraw(); } };
@@ -195,13 +195,13 @@ void main(){
     if (!play && !el) return; if (!el) mount();
     to = play ? 1 : 0; rate = play ? 2.4 : !want || !front() ? .7 : 3; if (still()) rate = Math.min(rate, .8); cover();
     if (!play && !seen()) return unmount(); // nobody can see it leave
-    if (play) { const id = scene(); show(); simple(); grit(); id === 'cinema' ? takeFilm() : dropFilm(); if (scr.classList.contains('lv-dark') !== !!TONE[id]) { scr.classList.toggle('lv-dark', !!TONE[id]); JOS.emit('look'); } }
+    if (play) { const id = scene(); show(); simple(); grit(); id === 'cinema' ? takeFilm() : dropFilm(); if (!liveOn() && scr.classList.contains('lv-dark') !== !!TONE[id]) { scr.classList.toggle('lv-dark', !!TONE[id]); JOS.emit('look'); } }
     redraw(); tell();
   }
   const again = () => { clearTimeout(again.t); again.t = setTimeout(update, 30); };
   ['music', 'musicset', 'look', 'musicscreen'].forEach(n => JOS.on(n, again)); JOS.on('wins', () => el && setTimeout(cover, 380)); JOS.on('musictime', () => el && cover());
   const flags = new MutationObserver(again); flags.observe(body, { attributes: true, attributeFilter: ['class'] }); flags.observe(scr, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
   // tone: brightness behind the text while a scene decides it, else null
-  JOS.living = { get tone() { return el && to ? TONE[scene()] ?? null : null; }, get state() { return { on: !!el, k, scene: scene(), step, plain, covered, film: !!(film && film.on), running: !!raf }; } };
+  JOS.living = { get dark() { return !!(el && to && TONE[scene()]); }, get tone() { return el && to ? TONE[scene()] ?? null : null; }, get state() { return { on: !!el, k, scene: scene(), step, plain, covered, film: !!(film && film.on), running: !!raf }; } };
   update();
 })();

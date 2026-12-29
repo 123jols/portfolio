@@ -241,7 +241,7 @@
   }
 
   function sync() {
-    const want = M.on && M.get('effects') && M.get('lyrics') && M.get('style') !== 'mini';
+    const want = M.on && !M.live && M.get('effects') && M.get('lyrics') && M.get('style') !== 'mini';
     if (want) { clearTimeout(back); back = null; if (!stage) stage = mount(); stage.check(); poke(); wake(); }
     else if (stage && !back) { stage.el.classList.remove('in'); back = setTimeout(() => { stage && stage.off(); stage = back = null; }, 700); }
   }

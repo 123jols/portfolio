@@ -1,5 +1,6 @@
 // The Afterglow window: the full music app inside Joelito OS. It plays through JOS.music and holds no sound of its own.
 // Standard is the window, compact is the same window made small, full screen is a layer over the whole OS (over the app on a phone).
+// Now Playing (scene) is the same in the window, on the whole screen and on a phone: artwork, words over the living background, queue and related songs.
 (() => {
   const { $, $$, esc, apps, wm, I } = JOS, M = JOS.music, time = M.clock, phone = JOS.isPhone;
   const line = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -12,9 +13,10 @@
     heart: line('<path d="M12 19.500C7 16 4 13 4 9.400A4.300 4.300 0 0 1 8.300 5c1.500 0 2.900.8 3.700 2.100C12.800 5.800 14.200 5 15.700 5A4.300 4.300 0 0 1 20 9.400c0 3.600-3 6.600-8 10.100z"/>'),
     queue: line('<path d="M4 6.500h16M4 12h9.500M4 17.500h7.500"/><path d="M16.500 11.800v6l4.500-3z" fill="currentColor"/>'), lyrics: line('<path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v9a1.500 1.500 0 0 1-1.500 1.500H11l-4 3v-3H5.500A1.500 1.500 0 0 1 4 15.500v-9A1.500 1.500 0 0 1 5.500 5zM8 9.300h8M8 12.700h5"/>'),
     wave: line('<path d="M4 10.500v3M8 7v10M12 9.500v5M16 5v14M20 10v4"/>'),
+    themes: line('<rect x="3.500" y="5" width="11" height="14" rx="2.500"/><path d="m17.200 6.700 2.300.7a1.500 1.500 0 0 1 1 1.900l-2.500 7.900"/>'), read: line('<path d="M4 6.500h9M4 12h16M4 17.500h12"/>'), up: line('<path d="m6 14.500 6-6 6 6"/>'),
     more: line('<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.600"/>'), down: line('<path d="m6 9.500 6 6 6-6"/>'), grip: line('<path d="M6 9.500h12M6 14.500h12"/>'),
     songs: line('<path d="M9 17.500V6l10-1.500V16"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>'), artists: line('<circle cx="12" cy="8.500" r="3.700"/><path d="M4.800 19.500c.8-3.600 3.700-5.300 7.200-5.300s6.400 1.700 7.200 5.300"/>'),
-    albums: line('<circle cx="12" cy="12" r="7.700"/><circle cx="12" cy="12" r="2.200"/>'), videos: line('<rect x="3.500" y="6" width="17" height="12" rx="2"/><path d="m10.300 9.500 4.400 2.500-4.400 2.500z" fill="currentColor"/>'),
+    albums: line('<circle cx="12" cy="12" r="7.700"/><circle cx="12" cy="12" r="2.200"/>'),
     recent: line('<circle cx="12" cy="12" r="7.500"/><path d="M12 7.800V12l2.800 1.800"/>'), lists: line('<rect x="4.500" y="8.500" width="15" height="11" rx="2"/><path d="M7 5.500h10"/>'), gear: line('<path d="M4 8h9M17.500 8H20M4 16h2.500M11 16h9"/><circle cx="15.200" cy="8" r="2.200"/><circle cx="8.800" cy="16" r="2.200"/>')
   };
 
@@ -47,8 +49,17 @@
   // The picture changes with a fade, and only when it is another picture.
   const swap = (box, t) => { const key = t.id + (t.cover || ''); if (box._k === key) return; box._k = key; const old = [...box.children]; box.insertAdjacentHTML('beforeend', art(t, false)); const end = () => old.forEach(o => o.remove()); JOS.calm() || !old.length ? end() : box.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600 }).finished.then(end, end); };
   const groups = (key, of = M.tracks) => { const m = new Map(); of.forEach(t => { const k = key(t); if (k) m.has(k) ? m.get(k).push(t) : m.set(k, [t]); }); return [...m]; };
-  const own = () => M.tracks.filter(t => t.store !== 'demo'), videos = () => M.tracks.filter(t => t.video), count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  const COLL = { library: () => M.tracks, own, likes: () => M.likes, recent: () => M.recent, videos, playlist: id => (M.playlist(id) || { tracks: [] }).tracks, artist: n => M.tracks.filter(t => t.artist === n), album: n => M.tracks.filter(t => t.album === n) };
+  const own = () => M.tracks.filter(M.own), count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const all = () => [...M.tracks, ...M.open], woven = {};
+  // The songs of a mood, one album after the other in turns, so an artist never plays twice in a row. Each mood begins somewhere else.
+  function weave(k) {
+    if (woven[k] && woven[k].of === M.open) return woven[k]; const by = groups(t => t.album || t.artist, M.open.filter(t => t.moods.includes(k))).map(x => [...x[1]]), from = MOODS.findIndex(m => m[0] === k) * 5 % (by.length || 1), turn = [...by.slice(from), ...by.slice(0, from)], l = [];
+    while (turn.some(x => x.length)) turn.forEach(x => x.length && l.push(x.shift())); l.of = M.open; return woven[k] = l;
+  }
+  const COLL = { library: () => M.tracks, own, likes: () => M.likes, recent: () => M.recent, playlist: id => (M.playlist(id) || { tracks: [] }).tracks, artist: n => all().filter(t => t.artist === n), album: n => all().filter(t => t.album === n), open: () => M.open, mood: weave };
+  const MOODS = [['night', 'Late night'], ['drive', 'Night drive'], ['golden', 'Golden hour'], ['focus', 'Focus'], ['heart', 'Close to the heart'], ['energy', 'Energy']];
+  // Who made it and under which licence it is shared. Creative Commons asks for this wherever a song is offered.
+  const credit = l => { const m = new Map(); l.filter(t => t.licence).forEach(t => m.set(t.artist + t.licence.name, t)); return m.size ? `<p class="agby">${[...m.values()].map(t => `<a href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.artist)}</a>, <a href="${esc(t.licence.url)}" target="_blank" rel="license noopener">${esc(t.licence.name)}</a>`).join('. ')}.</p>` : ''; };
   const coll = key => { const [k, v] = key.split(/:(.*)/s); return COLL[k] ? COLL[k](v) : []; }, plays = l => M.on && l.length === M.queue.length && l.includes(M.track) && l.every(t => M.queue.includes(t));
   const pp = '<button class="pp" data-k="toggle"></button>';
   const DECK = `<div class="tp"><button data-k="shuffle" aria-label="Shuffle" title="Shuffle">${G.shuffle}</button><button data-k="prev" aria-label="Previous song">${I.ui.prev}</button>${pp}<button data-k="next" aria-label="Next song">${I.ui.skip}</button><button data-k="repeat">${G.repeat}<i>1</i></button></div>
@@ -83,30 +94,30 @@
     return () => { gone = true; typeof off === 'function' && off(); el.textContent = ''; };
   }
 
-  const PLACES = [['home', 'Home', I.ui.home], ['search', 'Search', I.ui.search], ['library', 'Songs', G.songs, 'Library'], ['artists', 'Artists', G.artists], ['albums', 'Albums', G.albums], ['videos', 'Music videos', G.videos], ['likes', 'Favorites', G.heart], ['recent', 'Recently played', G.recent], ['playlists', 'Playlists', G.lists]];
+  const PLACES = [['home', 'Home', I.ui.home], ['search', 'Search', I.ui.search], ['open', 'Full songs', I.ui.play], ['library', 'Songs', G.songs, 'Library'], ['artists', 'Artists', G.artists], ['albums', 'Albums', G.albums], ['likes', 'Favorites', G.heart], ['recent', 'Recently played', G.recent], ['playlists', 'Playlists', G.lists]];
   const STANDALONE = 'https://123jols.github.io/afterglow/', COMPACT = { w: 340, h: 240 };
 
   apps.afterglow = {
     name: 'Afterglow', w: 1080, h: 690,
     menu: w => [{ label: 'Play or pause', key: 'Space', run: () => M.toggle() }, { label: 'Next song', key: 'N', run: () => M.next() }, { label: 'Previous song', key: 'P', run: () => M.prev() }, '-',
       { label: 'Compact player', run: () => w._size('compact'), on: w.classList.contains('mini') }, { label: 'Standard player', run: () => w._size('standard'), on: !w.classList.contains('mini') }, { label: 'Full screen player', key: 'F', run: () => w._stage(true) }, '-',
-      { label: 'Lyrics', key: 'L', run: () => w._go('lyrics') }, { label: 'Queue', key: 'Q', run: () => w._go('queue') }, { label: 'Add your own music', run: () => w._add() }, '-',
+      { label: 'Now Playing', key: 'L', run: () => w._go('now') }, { label: 'Queue', key: 'Q', run: () => w._go('queue') }, { label: 'Add your own music', run: () => w._add() }, '-',
       { label: 'Open the standalone Afterglow', run: () => window.open(STANDALONE, '_blank', 'noopener') }, { label: 'About this project', act: 'proj:afterglow' }],
     state: w => ({ view: w._at(), track: M.track && M.track.store === 'demo' ? M.track.id : undefined }),
     init(b, w) {
       b.innerHTML = `<div class="ag"><nav class="agn" aria-label="Afterglow"></nav><section class="agv" tabindex="-1" aria-label="Afterglow"></section>
-        <footer class="agp" aria-label="Player"><div class="agi"><button class="agc" data-k="open" aria-label="Open the full screen player"><span data-art></span></button><div class="agt"><b data-title></b><small data-artist></small></div>${HEART}</div><div class="agd">${DECK}</div>
+        <footer class="agp" aria-label="Player"><div class="agi"><button class="agc" data-k="open" aria-label="Open Now Playing"><span data-art></span></button><div class="agt"><b data-title></b><small data-artist></small></div>${HEART}</div><div class="agw2"><button class="switch" role="switch" data-k="desk" aria-label="Lyrics on Desktop"></button><span>Lyrics on Desktop</span></div><div class="agd">${DECK}</div>
           <div class="age"><button data-k="lyrics" aria-label="Lyrics" title="Lyrics">${G.lyrics}</button><button data-k="queue" aria-label="Queue" title="Queue">${G.queue}</button>${VOL}<button data-k="compact"></button><button data-k="full" aria-label="Full screen player" title="Full screen">${G.full}</button></div><button class="agnext" data-k="next" aria-label="Next song">${I.ui.skip}</button></footer>
-        <div class="drop" aria-hidden="true">Drop your music here</div><input type="file" multiple hidden accept="audio/*,video/*,image/*,.lrc,.mp3,.m4a,.flac,.ogg,.opus,.wav,.mp4,.webm,.mov"><input type="file" hidden accept=".lrc,.txt"></div>`;
+        <div class="drop" aria-hidden="true">Drop your music here</div><input type="file" multiple hidden accept="audio/*,image/*,.lrc,.mp3,.m4a,.flac,.ogg,.opus,.wav"><input type="file" hidden accept=".lrc,.txt"></div>`;
       const ag = $('.ag', b), nav = $('.agn', b), view = $('.agv', b), [files, lrc] = $$('[type=file]', b), ctl = deck(ag);
-      let loc = { v: 'home' }, past = [], lists = [], stg = null, offLyr = null, wanted = null, hero = null, shown = true, asked = 0;
-      const at = () => loc.v + (loc.id != null ? ':' + loc.id : '');
+      let loc = { v: 'home' }, past = [], lists = [], stg = null, offLyr = null, wanted = null, hero = null, sc = null, shown = true, asked = 0;
+      const pools = {}, at = () => loc.v + (loc.id != null ? ':' + loc.id : ''); // pools: songs listed in Now Playing, by name
 
       // ---------- pieces of a view ----------
-      const rows = (l, opt = {}) => { const n = lists.push(l) - 1; return `<ol class="agr${opt.cls ? ' ' + opt.cls : ''}">${l.map((t, i) => `<li data-id="${esc(t.id)}"><button class="agrow" data-t="${n}:${i}"><span class="ra">${art(t)}<u aria-hidden="true"><i></i><i></i><i></i></u></span><span class="rt"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span><span class="rl">${esc(t.album || '')}</span><time>${t.len ? time(t.len) : ''}</time></button>${opt.tail ? opt.tail(t, i) : `<button class="hrt" data-like="${esc(t.id)}" aria-pressed="${M.liked(t)}" aria-label="Favorite ${esc(t.title)}">${G.heart}</button><button class="rm" data-more="${esc(t.id)}" aria-label="More for ${esc(t.title)}">${G.more}</button>`}</li>`).join('')}</ol>`; };
+      const rows = (l, opt = {}) => { const n = opt.pool || lists.push(l) - 1; if (opt.pool) pools[n] = l; return `<ol class="agr${opt.cls ? ' ' + opt.cls : ''}">${l.map((t, i) => `<li data-id="${esc(t.id)}"><button class="agrow" data-t="${n}:${i}"><span class="ra">${art(t)}<u aria-hidden="true"><i></i><i></i><i></i></u></span><span class="rt"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span><span class="rl">${esc(t.album || '')}</span><time>${t.len ? time(t.len) : ''}</time></button>${opt.tail ? opt.tail(t, i) : `<button class="hrt" data-like="${esc(t.id)}" aria-pressed="${M.liked(t)}" aria-label="Favorite ${esc(t.title)}">${G.heart}</button><button class="rm" data-more="${esc(t.id)}" aria-label="More for ${esc(t.title)}">${G.more}</button>`}</li>`).join('')}</ol>`; };
       const tile = (go, pic, name, sub, cls = '', all) => `<li class="${cls}"><button data-go="${esc(go)}"><span class="ta">${pic}</span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>${all ? `<button class="tpl" data-all="${esc(all)}" data-n="${esc(name)}">${I.ui.play}</button>` : ''}</li>`;
       const tiles = (l, cls = '') => `<ul class="agg ${cls}">${l.join('')}</ul>`;
-      const mosaic = l => new Set(l.map(t => t.cover)).size > 3 ? `<span class="mos">${l.slice(0, 4).map(t => art(t)).join('')}</span>` : art(l[0]);
+      const mosaic = l => { const four = [...new Map(l.map(t => [t.cover, t])).values()].slice(0, 4); return four.length > 3 ? `<span class="mos">${four.map(t => art(t)).join('')}</span>` : art(l[0]); };
       const pl = l => l.map(p => tile('playlist:' + p.id, cover(p.cover), p.name, count(p.tracks.length, 'song'), '', 'playlist:' + p.id)), people = l => l.map(([n, t]) => tile('artist:' + n, art(t[0]), n, count(t.length, 'song'), 'who')), records = l => l.map(([n, t]) => tile('album:' + n, mosaic(t), n, new Set(t.map(x => x.artist)).size > 1 ? 'Various artists' : t[0].artist, '', 'album:' + n));
       const sec = (h, body, more) => `<section><header><h4>${h}</h4>${more || ''}</header>${body}</section>`, link = (go, t) => `<button class="agl" data-go="${esc(go)}">${t}</button>`;
       const playAll = (key, name) => `<button class="btn main" data-all="${esc(key)}" data-n="${esc(name)}" data-words></button>`, addBtn = `<button class="btn" data-k="add">${G.add}Add music</button>`;
@@ -115,29 +126,34 @@
       const page = (title, acts, body, note = '') => `<header class="agh"><div><h3>${title}</h3>${note ? `<p>${note}</p>` : ''}</div><div class="acts">${acts}</div></header>${body}`;
       const detail = (pic, title, sub, key, l, cls = '') => l.length ? `${back()}<header class="agh one ${cls}"><span class="ta">${pic}</span><div><h3>${esc(title)}</h3><p>${sub}</p><div class="acts">${playAll(key, title)}</div></div></header>${rows(l)}` : none(G.songs, 'This is not here any more.', `<button class="btn" data-go="home">Home</button>`);
       const long = l => { const s = l.reduce((n, t) => n + (t.len || 0), 0); return `${count(l.length, 'song')}${s ? `, ${s < 90 ? Math.round(s) + ' seconds' : count(Math.round(s / 60), 'minute')}` : ''}`; };
-      const heroOf = t => `<div class="hero" data-hero="${esc(t.id + (t.cover || ''))}">${art(t, false)}<div><h3>${esc(t.title)}</h3><p>${esc(t.artist)}</p><div class="acts"><button class="btn main" data-now></button><button class="btn" data-k="full">${G.full}Full screen</button></div></div></div>`;
+      const heroOf = t => `<div class="hero" data-hero="${esc(t.id + (t.cover || ''))}">${art(t, false)}<div><h3>${esc(t.title)}</h3><p>${esc(t.artist)}</p><div class="acts"><button class="btn main" data-now></button></div></div></div>`;
+
+      const queued = pool => { const real = AG.player.queue.length > 0; return rows(M.queue, real ? { pool, cls: 'move', tail: (t, i) => `<button class="rm" data-rm="${i}" aria-label="Remove ${esc(t.title)} from the queue">${I.ui.close}</button><button class="grip" data-grip="${i}" aria-label="Move ${esc(t.title)}. Arrow keys change its place.">${G.grip}</button>` } : { pool }); };
+      // Songs that play here and share the artist, the kind or the mood, never more than two by one artist.
+      const near = t => { const n = {}, p = x => (x.artist === t.artist ? 3 : 0) + (x.album && x.album === t.album ? 1 : 0) + (t.genre && x.genre === t.genre ? 2 : 0) + (t.moods || []).filter(m => (x.moods || []).includes(m)).length + (x.store === t.store ? .5 : 0); return all().filter(x => x !== t && p(x)).map((x, i) => [p(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(r => r[2]).filter(x => (n[x.artist] = (n[x.artist] || 0) + 1) < 3).slice(0, 12); };
 
       const VIEW = {
         home: () => { const r = M.recent.slice(0, 6), mine = own(); hero = M.track; return `${heroOf(M.track)}
           ${M.playlists.length ? `<section class="lead2"><header><h3>Music I <em>build things to.</em></h3></header>${tiles(pl(M.playlists), 'six')}</section>` : ''}
           ${mine.length ? sec('Your music', rows(mine.slice(0, 5)), link('library', 'See all')) : ''}${sec('Songs', rows(M.tracks.filter(t => t.store === 'demo').slice(0, 6)), addBtn)}
+          ${M.open.length ? sec('Full songs to play now', tiles(MOODS.map(([k, n]) => [n, coll('mood:' + k), k]).filter(m => m[1].length > 3).map(([n, l, k]) => tile('mood:' + k, mosaic(l), n, count(l.length, 'song'), '', 'mood:' + k)), 'six'), link('open', 'See all')) : ''}
           ${r.length > 1 ? sec('Recently played', tiles(r.map(t => `<li><button data-play="${esc(t.id)}"><span class="ta">${art(t)}</span><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></button></li>`), 'six'), link('recent', 'See all')) : ''}
           <p class="agf"><a class="lnk" href="${STANDALONE}" target="_blank" rel="noopener">Open the standalone Afterglow<span class="sr"> (opens in a new tab)</span></a></p>`; },
-        search: () => `<div class="ags"><label class="find">${I.ui.search}<input type="search" placeholder="Songs, artists, albums" aria-label="Search music" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(loc.id || '')}"></label></div><div data-local></div><div data-far aria-live="polite"></div>`,
-        library: () => { const mine = own(), more = `<ul class="agm">${PLACES.slice(3).map(([k, n, i]) => `<li><button data-go="${k}">${i}<span>${n}</span>${I.ui.next}</button></li>`).join('')}<li><button data-go="settings">${G.gear}<span>Settings</span>${I.ui.next}</button></li></ul>`;
+        search: () => `<div class="ags"><label class="find">${I.ui.search}<input type="search" placeholder="Songs, artists, albums" aria-label="Search music" autocomplete="off" spellcheck="false" enterkeyhint="search" value="${esc(loc.id || '')}"></label><div class="agsug" data-sug></div></div><div data-local></div><div data-far aria-live="polite"></div>`,
+        library: () => { const mine = own(), more = `<ul class="agm">${PLACES.filter(p => !/^(home|search|library)$/.test(p[0])).map(([k, n, i]) => `<li><button data-go="${k}">${i}<span>${n}</span>${I.ui.next}</button></li>`).join('')}<li><button data-go="settings">${G.gear}<span>Settings</span>${I.ui.next}</button></li></ul>`;
           return page('Songs', playAll('library', 'all songs') + addBtn, `${more}${mine.length ? sec('Your music', rows(mine)) + sec('From Joelito', rows(M.tracks.filter(t => t.store === 'demo'))) : rows(M.tracks)}`, 'Music you add stays in this browser.'); },
         artists: () => page('Artists', '', tiles(people(groups(t => t.artist)))), albums: () => page('Albums', '', groups(t => t.album).length ? tiles(records(groups(t => t.album))) : none(G.albums, 'No albums yet.')),
-        videos: () => { const l = videos(), n = lists.push(l) - 1; return page('Music videos', '', l.length ? tiles(l.map((t, i) => `<li><button data-v="${n}:${i}"><span class="ta">${art(t)}<i class="tv">${I.ui.play}</i></span><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></button></li>`), 'wide big') : none(G.videos, 'No music videos here yet.')); },
-        likes: () => page('Favorites', M.likes.length ? playAll('likes', 'Favorites') : '', M.likes.length ? rows(M.likes) : none(G.heart, 'Songs you mark with a heart are kept here.')),
+        likes: () => page('Favorites', M.likes.length ? playAll('likes', 'Favorites') : '', (M.likes.length ? rows(M.likes) : none(G.heart, 'Songs you mark with a heart are kept here.')) + '<div data-saved></div>'),
         recent: () => page('Recently played', M.recent.length ? '<button class="btn" data-k="forget">Forget history</button>' : '', M.recent.length ? rows(M.recent) : none(G.recent, 'Nothing played yet.')),
         playlists: () => page('Playlists', '', tiles(pl(M.playlists), 'big')),
         playlist: id => { const p = M.playlist(id); return p ? detail(cover(p.cover), p.name, `${p.note ? esc(p.note) + ' ' : ''}${long(p.tracks)}`, 'playlist:' + id, p.tracks) : detail('', '', '', '', []); },
         artist: n => { const l = coll('artist:' + n); return l.length ? detail(art(l[0], false), n, long(l), 'artist:' + n, l, 'who') + `<p class="agf">${link('search:' + n, `Find more by ${esc(n)}`)}</p>` : detail('', '', '', '', []); },
-        album: n => { const l = coll('album:' + n); return l.length ? detail(mosaic(l), n, [new Set(l.map(t => t.artist)).size > 1 ? 'Various artists' : esc(l[0].artist), l[0].year, long(l)].filter(Boolean).join(', '), 'album:' + n, l) : detail('', '', '', '', []); },
+        album: n => { const l = coll('album:' + n); return l.length ? detail(mosaic(l), n, [new Set(l.map(t => t.artist)).size > 1 ? 'Various artists' : esc(l[0].artist), l[0].year, long(l)].filter(Boolean).join(', '), 'album:' + n, l) + credit(l) : detail('', '', '', '', []); },
+        open: () => M.open.length ? page('Full songs', playAll('open', 'all full songs'), tiles(MOODS.map(([k, n]) => tile('mood:' + k, mosaic(coll('mood:' + k)), n, count(coll('mood:' + k).length, 'song'), '', 'mood:' + k)), 'six') + groups(t => t.genre, M.open).map(([g, l]) => sec(esc(g), rows(l) + credit(l))).join(''), 'Shared by the artists under Creative Commons licences.') : none(G.songs, 'These songs need a connection.', '<button class="btn" data-go="home">Home</button>'),
+        mood: k => { const l = coll('mood:' + k), m = MOODS.find(x => x[0] === k); return detail(l.length ? mosaic(l) : '', m ? m[1] : '', long(l), 'mood:' + k, l) + credit(l); },
+        record: () => `${back()}<div data-far aria-live="polite"></div>`, singer: () => `${back()}<div data-far aria-live="polite"></div>`,
         song: () => `${back()}<div data-far aria-live="polite"></div>`,
-        queue: () => { const real = AG.player.queue.length > 0, q = M.queue; return page('Queue', real && q.length > 1 ? '<button class="btn" data-k="clear">Clear</button>' : '', rows(q, real ? { cls: 'move', tail: (t, i) => `<button class="rm" data-rm="${i}" aria-label="Remove ${esc(t.title)} from the queue">${I.ui.close}</button><button class="grip" data-grip="${i}" aria-label="Move ${esc(t.title)}. Arrow keys change its place.">${G.grip}</button>` } : {})); },
-        lyrics: () => { const t = M.track, l = M.lines(t), mine = t.store !== 'demo'; return `<div class="agy${l ? '' : ' quiet'}"><div class="ybg" aria-hidden="true">${art(t, false)}</div><div class="yl"></div>${l ? '' : `<div class="yn"><h3>${esc(t.title)}</h3><p>${t.instrumental ? 'Instrumental' : 'No lyrics for this song'}</p></div>`}
-          ${l || mine ? `<div class="yt">${l ? `<span id="agTm">Timing</span><div class="seg text" role="group" aria-labelledby="agTm"><button data-nd="-.25">Later</button><output></output><button data-nd=".25">Earlier</button></div><button class="btn" data-nd="0">Reset</button>` : ''}${mine ? `<button class="btn" data-lrc="${esc(t.id)}">${l ? 'Replace lyrics (.lrc)' : 'Add lyrics (.lrc)'}</button>` : ''}</div>` : ''}</div>`; },
+        queue: () => { const l = queued(); return page('Queue', AG.player.queue.length > 1 ? '<button class="btn" data-k="clear">Clear</button>' : '', l); }, now: () => '',
         settings: () => page('Settings', '', `<div class="set"></div><p class="agf"><a class="lnk" href="${STANDALONE}" target="_blank" rel="noopener">Open the standalone Afterglow<span class="sr"> (opens in a new tab)</span></a></p>`)
       };
 
@@ -147,46 +163,84 @@
       }
       function draw() {
         const f = document.activeElement, li = view.contains(f) && f.closest('li'), had = view.contains(f), fi = li ? [...$$('li', view)].indexOf(li) : -1, which = li ? [...$$('button', li)].indexOf(f) : -1;
-        offLyr && offLyr(); offLyr = null; lists = []; view.innerHTML = VIEW[loc.v](loc.id); view.dataset.v = loc.v; ag.classList.toggle('onlyrics', loc.v === 'lyrics');
+        const now = loc.v === 'now'; w.classList.toggle('innow', now); if (now && sc) return sc.show(loc.id), mark(); sc && sc.off(); sc = null;
+        offLyr && offLyr(); offLyr = null; lists = []; view.innerHTML = VIEW[loc.v](loc.id); view.dataset.v = loc.v;
         if (fi >= 0) { const l = $$('li', view)[Math.min(fi, $$('li', view).length - 1)], x = l && ($$('button', l)[which] || $('button', l)); x ? x.focus({ preventScroll: true }) : view.focus({ preventScroll: true }); } else if (had && f.isConnected === false) view.focus({ preventScroll: true });
-        if (loc.v === 'search') { local(); far(loc.id); } if (loc.v === 'song') JOS.need('discover', false).then(() => loc.v === 'song' && JOS.discover.song($('[data-far]', view), loc.id), lost);
-        if (loc.v === 'lyrics') lyrics(); if (loc.v === 'settings') offLyr = JOS.musicPane($('.set', view)); mark();
+        if (loc.v === 'search') { local(); far(loc.id); } if (loc.v === 'likes') JOS.need('discover', false).then(() => { const el = $('[data-saved]', view); JOS.discover.saved(el); if (el && el.childElementCount) { const n = $('.none', view); n && n.remove(); } }).catch(() => {}); if (/^(song|record|singer)$/.test(loc.v)) { const kind = loc.v, id = loc.id; JOS.need('discover', false).then(() => loc.v === kind && loc.id === id && JOS.discover[kind]($('[data-far]', view), id), lost); }
+        if (now) { sc = scene(view, { tab: loc.id, close: G.down, onlook: v => w.classList.toggle('pale', v) }); ctl.paint(); } if (loc.v === 'settings') offLyr = JOS.musicPane($('.set', view)); mark();
       }
       const lost = () => { const el = $('[data-far]', view); if (el) el.innerHTML = '<p class="agw">Search beyond this collection needs a connection.</p>'; };
       function mark() { // what plays, what is liked, without drawing the view again
-        const t = M.track, go = M.playing; $$('[data-id]', view).forEach(li => { const on = li.dataset.id === t.id; li.classList.toggle('on', on); li.classList.toggle('go', on && go); const x = $('.agrow', li); on ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
+        const t = M.track, go = M.playing; [view, stg && stg.el].forEach(r => r && $$('[data-id]', r).forEach(li => { const on = li.dataset.id === t.id; li.classList.toggle('on', on); li.classList.toggle('go', on && go); const x = $('.agrow', li); on ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); }));
         $$('[data-like]', view).forEach(h => h.setAttribute('aria-pressed', M.liked(M.byId(h.dataset.like))));
         $$('[data-all]', view).forEach(x => { const on = go && plays(coll(x.dataset.all)); x.innerHTML = (on ? I.ui.pause : I.ui.play) + ('words' in x.dataset ? on ? 'Pause' : 'Play' : ''); x.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${x.dataset.n}`); x.classList.toggle('on', on); });
-        const n = $('[data-now]', view); if (n) n.innerHTML = go ? I.ui.pause + 'Pause' : I.ui.play + 'Play';
+        const n = $('[data-now]', view); if (n) n.innerHTML = M.on ? G.up + 'Now Playing' : I.ui.play + 'Play'; const d = $('[data-k=desk]', b); if (d) d.setAttribute('aria-checked', M.live);
         $$('[data-go]', nav).forEach(x => { const here = x.dataset.go === at() || x.dataset.go === loc.v || low() && x.dataset.go === root(); here ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); });
-        $$('[data-k=lyrics],[data-k=queue]', ag).forEach(x => x.setAttribute('aria-pressed', loc.v === x.dataset.k));
+        $$('.age [data-k=lyrics],.age [data-k=queue]', ag).forEach(x => x.setAttribute('aria-pressed', loc.v === 'now' && loc.id === x.dataset.k));
       }
       const low = () => nav.offsetWidth > nav.offsetHeight; // the places are a row at the bottom
       const root = () => { const v = [loc, ...[...past].reverse()].find(x => /^(home|search|library)$/.test(x.v)); return v ? v.v : ''; };
       const song = () => { // another song: only the parts that show it are drawn again
         const t = M.track; if (loc.v === 'home' && hero && $('.hero', view) && $('.hero', view).dataset.hero !== t.id + (t.cover || '')) { hero = t; $('.hero', view).outerHTML = heroOf(t); }
-        if (loc.v === 'lyrics' && song.was !== t.id + !!M.lines(t)) draw(); if (loc.v === 'queue') { const s = M.queue.map(x => x.id).join() + AG.player.queue.length; if (song.q !== s) { song.q = s; draw(); } } song.was = t.id + !!M.lines(t); mark(); stg && stg.paint();
+        if (loc.v === 'queue') { const s = M.queue.map(x => x.id).join() + AG.player.queue.length; if (song.q !== s) { song.q = s; draw(); } } sc && sc.paint(); stg && stg.paint(); mark();
       };
-      const listed = () => { drawNav(); if (!/^(search|song|settings|queue)$/.test(loc.v) || loc.v === 'search' && !$('[data-far]', view)) { const y = view.scrollTop; draw(); view.scrollTop = y; } else { loc.v === 'search' && local(); mark(); } };
-      function lyrics() {
-        song.was = M.track.id + !!M.lines(); if (shown) offLyr = sing($('.yl', view)); timing();
+      const listed = () => { drawNav(); if (!/^(search|song|record|singer|settings|queue|now)$/.test(loc.v) || loc.v === 'search' && !$('[data-far]', view)) { const y = view.scrollTop; draw(); view.scrollTop = y; } else { loc.v === 'search' && local(); mark(); } };
+      // ---------- Now Playing: the living background fills everything, the artwork stands left, the words right ----------
+      // tab: 'lyrics', 'queue', 'related' or null (only the artwork, on a phone). The words are the Velvet stage, or a list to read along.
+      const TABS = [['lyrics', 'Lyrics'], ['queue', 'Queue'], ['related', 'Related']];
+      let read = false; try { read = localStorage.getItem('osRead') === '1'; } catch (e) { }
+      function scene(host, o) {
+        const el = document.createElement('div'); el.className = 'agnow'; el.innerHTML = `<div class="nwbg" aria-hidden="true"><div class="nwblur" data-art></div><div class="nwstage"></div></div>
+          <header><button data-k="${o.shut || 'back'}" aria-label="Close Now Playing" title="Close">${o.close}</button><div class="nwtabs" role="tablist" aria-label="Now Playing">${TABS.map(([k, n]) => `<button role="tab" data-tab2="${k}">${n}</button>`).join('')}</div><div class="nwx"><button data-nw="read">${G.read}</button><button data-nw="themes" aria-label="Lyric themes and settings" title="Themes">${G.themes}</button></div></header>
+          <div class="nwl"><div class="nwart" data-art></div><div class="nwn"><div><h3 data-title></h3><p><button data-nw="artist" data-artist></button></p><small></small></div><div class="nwact">${HEART}<button data-nw="more" aria-label="More for this song" title="More">${G.more}</button></div></div></div>
+          <div class="nwr" role="tabpanel"><div class="nwread nwpane"></div><div class="nwlist nwpane" tabindex="-1"></div></div><p class="nwnone"></p>`;
+        host.append(el); let tab = o.tab === undefined ? 'lyrics' : o.tab, live = null, gone = false, offRead = null, mode = '', was = '', filled = ''; const bg = $('.nwbg', el), list = $('.nwlist', el), right = $('.nwr', el), readBox = $('.nwread', el);
+        const safe = () => { const a = right.getBoundingClientRect(), z = bg.getBoundingClientRect(); return { x: a.left - z.left, y: a.top - z.top, w: Math.max(60, a.width), h: Math.max(60, a.height), fill: .96 }; };
+        const lines = () => JOS.live && window.AG.demoWords ? JOS.live.words() : M.lines() || [];
+        const S = {
+          el, get tab() { return tab; }, show(k) { if (k !== undefined) tab = k; S.paint(); },
+          paint() {
+            const t = M.track; if (!t || gone) return; const has = lines().length > 0, next = tab !== 'lyrics' ? tab || 'art' : !has ? 'none' : read ? 'read' : 'words', id = t.id + (t.album || '') + (t.year || '');
+            if (was !== id) { $('small', el).textContent = [t.album, t.year].filter(Boolean).join(', '); if (was && !JOS.calm()) $('.nwn>div', el).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out' }); was = id; }
+            $$('[data-tab2]', el).forEach(x => { const on = x.dataset.tab2 === tab; x.setAttribute('aria-selected', on); x.tabIndex = on || !tab ? 0 : -1; });
+            const r = $('[data-nw=read]', el); r.setAttribute('aria-pressed', read); r.title = read ? 'Show the words one by one' : 'Read all the words'; r.setAttribute('aria-label', r.title); r.hidden = !/^(words|read)$/.test(next);
+            const note = $('.nwnone', el), say = next !== 'none' ? '' : M.own(t) ? `<span>No timed lyrics for this song</span><button class="btn" data-lrc="${esc(t.id)}">Add lyrics (.lrc)</button>` : t.instrumental ? 'Instrumental' : 'No timed lyrics for this song'; if (note._s !== say) { note._s = say; note.innerHTML = say; }
+            if (next !== mode) {
+              const first = !mode; mode = next; el.dataset.mode = mode; live && live.hush(mode !== 'words'); offRead && offRead(); offRead = null; if (mode === 'read') { if (JOS.live && AG.liveView) { const x = AG.liveView.lines(readBox, JOS.live.link()); offRead = () => x.destroy(); } else offRead = sing(readBox); }
+              if (!first && !JOS.calm() && mode !== 'words') right.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); requestAnimationFrame(() => live && live.refit());
+            }
+            if (tab === 'queue' || tab === 'related') { const l = tab === 'queue' ? M.queue : near(t), key = tab + l.map(x => x.id).join() + AG.player.queue.length; if (key !== filled) { const f = document.activeElement, y = filled.startsWith(tab) ? list.scrollTop : 0, i = list.contains(f) ? $$('button', list).indexOf(f) : -1; filled = key; list.innerHTML = l.length ? tab === 'queue' ? queued('queue') : rows(l, { pool: 'related' }) + credit(l) : `<p class="agw">Nothing similar here yet.</p>`; list.scrollTop = y; if (i >= 0) ($$('button', list)[i] || list).focus({ preventScroll: true }); } } else filled = '';
+            const st = live && live.stage, pale = !!st && (st.ground ?? st.tone) >= .42; el.classList.toggle('pale', pale); o.onlook && o.onlook(pale);
+          },
+          off() { gone = true; offRead && offRead(); live && live.destroy(); o.onlook && o.onlook(false); el.remove(); }
+        };
+        el.addEventListener('click', e => {
+          const x = e.target.closest('[data-nw]'), k = x && x.dataset.nw; if (!x) return; e.stopPropagation(); const t = M.track;
+          if (k === 'read') { read = !read; try { localStorage.setItem('osRead', read ? '1' : '0'); } catch (e) { } S.paint(); } else if (k === 'themes') JOS.need('live').then(() => JOS.live.panel(x), () => {}); else if (k === 'more') more(e, t); else if (k === 'artist') { stage(false); go('artist:' + t.artist); }
+        });
+        $('.nwtabs', el).addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const k = TABS[(TABS.findIndex(x => x[0] === tab) + d + 3) % 3][0], x = $(`[data-tab2=${k}]`, el); x.click(); x.focus(); });
+        el.addEventListener('pointerdown', e => grips(e)); S.paint();
+        JOS.need('live').then(() => JOS.live.inside($('.nwstage', el), { safe, gone: () => gone })).then(async x => { if (!x) return; if (gone) return x.destroy(); live = x; x.hush(mode !== 'words'); await Promise.race([x.stage.ready(), new Promise(r => setTimeout(r, 2500))]); if (gone) return; bg.classList.add('on'); mode = mode === 'read' ? mode : ''; S.paint(); }).catch(() => {});
+        return S;
       }
-      const timing = () => { const o = $('.yt output', view), n = M.nudge(); if (o) { o.textContent = `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)} s`; $('[data-nd="0"]', view).disabled = !n; } };
 
       // ---------- search: this collection first, then the wider catalogue ----------
       function local() {
         const el = $('[data-local]', view), q = (loc.id || '').trim().toLowerCase(); lists = [];
-        if (!q) { el.innerHTML = sec('Artists', tiles(people(groups(t => t.artist)), 'six')); return mark(); }
-        const w = q.split(/\s+/), hit = s => w.every(x => s.toLowerCase().includes(x)), s = M.tracks.filter(t => hit(`${t.title} ${t.artist} ${t.album || ''}`)).slice(0, 8), p = M.playlists.filter(x => hit(x.name));
-        el.innerHTML = s.length || p.length ? sec('In this collection', (s.length ? rows(s) : '') + (p.length ? tiles(pl(p), 'six') : '')) : ''; mark();
+        sug(q); if (!q) { el.innerHTML = sec('Artists', tiles(people(groups(t => t.artist, [...M.tracks, ...M.open]).slice(0, 12)), 'six')); return mark(); }
+        const flat = t => ' ' + t.toLowerCase().replace(/[’'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), w = flat(q).split(' ').filter(Boolean), hit = s => w.length && w.every(x => flat(s).includes(' ' + x)), s = [...M.tracks, ...M.open].filter(t => hit(`${t.title} ${t.artist} ${t.album || ''} ${t.genre || ''}`)).slice(0, 8), p = M.playlists.filter(x => hit(x.name));
+        el.innerHTML = s.length || p.length ? sec('Play now', (s.length ? rows(s) : '') + (p.length ? tiles(pl(p), 'six') : '')) : ''; mark();
       }
+      // Finished words under the search field, from the songs here and from earlier searches.
+      function sug(q) { const el = $('[data-sug]', view), l = q && AG.find ? AG.find.complete(q, { tracks: [...M.tracks, ...M.open], limit: 5 }) : []; el.innerHTML = l.map(x => `<button data-q="${esc(x.text)}">${esc(x.text)}</button>`).join(''); }
+      view.addEventListener('click', e => { const x = e.target.closest('[data-q]'); if (!x) return; const f = $('[type=search]', view); f.value = loc.id = x.dataset.q; local(); far(loc.id); f.focus({ preventScroll: true }); });
       const far = q => { const el = $('[data-far]', view); if ((q || '').trim().length < 2) { JOS.discover && JOS.discover.stop(); el.textContent = ''; return; } JOS.need('discover', false).then(() => el.isConnected && (loc.id || '') === q && JOS.discover.results(el, q.trim()), lost); };
       view.addEventListener('input', e => { if (e.target.type === 'search') { loc.id = e.target.value; local(); far(loc.id); } });
       view.addEventListener('keydown', e => { if (e.target.type === 'search' && e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = loc.id = ''; local(); far(''); } });
 
       // ---------- moving around ----------
       function go(to, how) {
-        const [v, id] = to.split(/:(.*)/s); if (!VIEW[v]) return; if (at() === to && !how) { view.scrollTo({ top: 0, behavior: JOS.calm() ? 'instant' : 'smooth' }); return; }
+        let [v, id] = to.split(/:(.*)/s); if (v === 'lyrics' || v === 'queue' && !phone()) { id = v; v = 'now'; } if (!VIEW[v]) return; if (v === 'now') { id ||= 'lyrics'; if (phone()) return openStage({ tab: id }); to = 'now:' + id; if (loc.v === 'now') { loc.id = id; return draw(); } } if (at() === to && !how) { view.scrollTo({ top: 0, behavior: JOS.calm() ? 'instant' : 'smooth' }); return; }
         loc.y = view.scrollTop; const tab = how === 'tab'; if (tab) past = []; else if (how !== 'start') { past.push(loc); past.length > 40 && past.shift(); wm.step(); }
         loc = { v, id }; draw(); view.scrollTop = 0; if (v === 'search' && !phone()) $('[type=search]', view).focus({ preventScroll: true }); else if (!nav.contains(document.activeElement) && !$('.agp', b).contains(document.activeElement) && how !== 'start') view.focus({ preventScroll: true });
       }
@@ -198,18 +252,27 @@
         try {
           const o = await M.import(l, options), ids = k => new Set(o[k].map(x => x.track && x.track.id)), fresh = ids('added'), n = fresh.size, u = [...ids('updated')].filter(x => !fresh.has(x)).length, left = [...o.skipped, ...o.unmatched], head = n ? `Added ${count(n, 'song')}` : u ? `Updated ${count(u, 'song')}` : o.duplicates.length ? 'Already in your music' : 'Nothing was added';
           JOS.toast(head, [n && u ? `${count(u, 'song')} updated.` : '', o.duplicates.length && (n || u) ? `${count(o.duplicates.length, 'file')} already here.` : '', left.length ? `${left.length === 1 ? esc(left[0].name).slice(0, 60) : count(left.length, 'file')} left out. ${left[0].reason || ''}` : ''].filter(Boolean).join(' '));
-          if ((n || u) && !w._gone && !/^(library|lyrics)$/.test(loc.v)) go('library');
+          if ((n || u) && !w._gone && !/^(library|now|song)$/.test(loc.v)) go('library');
         } catch (e) { JOS.toast('Your files could not be added', 'This browser may be blocking storage, or it is full.'); }
       }
+      // A file for a found song: the visitor says what it is, so it takes the names of that song when its own tags say something else.
+      async function given(file, x) {
+        JOS.toast('Adding your file', x.title);
+        try {
+          const o = await M.import([file]), r = [...o.added, ...o.duplicates, ...o.updated][0], t = r && r.track && M.byId(r.track.id); if (!t) return JOS.toast('That file could not be added', (o.skipped[0] || {}).reason || 'Choose a sound file such as MP3, M4A or FLAC.');
+          if (JOS.discover.local(x) !== t) await (await M.library()).save({ id: t.id, title: x.title, artist: x.artist, album: t.album || x.album || null, year: t.year || +x.date.slice(0, 4) || null, genre: t.genre || x.genre || null });
+          JOS.toast('Added to your music', x.title); if (!w._gone && at() === 'song:' + x.id) draw();
+        } catch (e) { JOS.toast('Your file could not be added', 'This browser may be blocking storage, or it is full.'); }
+      }
       async function words(file, t) {
-        try { const l = AG.lyrics.parse(await file.text()); if (!l.length) return JOS.toast('No timed lines in that file', 'An .lrc file has a time in front of every line.'); await (await M.library()).save({ id: t.id, lines: l }); JOS.toast('Lyrics added', `${count(l.length, 'line')} for ${t.title}.`); JOS.emit('music'); if (loc.v === 'lyrics') draw(); }
+        try { const l = AG.lyrics.parse(await file.text()); if (!l.length) return JOS.toast('No timed lines in that file', 'An .lrc file has a time in front of every line.'); await (await M.library()).save({ id: t.id, lines: l }); JOS.toast('Lyrics added', `${count(l.length, 'line')} for ${t.title}.`); JOS.emit('music'); }
         catch (e) { JOS.toast('The lyrics were not saved', 'Try the file again.'); }
       }
       const drop = async t => { await M.remove(t); JOS.toast('Removed from this browser', t.title); };
-      files.addEventListener('change', () => { bring(files.files); files.value = ''; }); lrc.addEventListener('change', () => { lrc.files[0] && wanted && words(lrc.files[0], wanted); lrc.value = ''; });
+      let meant = null; files.addEventListener('change', () => { const l = [...files.files], x = meant; meant = null; files.value = ''; x && l.length === 1 ? given(l[0], x) : bring(l); }); files.addEventListener('cancel', () => { meant = null; }); lrc.addEventListener('change', () => { lrc.files[0] && wanted && words(lrc.files[0], wanted); lrc.value = ''; });
       ['dragover', 'dragleave', 'drop'].forEach(n => ag.addEventListener(n, e => { if (![...e.dataTransfer.types].includes('Files')) return; e.preventDefault(); if (n === 'dragleave' && ag.contains(e.relatedTarget)) return; ag.classList.toggle('over', n === 'dragover'); if (n === 'drop') bring(e.dataTransfer.files); }));
       const more = (e, t) => JOS.menu(e, [{ label: 'Play next', run: () => M.playNext(t), off: t === M.track }, { label: 'Add to queue', run: () => { M.add(t); JOS.toast('Added to the queue', t.title); } }, { label: M.liked(t) ? 'Remove from Favorites' : 'Add to Favorites', run: () => M.like(t) }, '-', { label: 'Go to artist', run: () => go('artist:' + t.artist) }, ...(t.album ? [{ label: 'Go to album', run: () => go('album:' + t.album) }] : []),
-        ...(t.store === 'demo' ? [] : ['-', { label: t.lines ? 'Replace lyrics (.lrc)' : 'Add lyrics (.lrc)', run: () => { wanted = t; lrc.click(); } }, { label: 'Remove from this browser', run: () => drop(t) }])]);
+        ...(t.licence ? ['-', { label: `Licence: ${t.licence.name}`, run: () => window.open(t.licence.url, '_blank', 'noopener') }, { label: 'Where it comes from', run: () => window.open(t.source.url, '_blank', 'noopener') }] : []), ...(!M.own(t) ? [] : ['-', { label: t.lines ? 'Replace lyrics (.lrc)' : 'Add lyrics (.lrc)', run: () => { wanted = t; lrc.click(); } }, { label: 'Remove from this browser', run: () => drop(t) }])]);
 
       // ---------- compact and standard: the same window, two sizes ----------
       function size(kind) {
@@ -225,39 +288,38 @@
 
       // ---------- full screen, and Now Playing on a phone ----------
       function stage(on, opt = {}) {
-        if (!on) { if (stg) stg.close(opt); return; } if (stg) { opt.lyrics && stg.words(true); return; }
+        if (!on) { if (stg) stg.close(opt); return; } if (stg) { opt.tab && stg.tab(opt.tab); return; }
         const ph = phone(), from = document.activeElement, el = document.createElement('div'); el.className = 'agx stg' + (ph ? ' ph' : ''); el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Now playing');
-        el.innerHTML = `<div class="sbg" data-art aria-hidden="true"></div><div class="spic"><div class="sart" data-art></div><div class="svid"></div></div><div class="slyr"></div><header><button data-k="shut" aria-label="Close the player" title="Close">${ph ? G.down : G.small}</button><div class="seg text" role="group" aria-label="Picture"><button data-k="art">Artwork</button><button data-k="vid">Video</button></div><button data-k="words" aria-label="Lyrics" title="Lyrics">${G.lyrics}</button></header>
-          <footer><div class="sin2"><div><h3 data-title></h3><p data-artist></p></div>${HEART}</div>${DECK}<div class="sx">${VOL}<button data-k="toqueue" aria-label="Queue" title="Queue">${G.queue}</button></div></footer>`;
-        (ph ? w : JOS.scr).append(el); const c = deck(el), S = stg = { root: opt.root }; let vid = !ph || !!opt.video, sung = !!opt.lyrics, giveBack = null, offL = null, key = '', idle, fs = false, gone = false;
+        el.innerHTML = `<footer><div class="sd">${DECK}</div><div class="sx"><button data-k="words" aria-label="Lyrics" title="Lyrics">${G.lyrics}</button><button data-k="toqueue" aria-label="Queue" title="Queue">${G.queue}</button>${VOL}</div></footer>`;
+        const S = stg = { root: opt.root, el }; let idle, fs = false, gone = false;
+        const N = scene(el, { tab: opt.tab === undefined ? ph ? null : 'lyrics' : opt.tab, shut: 'shut', close: ph ? G.down : G.small, onlook: v => el.classList.toggle('pale', v) }); el.prepend(N.el); (ph ? w : JOS.scr).append(el); const c = deck(el);
         S.paint = () => {
-          const t = M.track, v = vid && !!t.video && shown && M.on, has = !!M.lines(t), l = sung && shown, k = t.id + has + l; $('header .seg', el).hidden = !t.video; $('[data-k=art]', el).setAttribute('aria-pressed', !vid); $('[data-k=vid]', el).setAttribute('aria-pressed', vid);
-          const wb = $('[data-k=words]', el); wb.title = has ? 'Lyrics' : 'Visualizer'; wb.setAttribute('aria-label', wb.title); wb.innerHTML = has ? G.lyrics : G.wave; wb.setAttribute('aria-pressed', sung); el.classList.toggle('bare', !has); el.classList.toggle('sung', l); el.classList.toggle('vid', v);
-          if (v && !giveBack) giveBack = M.screen($('.svid', el)); else if (!v && giveBack) { giveBack(); giveBack = null; }
-          if (k !== key) { key = k; offL && offL(); offL = l ? sing($('.slyr', el)) : null; } if (!M.playing) wake();
+          N.paint();
+          $('[data-k=words]', el).setAttribute('aria-pressed', N.tab === 'lyrics'); $('[data-k=toqueue]', el).setAttribute('aria-pressed', N.tab === 'queue'); if (!M.playing) wake();
         };
-        S.words = on => { sung = on; S.paint(); };
-        const wake = () => { el.classList.remove('idle'); clearTimeout(idle); if (!ph) idle = setTimeout(() => M.playing && !el.querySelector('footer:hover,header:hover') && el.classList.add('idle'), 2800); };
+        S.tab = k => { N.show(ph && k === N.tab ? null : k); S.paint(); mark(); };
+        const wake = () => { el.classList.remove('idle'); clearTimeout(idle); if (!ph) idle = setTimeout(() => M.playing && N.tab === 'lyrics' && !el.querySelector('footer:hover,header:hover,.nwl:hover') && !$('.lwpan') && el.classList.add('idle'), 3200); };
+        const over = () => !!$('.lwpan') || !$('#ctx').hidden; // a panel or menu lies on the player and has the keys
         const keys = e => { // the player is in front of everything, so its keys are taken first
-          if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return leave2(); } if (ph) return;
-          if (e.key === 'Tab') { const f = $$('button,input', el).filter(x => x.offsetWidth && !x.disabled), i = f.indexOf(document.activeElement); e.preventDefault(); e.stopImmediatePropagation(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } else if (press(e)) e.stopImmediatePropagation(); wake();
+          if (over()) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return leave2(); } if (ph) return;
+          if (e.key === 'Tab') { const f = $$('button,input,.nwlist', el).filter(x => x.tabIndex >= 0 && x.offsetWidth && !x.disabled), i = f.indexOf(document.activeElement); e.preventDefault(); e.stopImmediatePropagation(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } else if (press(e)) e.stopImmediatePropagation(); wake();
         };
         const leave2 = () => ph ? wm.back() : S.close(), out = () => { if (fs && !document.fullscreenElement) { fs = false; S.close(); } }, away = () => S.close({ now: true });
         S.close = ({ now } = {}) => {
-          if (gone) return; gone = true; stg = null; clearTimeout(idle); offL && offL(); giveBack && giveBack(); c.off(); removeEventListener('keydown', keys, true); removeEventListener('desk:left', away); document.removeEventListener('fullscreenchange', out); if (fs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-          const y = S.y || 0, end = () => el.remove(); el.inert = true; from && from.isConnected && from.offsetWidth ? from.focus({ preventScroll: true }) : w.focus({ preventScroll: true });
+          if (gone) return; gone = true; stg = null; clearTimeout(idle); JOS.live && JOS.live.shut(); c.off(); removeEventListener('keydown', keys, true); removeEventListener('desk:left', away); document.removeEventListener('fullscreenchange', out); if (fs && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+          const y = S.y || 0, end = () => { N.off(); el.remove(); }; el.inert = true; from && from.isConnected && from.offsetWidth ? from.focus({ preventScroll: true }) : w.focus({ preventScroll: true });
           if (now || JOS.calm()) end(); else el.animate(ph && !JOS.gentle() ? [{ transform: `translateY(${y}px)` }, { transform: 'translateY(100%)' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: ph ? 280 : 220, easing: 'cubic-bezier(.4,0,.6,1)' }).finished.then(end, end);
         };
-        el.addEventListener('click', e => { const t = e.target.closest('button'), k = t && t.dataset.k; if (!t) return; if (k === 'shut') leave2(); else if (k === 'art' || k === 'vid') { vid = k === 'vid'; if (vid && !M.on) M.play(); S.paint(); } else if (k === 'words') S.words(!sung); else if (k === 'toqueue') { S.close(); go('queue'); } else if (FLIP[k]) FLIP[k](); });
+        el.addEventListener('click', e => { const t = e.target.closest('button'), k = t && t.dataset.k; if (!t) return; if (k === 'shut') leave2(); else if (k === 'words') S.tab('lyrics'); else if (k === 'toqueue') S.tab('queue'); else if (t.dataset.tab2) S.tab(t.dataset.tab2); else if (FLIP[k]) FLIP[k](); else act(e); });
         ['pointermove', 'pointerdown', 'focusin'].forEach(n => el.addEventListener(n, wake));
-        if (ph) swipe(el, S); else { addEventListener('keydown', keys, true); document.addEventListener('fullscreenchange', out); const de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen && navigator.userActivation && navigator.userActivation.isActive) de.requestFullscreen().then(() => { fs = true; if (gone) document.exitFullscreen().catch(() => {}); }, () => {}); }
-        if (ph) addEventListener('keydown', keys, true); addEventListener('desk:left', away); S.paint(); wake(); el.focus({ preventScroll: true });
+        if (ph) swipe(el, S); else { document.addEventListener('fullscreenchange', out); const de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen && navigator.userActivation && navigator.userActivation.isActive) de.requestFullscreen().then(() => { fs = true; if (gone) document.exitFullscreen().catch(() => {}); }, () => {}); }
+        addEventListener('keydown', keys, true); addEventListener('desk:left', away); S.paint(); wake(); el.focus({ preventScroll: true });
         if (!JOS.calm()) el.animate(ph && !JOS.gentle() ? [{ transform: 'translateY(100%)' }, { transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }], { duration: ph ? 360 : 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
       }
       // Pull the player down with a finger: it follows, and lets go to the mini player.
       function swipe(el, S) {
         let y0 = null, x0, d = 0, t0;
-        el.addEventListener('touchstart', e => { const s = e.target.closest('.slyr'); y0 = e.touches.length > 1 || e.target.closest('input') || s && [...$$('*', s), s].some(x => x.scrollTop > 0) ? null : e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; t0 = e.timeStamp; }, { passive: true });
+        el.addEventListener('touchstart', e => { const s = e.target.closest('.nwpane'); y0 = e.touches.length > 1 || e.target.closest('input') || s && [...$$('*', s), s].some(x => x.scrollTop > 0) ? null : e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0; t0 = e.timeStamp; }, { passive: true });
         el.addEventListener('touchmove', e => { if (y0 == null) return; const y = e.touches[0].clientY - y0; if (!d && (y < 8 || Math.abs(e.touches[0].clientX - x0) > y)) { if (y < -8 || Math.abs(e.touches[0].clientX - x0) > 12) y0 = null; return; } e.cancelable && e.preventDefault(); d = Math.max(1, y); el.style.transform = `translateY(${d}px)`; }, { passive: false });
         const up = e => { if (y0 == null || !d) return; const go = e.type === 'touchend' && (d > 120 || d > 40 && d / (e.timeStamp - t0) > .6); y0 = null; if (go) { S.y = d; if (S.root) w._drag = `translateY(${d}px)`; wm.back(); setTimeout(() => { if (stg === S && !w.hidden) el.style.transform = ''; }, 500); } else { el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }); el.style.transform = ''; } d = 0; };
         el.addEventListener('touchend', up); el.addEventListener('touchcancel', up);
@@ -265,33 +327,34 @@
       const openStage = opt => { if (phone() && !stg) wm.step(); stage(true, opt); };
 
       // ---------- presses and keys ----------
+      const tab = k => loc.v === 'now' && loc.id === k && !stg ? goBack() || go('home', 'tab') : go('now:' + k);
       const DO = {
-        ...FLIP, back: leave, open: () => openStage(), full: () => openStage(), lyrics: () => phone() ? openStage({ lyrics: true }) : loc.v === 'lyrics' ? goBack() || go('home', 'tab') : go('lyrics'), queue: () => loc.v === 'queue' ? goBack() || go('home', 'tab') : go('queue'), compact: () => size(w.classList.contains('mini') ? 'standard' : 'compact'),
+        ...FLIP, back: () => leave() || loc.v === 'now' && go('home', 'tab'), open: () => phone() ? openStage() : tab('lyrics'), full: () => openStage(), lyrics: () => tab('lyrics'), queue: () => tab('queue'), desk: () => JOS.need('live').then(() => JOS.live.toggle(), () => JOS.toast('Live Lyrics did not load', 'Check the connection and try again.')), compact: () => size(w.classList.contains('mini') ? 'standard' : 'compact'),
         add: () => files.click(), clear: () => M.clear(), forget: () => M.forget()
       };
       const playList = l => plays(l) ? M.toggle() : M.playList(l);
-      b.addEventListener('click', e => {
-        const t = e.target.closest('button'); if (!t) return; const d = t.dataset, pick = s => { const [n, i] = s.split(':'); return [lists[n], lists[n][i]]; };
-        if (d.go) { if (nav.contains(t) && low()) go(d.go, 'tab'); else go(d.go); } else if (d.t) { const [l, x] = pick(d.t); x === M.track && M.on ? M.toggle() : M.start(x, loc.v === 'queue' && AG.player.queue.length ? undefined : l); }
-        else if (d.v) { const [l, x] = pick(d.v); if (x !== M.track || !M.playing) M.start(x, l); openStage({ video: true }); }
-        else if (d.film) { const x = M.byId(d.film); if (x !== M.track || !M.playing) M.start(x); openStage({ video: true }); } else if (d.sing) { const x = M.byId(d.sing); if (x !== M.track || !M.playing) M.start(x); go('lyrics'); }
-        else if (d.play) { const x = M.byId(d.play); x === M.track && M.on ? M.toggle() : M.start(x); } else if ('now' in d) M.toggle(); else if (d.all) playList(coll(d.all)); else if (d.like) M.like(M.byId(d.like)); else if (d.more) more(e, M.byId(d.more));
-        else if (d.rm) M.removeAt(+d.rm); else if (d.lrc) { wanted = M.byId(d.lrc); lrc.click(); } else if (d.nd) { M.setNudge(+d.nd ? M.nudge() + +d.nd : 0); timing(); } else if (d.k && DO[d.k]) DO[d.k]();
-      });
+      b.addEventListener('click', e => act(e));
+      function act(e) {
+        const t = e.target.closest('button'); if (!t) return; const d = t.dataset, pick = s => { const [n, i] = s.split(':'), l = pools[n] || lists[n]; return [l, l[i]]; }; if (stg && (d.go || d.k === 'add')) stage(false);
+        if (d.go) { if (nav.contains(t) && low()) go(d.go, 'tab'); else go(d.go); } else if (d.t) { const [l, x] = pick(d.t); x === M.track && M.on ? M.toggle() : M.start(x, (loc.v === 'queue' || d.t.startsWith('queue:')) && AG.player.queue.length ? undefined : l); }
+        else if (d.sing) { const x = M.byId(d.sing); if (x !== M.track || !M.playing) M.start(x); go('lyrics'); } else if (d.own) { meant = JOS.discover.found(d.own); files.click(); }
+        else if (d.play) { const x = M.byId(d.play); x === M.track && M.on ? M.toggle() : M.start(x); } else if ('now' in d) M.on ? go('now') : M.play(); else if (d.all) playList(coll(d.all)); else if (d.like) M.like(M.byId(d.like)); else if (d.more) more(e, M.byId(d.more));
+        else if (d.rm) M.removeAt(+d.rm); else if (d.lrc) { wanted = M.byId(d.lrc); lrc.click(); } else if (d.tab2) go('now:' + d.tab2); else if (d.k && DO[d.k]) DO[d.k](e);
+      }
       view.addEventListener('contextmenu', e => { const li = e.target.closest('[data-id]'); if (li && !phone()) more(e, M.byId(li.dataset.id)); });
       // the order of the queue: drag the handle, or use the arrow keys on it
-      view.addEventListener('pointerdown', e => {
+      const grips = e => {
         const g = e.target.closest('[data-grip]'); if (!g || e.button) return; e.preventDefault(); g.focus({ preventScroll: true }); const li = g.closest('li'), all = [...li.parentNode.children], i = +g.dataset.grip, h = li.offsetHeight + 2, y = e.clientY; let to = i; li.classList.add('lift'); g.setPointerCapture(e.pointerId);
         const mv = v => { const d = v.clientY - y; to = Math.min(Math.max(i + Math.round(d / h), 0), all.length - 1); li.style.transform = `translateY(${d}px)`; all.forEach((x, n) => { if (x !== li) x.style.transform = n > i && n <= to ? `translateY(${-h}px)` : n < i && n >= to ? `translateY(${h}px)` : ''; }); };
         const up = v => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); li.classList.remove('lift'); all.forEach(x => { x.style.transform = ''; }); if (v.type === 'pointerup' && to !== i) shift(i, to); };
         g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-      });
-      const shift = (i, to) => { M.move(i, to); const g = $(`[data-grip="${to}"]`, view); g && g.focus({ preventScroll: true }); };
+      }; view.addEventListener('pointerdown', e => !sc && grips(e));
+      const shift = (i, to) => { M.move(i, to); const g = $(`[data-grip="${to}"]`, stg ? stg.el : view); g && g.focus({ preventScroll: true }); };
       const loud = v => { M.volume = Math.round((M.volume + v) * 100) / 100; };
       function press(e) { // one-letter keys, everywhere in the app except while typing
         if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return; const k = e.key.toLowerCase(), t = e.target, range = t.type === 'range';
         if (t.matches && t.matches('input:not([type=range]),select,textarea') || range && !t.closest('.seek') && /^arrow/.test(k) || t.closest && t.closest('.tb,.switch')) return;
-        const f = { ' ': FLIP.toggle, k: FLIP.toggle, n: FLIP.next, p: FLIP.prev, m: FLIP.mute, s: FLIP.shuffle, r: FLIP.repeat, f: () => stg ? stg.close() : openStage(), l: () => stg ? stg.words(true) : DO.lyrics(), q: () => stg || DO.queue(), arrowleft: () => M.seek(M.time - 5), arrowright: () => M.seek(M.time + 5), arrowup: () => loud(.05), arrowdown: () => loud(-.05) }[k];
+        const f = { ' ': FLIP.toggle, k: FLIP.toggle, n: FLIP.next, p: FLIP.prev, m: FLIP.mute, s: FLIP.shuffle, r: FLIP.repeat, f: () => stg ? stg.close() : openStage(), l: () => stg ? stg.tab('lyrics') : DO.lyrics(), q: () => stg ? stg.tab('queue') : DO.queue(), arrowleft: () => M.seek(M.time - 5), arrowright: () => M.seek(M.time + 5), arrowup: () => loud(.05), arrowdown: () => loud(-.05) }[k];
         if (!f || k === ' ' && t.closest && t.closest('button,a')) return; e.preventDefault(); f(); return true;
       }
       w.addEventListener('keydown', e => {
@@ -300,17 +363,17 @@
       });
 
       // Hidden windows draw nothing: lyrics and the video come back with the window.
-      const wins = () => { if (w._gone || shown === !w.hidden) return; shown = !w.hidden; stg && stg.paint(); if (loc.v === 'lyrics') draw(); };
-      const set = () => { timing(); }, EV = [['music', song], ['musiclist', listed], ['musicset', set], ['wins', wins]]; EV.forEach(([k, f]) => JOS.on(k, f));
+      const wins = () => { if (w._gone || shown === !w.hidden) return; shown = !w.hidden; stg && stg.paint(); };
+      const look = () => { sc && sc.paint(); stg && stg.paint(); mark(); }, EV = [['music', song], ['musiclist', listed], ['musicset', look], ['livelook', look], ['wins', wins]]; EV.forEach(([k, f]) => JOS.on(k, f));
       Object.assign(w, { _add: () => files.click(), _size: size, _stage: (on, o) => on ? openStage(o) : stage(false), _at: at, _go: (to, how) => { stage(false, { now: true }); go(to, how); }, _back: () => { if (stg && !stg.root) { stg.close(); return true; } if (stg) return false; return goBack(); } });
       w._show = o => {
-        const v = o.view, S = stg; if (phone() && (v === 'now' || v === 'lyrics')) { if (stg) return stg.words(v === 'lyrics'); return stage(true, { root: true, lyrics: v === 'lyrics' }); }
-        if (S && S.root) S.close({ now: true }); if (v && v !== 'now' && v !== at() && VIEW[v.split(':')[0]]) go(v === 'search' && o.q ? 'search:' + o.q : v, asked ? undefined : 'start'); if (o.mode === 'full') openStage({ lyrics: !!o.lyrics }); else if (o.mode) size(o.mode);
+        const v = o.view, S = stg, [v1, v2] = String(v || '').split(':'), inner = v1 === 'now' ? v2 : v1 === 'lyrics' || v1 === 'queue' && phone() && M.on ? v1 : null; if (phone() && (v1 === 'now' || inner)) { if (stg) return inner && stg.tab(inner); return stage(true, { root: true, tab: inner || null }); }
+        if (S && S.root) S.close({ now: true }); if (v && (v !== at() || o.q) && VIEW[v.split(':')[0]]) go(v === 'search' && o.q ? 'search:' + o.q : v, asked ? undefined : 'start'); if (o.mode === 'full') openStage({ tab: 'lyrics' }); else if (o.mode) size(o.mode);
         asked = 1;
       };
       // Closing the window while music plays keeps it going.
-      w._close = () => { stage(false, { now: true }); if (!M.playing) M.stop(); ro.disconnect(); ctl.off(); offLyr && offLyr(); JOS.discover && JOS.discover.stop(); EV.forEach(([k, f]) => JOS.off(k, f)); };
-      drawNav(); draw(); small();
+      w._close = () => { stage(false, { now: true }); if (!M.playing) M.stop(); ro.disconnect(); ctl.off(); sc && sc.off(); offLyr && offLyr(); JOS.discover && JOS.discover.stop(); EV.forEach(([k, f]) => JOS.off(k, f)); };
+      drawNav(); draw(); small(); M.openMusic().catch(() => {}); JOS.need('discover', false).then(() => JOS.discover.ready()).catch(() => {});
     },
     // o: { view: 'home' | 'search' | 'lyrics' | 'queue' | 'now' | 'playlist:<id>' …, q, mode: 'compact' | 'standard' | 'full', lyrics, track }
     show(w, o) { if (o.track != null && !M.on) { const t = M.byId(o.track) || M.tracks[o.track]; if (t && t !== M.track) M.pick(M.tracks.indexOf(t), false); } w._show(o); }

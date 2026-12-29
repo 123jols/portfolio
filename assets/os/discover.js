@@ -1,85 +1,164 @@
-// JOS.discover: songs beyond this collection, found with the Apple iTunes Search API. Loaded on the first search.
-// It reads facts and links only: no previews are played, no lyrics are fetched, and other services are plain search links.
-// results(el, words) and song(el, id) draw into `el`; the Afterglow window handles the data-go and data-play buttons in it.
+// JOS.discover: songs beyond this collection. Names, covers and track lists come from Apple's public catalog through AG.quick, which keeps answers,
+// spaces requests and takes breaks. These are facts for finding music, never sound. A found song plays here when the visitor has the file
+// or its artist shares it openly; otherwise its page says so and offers full songs of a similar kind.
+// results(el, words), song(el, id), record(el, id), singer(el, name) and saved(el) draw into `el`; the Afterglow window handles the data-go and data-play buttons in it.
 (() => {
-  const { $, $$, esc, I } = JOS, M = JOS.music, API = 'https://itunes.apple.com/', cache = new Map(), known = new Map(); let ctl = null;
+  const { $, $$, esc, I } = JOS, M = JOS.music, known = new Map(); let ctl = null;
   const stop = () => { ctl && ctl.abort(); ctl = null; }, wait = (ms, s) => new Promise((ok, no) => { const t = setTimeout(ok, ms); s.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('', 'AbortError')); }); });
+  const got = {}, script = name => got[name] ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = `assets/afterglow/${name}.js`; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(e => { delete got[name]; throw e; }), ready = () => Promise.all([script('quick'), script('search'), script('discover').catch(() => {})]).then(() => { AG.find.charts(); });
 
   // Only addresses of Apple itself are used from an answer.
   const safe = u => { try { const x = new URL(u); if (!/^https?:$/.test(x.protocol) || !/(^|\.)(apple\.com|mzstatic\.com)$/.test(x.hostname)) return ''; x.protocol = 'https:'; return x.href; } catch (e) { return ''; } };
   async function ask(path, params, signal) {
-    const url = API + path + '?' + new URLSearchParams(params); if (cache.has(url)) return cache.get(url);
-    if (navigator.onLine === false) throw new Error('You are offline. Your own music still plays.');
-    let r; try { r = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Apple Music did not answer. Wait a moment, then try again.'); }
-    if (r.status === 403 || r.status === 429) throw new Error('That was a lot of searches. Apple Music needs a minute before the next one.');
-    if (!r.ok) throw new Error('Apple Music did not answer. Wait a moment, then try again.');
-    let d; try { d = await r.json(); } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Apple Music sent something unreadable. Try again.'); }
-    const l = (Array.isArray(d.results) ? d.results : []).map(read).filter(Boolean); if (cache.size > 60) cache.delete(cache.keys().next().value); cache.set(url, l); return l;
+    try { await ready(); } catch (e) { throw new Error('Search needs a connection. Your own music still plays.'); }
+    try { const l = await AG.quick.ask(path, params, { signal, shape: rows => rows.map(read).filter(Boolean) }); l.forEach(x => x.kind === 'song' && known.set(x.id, x)); return l; }
+    catch (e) { if (e.code === 'cancelled') throw new DOMException('', 'AbortError'); throw e; }
   }
   const text = v => typeof v === 'string' ? v.slice(0, 300) : '', num = v => Number.isSafeInteger(v) ? v : 0;
   function read(r) {
-    const kind = r.kind === 'song' ? 'song' : r.kind === 'music-video' ? 'video' : r.wrapperType === 'collection' ? 'album' : null; if (!kind) return null;
-    const x = { kind, id: num(kind === 'album' ? r.collectionId : r.trackId), title: text(kind === 'album' ? r.collectionName : r.trackName), artist: text(r.artistName), artistId: num(r.artistId), album: text(r.collectionName), albumId: num(r.collectionId), art: safe(r.artworkUrl100), url: safe(kind === 'album' ? r.collectionViewUrl : r.trackViewUrl), albumUrl: safe(r.collectionViewUrl), date: text(r.releaseDate).slice(0, 10), len: num(r.trackTimeMillis) / 1000, genre: text(r.primaryGenreName), no: num(r.trackNumber), disc: num(r.discNumber), songs: num(r.trackCount) };
-    if (!x.id || !x.title || !x.url) return null; if (kind === 'song') known.set(x.id, x); return x;
+    const kind = r.kind === 'song' ? 'song' : r.wrapperType === 'collection' ? 'album' : null; if (!kind) return null;
+    const x = { kind, id: num(kind === 'album' ? r.collectionId : r.trackId), title: text(kind === 'album' ? r.collectionName : r.trackName), artist: text(r.artistName), artistId: num(r.artistId), album: text(r.collectionName), albumId: num(r.collectionId), art: safe(r.artworkUrl100), url: safe(kind === 'album' ? r.collectionViewUrl : r.trackViewUrl), date: text(r.releaseDate).slice(0, 10), len: num(r.trackTimeMillis) / 1000, genre: text(r.primaryGenreName), no: num(r.trackNumber), disc: num(r.discNumber), songs: num(r.trackCount) };
+    return x.id && x.title && x.url ? x : null;
   }
 
   // ---------- comparing titles ----------
   const plain = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'").replace(/&/g, ' and '), bare = s => plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const base = s => bare(plain(s).replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/\s-\s.*$/, ' ').replace(/\b(feat|ft)\.? .*$/, ' ')) || bare(s), extra = s => (plain(s).match(/\([^)]*\)|\[[^\]]*\]|\s-\s.*$/g) || []).join(' ');
   const names = s => plain(s).split(/\s*(?:,| and | x | feat\.? | ft\.? )\s*/).map(bare).filter(Boolean), same = (a, b) => names(a).some(n => names(b).includes(n));
-  const live = x => /\blive\b/.test(extra(x.title)), acoustic = x => /\b(acoustic|unplugged)\b/.test(extra(x.title));
+  const live = x => /\blive\b/.test(extra(x.title)), copy = x => /\b(karaoke|instrumental|tribute|in the style of|originally|made famous|cover)\b/.test(extra(x.title));
   const once = (l, key = x => bare(x.title) + '|' + bare(x.artist)) => { const s = new Set(); return l.filter(x => { const k = key(x); return s.has(k) ? false : s.add(k); }); };
-  // The same song among the files that may be played here: the public collection and the visitor's own.
-  const local = x => M.tracks.find(t => base(t.title) === base(x.title) && same(t.artist, x.artist) && bare(extra(t.title)).includes('live') === live(x)) || null;
+  // The same song among the files that may be played here: the public collection, the open songs and the visitor's own.
+  const local = x => [...M.tracks, ...M.open].find(t => base(t.title) === base(x.title) && same(t.artist, x.artist) && bare(extra(t.title)).includes('live') === live(x)) || null;
+  // Full songs of a similar kind, for a song that cannot be played here.
+  const KIN = [[/r&b|soul|funk/i, ['R&B', 'Trip-hop', 'Lo-fi']], [/hip-hop|rap/i, ['Trip-hop', 'Lo-fi', 'Downtempo']], [/dance|electronic|house|techno/i, ['Electronic', 'Synthwave', 'Synth-pop']], [/jazz|blues/i, ['Jazz', 'Downtempo', 'Lo-fi']], [/classical|soundtrack|instrumental/i, ['Modern classical', 'Ambient']], [/rock|alternative|metal/i, ['Alternative', 'Dream pop', 'Indie folk']], [/folk|country|singer/i, ['Indie folk', 'Alternative']], [/pop/i, ['Synth-pop', 'Dream pop', 'R&B', 'Chillwave']]];
+  const kin = x => { const g = (KIN.find(([re]) => re.test(x.genre)) || [0, ['Chillwave', 'Dream pop', 'Downtempo']])[1], seen = new Set(); return M.open.filter(t => g.includes(t.genre)).sort((a, b) => g.indexOf(a.genre) - g.indexOf(b.genre)).filter(t => !seen.has(t.artist) && seen.add(t.artist)).slice(0, 5); };
 
   // ---------- parts ----------
   const day = d => d ? new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(d)) : '', year = x => x.date.slice(0, 4);
-  const out = (href, html, cls = '') => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${html}<span class="sr"> (opens in a new tab)</span></a>`;
-  const pic = (x, big) => `<img src="${esc(big ? x.art.replace(/\/100x100bb\./, '/200x200bb.') : x.art)}" alt="" loading="lazy" draggable="false" onerror="this.remove()">`;
-  const store = (x, big) => out(x.url, x.art ? pic(x, big) : '', 'da').replace('<a ', `<a aria-label="${esc(x.title)} on Apple Music" `);
-  const rows = (l, disc) => `<ol class="agr far${disc ? ' disc' : ''}">${l.map(x => `<li>${disc ? `<i class="dn">${x.no}</i>` : store(x)}<button class="agrow" data-go="song:${x.id}"><span class="rt"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></span>${disc ? '' : `<span class="rl">${esc(x.album)}</span>`}<time>${x.len ? M.clock(x.len) : ''}</time></button></li>`).join('')}</ol>`;
-  const shelf = (l, cls = 'six') => `<ul class="agg ${cls}">${l.map(x => `<li>${out(x.url, `<span class="ta">${pic(x, true)}</span><b>${esc(x.title)}</b><small>${esc([x.artist, year(x)].filter(Boolean).join(', '))}</small>`)}</li>`).join('')}</ul>`;
-  const sec = (h, body) => body ? `<section><header><h4>${h}</h4></header>${body}</section>` : '', by = `<p class="agby">Results from <a href="https://music.apple.com/" target="_blank" rel="noopener">Apple Music<span class="sr"> (opens in a new tab)</span></a></p>`;
-  const busy = el => { el.innerHTML = '<p class="agw wait">Searching Apple Music</p>'; }, fail = (el, e, again) => { if (e.name === 'AbortError' || !el.isConnected) return; el.innerHTML = `<div class="agw"><p>${esc(e.message)}</p><button class="btn">Try again</button></div>`; $('button', el).onclick = ev => { ev.stopPropagation(); again(); }; };
-  const elsewhere = q => { const s = encodeURIComponent(q); return [['Spotify', 'https://open.spotify.com/search/' + s], ['YouTube Music', 'https://music.youtube.com/search?q=' + s], ['YouTube', 'https://www.youtube.com/results?search_query=' + s]]; };
-  const links = l => `<ul class="agx2">${l.map(([n, note, href]) => `<li>${out(href, `<b>${esc(n)}</b><small>${esc(note)}</small>${I.ui.out}`)}</li>`).join('')}</ul>`, yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+  const pic = (x, big) => x.art ? `<img src="${esc(big ? x.art.replace(/\/100x100bb\./, big === 2 ? '/600x600bb.' : '/300x300bb.') : x.art)}" alt="" loading="lazy" draggable="false" onerror="this.remove()">` : '';
+  const rows = (l, disc) => `<ol class="agr far${disc ? ' disc' : ''}">${l.map(x => `<li>${disc ? `<i class="dn">${x.no}</i>` : `<span class="da">${pic(x)}</span>`}<button class="agrow" data-go="song:${x.id}"><span class="rt"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></span>${disc ? '' : `<span class="rl">${esc(x.album)}</span>`}<time>${x.len ? M.clock(x.len) : ''}</time></button></li>`).join('')}</ol>`;
+  const full = l => `<ol class="agr far">${l.map(t => `<li><span class="da"><img src="${esc(t.cover)}" alt="" loading="lazy" draggable="false"></span><button class="agrow" data-play="${esc(t.id)}" aria-label="Play ${esc(t.title)} by ${esc(t.artist)}"><span class="rt"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span><span class="rl">${esc(t.genre || t.album || '')}</span><time>${t.len ? M.clock(t.len) : ''}</time></button></li>`).join('')}</ol>`;
+  const shelf = l => `<ul class="agg six">${l.map(x => `<li><button data-go="record:${x.id}"><span class="ta">${pic(x, 1)}</span><b>${esc(x.title)}</b><small>${esc([x.artist, year(x)].filter(Boolean).join(', '))}</small></button></li>`).join('')}</ul>`;
+  const sec = (h, body) => body ? `<section><header><h4>${h}</h4></header>${body}</section>` : '', facts = l => `<dl class="agfacts">${l.filter(f => f[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  const by = (url = 'https://music.apple.com/') => `<p class="agby">Song details from <a href="${esc(url)}" target="_blank" rel="noopener">Apple Music<span class="sr"> (opens in a new tab)</span></a></p>`;
+  const busy = (el, w) => { el.innerHTML = `<p class="agw wait">${w}</p>`; }, fail = (el, e, again) => { if (e.name === 'AbortError' || !el.isConnected) return; el.innerHTML = `<div class="agw"><p>${esc(e.message)}</p><button class="btn">Try again</button></div>`; $('button', el).onclick = ev => { ev.stopPropagation(); again(); }; };
 
+  // ---------- everything found for some words ----------
+  // AG.find (assets/afterglow/search.js, shared with the Afterglow app) decides what was meant and in which order it is shown.
+  const small = u => safe(String(u || '').replace(/\/\d+x\d+bb\./, '/100x100bb.')), single = s => String(s || '').replace(/ - (Single|EP)$/, '');
+  const songOf = t => { const a = t.apple || {}, x = { kind: 'song', id: num(a.song), title: text(t.title), artist: text(t.artist), artistId: num(a.artist), album: text(t.album), albumId: num(a.album), art: small(t.artwork), url: safe(t.appleMusicUrl) || 'https://music.apple.com/', date: text(t.releaseDate), len: num(t.durationMs) / 1000, genre: text(t.genre), no: num(t.position), disc: num(t.disc), songs: 0 }; if (x.id && x.albumId && x.len) known.set(x.id, x); return x; };
+  const recordOf = t => ({ kind: 'album', id: num((t.apple || {}).album), title: single(t.title), artist: text(t.artist), art: small(t.artwork || (t.cover || {}).artwork), date: text(t.releaseDate) });
+  const place = (rank, chart) => { let c = chart && chart.country || ''; try { c = new Intl.DisplayNames(['en'], { type: 'region' }).of(c); } catch (e) { } return `<p class="agno" title="From Apple Music’s daily list of the most played songs">No. ${rank} today${c ? ` in ${/^(Philippines|United|Netherlands)/.test(c) ? 'the ' : ''}${esc(c)}` : ''}</p>`; };
+  // Songs kept as favorites that have no recording here.
+  const KEEP = 'joelito:found'; let kept = []; try { kept = (JSON.parse(localStorage.getItem(KEEP)) || []).filter(x => x && x.id && x.title); } catch (e) { }
+  const isKept = id => kept.some(x => x.id === +id), keep = x => { const on = !isKept(x.id); kept = on ? [x, ...kept].slice(0, 300) : kept.filter(y => y.id !== x.id); try { localStorage.setItem(KEEP, JSON.stringify(kept)); } catch (e) { } return on; };
+  const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10Z"/></svg>';
+  const heart = x => `<button class="hrt" data-keep="${x.id}" aria-pressed="${isKept(x.id)}" aria-label="Favorite ${esc(x.title)}">${HEART}</button>`;
+  const list = (l, ranks) => { const seen = l.map(t => [songOf(t), ranks && ranks.get(t)]).filter(r => r[0].id); return seen.length ? `<ol class="agr far">${seen.map(([x, n]) => `<li><span class="da">${pic(x)}</span><button class="agrow" data-go="song:${x.id}"><span class="rt"><b>${esc(x.title)}</b><small>${esc(x.artist)}${n ? ` · No. ${n} today` : ''}</small></span><span class="rl">${esc(single(x.album))}</span><time>${x.len ? M.clock(x.len) : ''}</time></button>${heart(x)}</li>`).join('')}</ol>` : ''; };
+  const albumsOf = l => { const a = l.map(recordOf).filter(x => x.id); return a.length ? shelf(a) : ''; };
+  const folk = l => `<ul class="agg six">${l.map(a => `<li class="who"><button data-go="singer:${esc(a.name)}"><span class="ta">${pic({ art: small(a.cover && a.cover.artwork) }, 1)}</span><b>${esc(a.name)}</b><small>Artist</small></button></li>`).join('')}</ul>`;
+  const wire = (el, songs, on) => { const all = new Map(songs.map(t => { const x = songOf(t); return [x.id, x]; })); el.onclick = e => { const k = e.target.closest('[data-keep]'); if (k) { const x = all.get(+k.dataset.keep) || known.get(+k.dataset.keep) || kept.find(y => y.id === +k.dataset.keep); if (!x) return; const now = keep(x); $$(`[data-keep="${x.id}"]`, el).forEach(b => b.setAttribute('aria-pressed', now)); JOS.toast(now ? 'Added to Favorites' : 'Removed from Favorites', x.title); } on && on(e); }; };
+  const FILTERS = [['all', 'All'], ['songs', 'Songs'], ['artists', 'Artists'], ['albums', 'Albums']], SORTS = [['relevant', 'Most relevant'], ['popular', 'Most popular now'], ['newest', 'Recently released'], ['artist', 'Artist'], ['az', 'Alphabetical']];
+  let filter = 'all', order = 'relevant', asked = '', more = false;
+
+  function topCard(f) {
+    const t = f.top, person = t.kind === 'artist', x = songOf(person ? { ...t.cover } : t.song), own = person ? null : local(x);
+    return `<article class="agbest${person ? ' who' : ''}" aria-label="Top result"><i class="bg" aria-hidden="true">${pic(x, 1)}</i><span class="ta">${pic(x, 2)}</span><div><small>Top result</small><h3>${esc(person ? t.name : x.title)}</h3>${person ? `<p>${esc(['Artist', x.genre].filter(Boolean).join(' · '))}</p>` : `<p><button class="lnk" data-go="singer:${esc(x.artist)}">${esc(x.artist)}</button></p><p>${esc([single(x.album), year(x), x.len ? M.clock(x.len) : ''].filter(Boolean).join(' · '))}</p>`}${t.rank ? place(t.rank, f.chart) : ''}
+      <div class="acts">${person ? `<button class="btn main" data-go="singer:${esc(t.name)}">Open artist</button>` : `${own ? `<button class="btn main" data-play="${esc(own.id)}">${I.ui.play}Play</button>` : `<button class="btn main" data-go="song:${x.id}">Open song</button>`}${heart(x)}${x.albumId ? `<button class="btn" data-go="record:${x.albumId}">Album</button>` : ''}`}</div></div></article>`;
+  }
+  function paint(el, f, q) {
+    const ranked = f.ranks.size > 0, how = order === 'popular' && !ranked ? 'relevant' : order, sort = l => AG.find.sort(l, how, f), lead = f.top && f.top.kind === 'song' ? f.top.song : null, songs = sort(f.songs), star = f.star, popular = star ? sort(star.songs) : [], wants = k => filter === k, every = [...new Set([...f.songs, ...popular])];
+    const best = star && popular.length ? sec(`Popular songs by ${esc(star.name)}`, list(more ? popular : popular.slice(0, 5), f.ranks) + (popular.length > 5 ? `<button class="agl" data-more>${more ? 'Show fewer' : `Show all ${popular.length}`}</button>` : '')) : '', others = songs.filter(t => t !== lead), titled = sec('Songs', list(others.slice(0, filter === 'all' ? 6 : 60), f.ranks));
+    const like = (lead || star && star.songs[0]) && filter === 'all' ? kin(songOf(lead || star.songs[0])) : [];
+    const body = !f.top ? '' : wants('songs') ? sec('Songs', list(sort(every), f.ranks)) : wants('artists') ? f.artists.length ? sec('Artists', folk(f.artists)) : '' : wants('albums') ? sec('Albums', albumsOf(f.albums)) : topCard(f) + (lead ? titled + (f.artists.length ? sec('Artists', folk(f.artists.slice(0, 6))) : '') + best : best + titled + (f.artists.length > 1 ? sec('Artists', folk(f.artists.slice(0, 6))) : '')) + sec('Albums', albumsOf(f.albums.slice(0, 6))) + (like.length ? sec('You might also like', full(like)) : '');
+    el.innerHTML = (f.top ? `<div class="agbar"><div class="agchips" role="group" aria-label="Show">${FILTERS.map(([k, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${n}</button>`).join('')}</div>${/all|songs/.test(filter) && every.length > 1 ? `<label class="agsort"><span class="sr">Sort songs</span><select>${SORTS.filter(s => s[0] !== 'popular' || ranked).map(([k, n]) => `<option value="${k}"${k === how ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div>` : '') + (f.corrected && f.top ? `<p class="agmeant">Showing results for <b>${esc(f.corrected)}</b></p>` : '') + (body || `<p class="agw">${f.top ? 'Nothing here. Try another filter.' : `Nothing found for “${esc(q)}”. Check the spelling, or try the artist.`}</p>`) + (f.top ? by() : '');
+    const pick = $('select', el); if (pick) { pick.onchange = e => { e.stopPropagation(); order = pick.value; paint(el, f, q); }; }
+    wire(el, every, e => { const b = e.target.closest('[data-f]'), m = e.target.closest('[data-more]'); if (b) { filter = b.dataset.f; paint(el, f, q); $(`[data-f="${filter}"]`, el).focus({ preventScroll: true }); } if (m) { more = !more; paint(el, f, q); } });
+  }
   async function results(el, q) {
-    stop(); const c = ctl = new AbortController(), s = c.signal; el.classList.add('stale');
+    stop(); const c = ctl = new AbortController(), s = c.signal, term = q.replace(/\s+/g, ' ').trim(); el.classList.add('stale'); if (asked !== term) more = false; asked = term;
     try {
-      await wait(cache.size ? 420 : 300, s); if (!el.childElementCount) busy(el);
-      const l = await ask('search', { term: q, media: 'music', entity: 'song,musicVideo,album', limit: 25 }, s); if (s.aborted) return; const of = k => once(l.filter(x => x.kind === k));
-      el.innerHTML = l.length ? sec('Songs', of('song').length ? rows(of('song').slice(0, 8)) : '') + sec('Music videos', of('video').length ? shelf(of('video').slice(0, 6), 'wide') : '') + sec('Albums', of('album').length ? shelf(of('album').slice(0, 6)) : '') + by : `<p class="agw">Nothing on Apple Music for “${esc(q)}”. Check the spelling, or try the artist.</p>`;
-    } catch (e) { fail(el, e, () => results(el, q)); } finally { if (ctl === c) el.classList.remove('stale'); }
+      try { await ready(); } catch (e) { throw new Error('Search needs a connection. Your own music still plays.'); } if (s.aborted) return;
+      if (!AG.quick.hasSearch(term)) { if (!el.childElementCount) busy(el, 'Searching'); await wait(240, s); }
+      const mine = [...M.tracks, ...M.open], loved = mine.filter(t => M.liked(t)), f = await AG.find.explore(term, { signal: s, taste: { artists: [...new Set([...kept.slice(0, 12), ...loved].map(t => t.artist))], genres: [...new Set(loved.map(t => t.genre).filter(Boolean))], songs: kept.map(x => 'itunes:' + x.id) } });
+      if (!s.aborted) paint(el, f, q);
+    } catch (e) { if (e.code === 'cancelled') return; fail(el, e, () => results(el, q)); } finally { if (ctl === c) el.classList.remove('stale'); }
+  }
+
+  // ---------- an artist ----------
+  async function singer(el, name) {
+    stop(); const c = ctl = new AbortController(), s = c.signal; busy(el, 'Opening the artist');
+    try {
+      await ready(); const [a, chart] = await Promise.all([AG.quick.artist(name, { signal: s, enrich: false }), Promise.race([AG.find.charts(), new Promise(ok => setTimeout(ok, 1200, null))])]); if (s.aborted) return;
+      const ranks = new Map(a.topSongs.map(t => [t, chart && chart.rank(t)]).filter(r => r[1])), top = a.topSongs.filter(t => !(t.versions || []).some(v => v !== 'remaster')).sort((p, q) => (ranks.get(p) || 999) - (ranks.get(q) || 999)), all = [...a.albums, ...a.singles].sort((p, q) => q.releaseDate.localeCompare(p.releaseDate)), newest = all[0], together = top.filter(t => t.featuredArtists.length || bare(t.artist) !== bare(a.name)).slice(0, 5), here = [...M.tracks, ...M.open].filter(t => bare(t.artist) === bare(a.name)); let open = false;
+      const names = new Set([bare(a.name)]), near = (chart ? chart.list : []).filter(t => t.genre && t.genre === a.genre && !/,|&/.test(t.artist) && !names.has(bare(t.artist)) && names.add(bare(t.artist))).slice(0, 6);
+      const put = () => {
+        el.innerHTML = `<header class="agh one who"><span class="ta">${top[0] ? pic(songOf(top[0]), 2) : ''}</span><div><h3>${esc(a.name)}</h3><p>${esc(['Artist', a.genre].filter(Boolean).join(' · '))}</p></div></header>${here.length ? sec('Play here', full(here.slice(0, 5))) : ''}${sec('Popular songs', list(open ? top : top.slice(0, 5), ranks) + (top.length > 5 ? `<button class="agl" data-more>${open ? 'Show fewer' : `Show all ${top.length}`}</button>` : ''))}
+          ${newest ? sec('Latest release', `<ul class="agg six">${`<li><button data-go="record:${recordOf(newest).id}"><span class="ta">${pic(recordOf(newest), 1)}</span><b>${esc(newest.title)}</b><small>${esc(day(newest.releaseDate))}</small></button></li>`}</ul>`) : ''}${sec('Albums', albumsOf(a.albums.slice(0, 12)))}${sec('Singles and EPs', albumsOf(a.singles.slice(0, 12)))}${together.length > 1 ? sec('With other artists', list(together, ranks)) : ''}${near.length > 2 ? sec('You might also like', folk(near.map(t => ({ name: t.artist, cover: t })))) : ''}${by()}`;
+        wire(el, top, e => { if (e.target.closest('[data-more]')) { open = !open; put(); } });
+      }; put();
+    } catch (e) { if (e.code === 'cancelled') return; fail(el, e, () => singer(el, name)); }
+  }
+  // Favorites without a recording here, for the Favorites page.
+  function saved(el) { if (!el) return; kept.forEach(x => x.albumId && known.set(x.id, x)); el.innerHTML = kept.length ? sec('Saved from search', `<ol class="agr far">${kept.map(x => `<li><span class="da">${pic(x)}</span><button class="agrow" data-go="song:${x.id}"><span class="rt"><b>${esc(x.title)}</b><small>${esc(x.artist)}</small></span><span class="rl">${esc(single(x.album))}</span><time>${x.len ? M.clock(x.len) : ''}</time></button>${heart(x)}</li>`).join('')}</ol>`) : ''; wire(el, [], e => { if (e.target.closest('[data-keep]')) saved(el); }); }
+
+  // ---------- an album ----------
+  async function record(el, id) {
+    stop(); const c = ctl = new AbortController(), s = c.signal; busy(el, 'Opening the album');
+    try {
+      const l = await ask('lookup', { id, entity: 'song', limit: 200, country: 'PH' }, s); if (s.aborted) return; const a = l.find(x => x.kind === 'album'), songs = l.filter(x => x.kind === 'song').sort((p, q) => p.disc - q.disc || p.no - q.no); if (!a) throw new Error('This album was not found.');
+      const mine = songs.map(local).filter(Boolean), min = Math.round(songs.reduce((n, x) => n + x.len, 0) / 60);
+      el.innerHTML = `<header class="agh one"><span class="ta">${pic(a, 2)}</span><div><h3>${esc(a.title)}</h3><p><button class="lnk" data-go="singer:${esc(a.artist)}">${esc(a.artist)}</button></p>${facts([['Released', day(a.date)], ['Songs', String(songs.length || a.songs)], ['Length', min ? min + ' min' : ''], ['Genre', a.genre]])}</div></header>${sec('Play now', mine.length ? full(mine) : '')}${rows(songs, true)}${by(a.url)}`;
+    } catch (e) { fail(el, e, () => record(el, id)); }
+  }
+
+  // ---------- lyrics, from this site's own server ----------
+  let off = false;
+  // null: there is no answer, so nothing is said about it. It is not asked again on this visit.
+  async function words(x, signal, more) {
+    if (off) return null;
+    try { await script('discover'); return await AG.discover.getSynchronizedLyrics({ title: x.title, artist: x.artist, album: x.album, durationMs: Math.round(x.len * 1000) || undefined, ...more }, { signal }); }
+    catch (e) { if (e.code === 'cancelled') throw new DOMException('', 'AbortError'); if (/^(not_configured|not_published|bad_answer|offline)$/.test(e.code)) off = true; return null; }
+  }
+  function verses(l) {
+    if (l.instrumental || l.status === 'instrumental') return '<p class="agw">This song is instrumental.</p>';
+    if (l.status === 'needs_selection') return `<p class="agw">There is more than one recording. Which one is it?</p><div class="agpick">${(l.candidates || []).slice(0, 5).map(c => `<button class="btn" data-lrclib="${+c.lrclibId}">${esc([c.album || c.title, c.durationSeconds ? M.clock(c.durationSeconds) : ''].filter(Boolean).join(', '))}</button>`).join('')}</div>`;
+    if (l.status !== 'available') return ''; // also when they were found but may not be shown
+    return (l.lines && l.lines.length ? `<div class="agwords" tabindex="0" role="group" aria-label="Lyrics">${l.lines.map(x => `<p>${esc(x.text || '♪')}</p>`).join('')}</div>` : `<div class="agwords plain" tabindex="0" role="group" aria-label="Lyrics">${esc(l.plainLyrics || '')}</div>`) + '<p class="agby">Lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a></p>';
   }
 
   // ---------- one song, with everything around it ----------
   async function song(el, id) {
-    stop(); const c = ctl = new AbortController(), s = c.signal; busy(el); let x = known.get(+id);
-    try { if (!x) x = (await ask('lookup', { id, entity: 'song' }, s)).find(r => r.kind === 'song'); if (!x) throw new Error('Apple Music does not have this song any more.'); } catch (e) { return fail(el, e, () => song(el, id)); }
-    if (s.aborted) return; const mine = local(x), q = `${x.artist} ${x.title.replace(/[[\]()]/g, ' ')}`.replace(/\s+/g, ' '), TABS = [['listen', 'Listen'], ['video', 'Video'], ['lyrics', 'Lyrics'], ['album', 'Album']]; let tab = 'listen', near = null, disc = null, wrong = null, discWrong = null;
-    el.innerHTML = `<header class="agh one"><span class="ta">${store(x, true)}</span><div><h3>${esc(x.title)}</h3><p><button class="lnk" data-go="search:${esc(x.artist)}">${esc(x.artist)}</button></p>
-      <dl class="agfacts">${[['Album', x.album], ['Released', day(x.date)], ['Length', x.len ? M.clock(x.len) : ''], ['Genre', x.genre]].filter(f => f[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></header>
-      <div class="agtabs" role="tablist" aria-label="${esc(x.title)}">${TABS.map(([k, n]) => `<button role="tab" id="dt-${k}" data-tab="${k}" aria-controls="dtPane">${n}</button>`).join('')}</div><div id="dtPane" class="agpane" role="tabpanel"></div><div data-near></div>${by}`;
-    const pane = $('.agpane', el), wait1 = w => `<p class="agw wait">${w}</p>`, others = elsewhere(q);
+    stop(); const c = ctl = new AbortController(), s = c.signal; let x = known.get(+id); if (!x) busy(el, 'Opening the song');
+    try { if (!x) x = (await ask('lookup', { id, entity: 'song', country: 'PH' }, s)).find(r => r.kind === 'song'); if (!x) throw new Error('This song was not found.'); await M.openMusic().catch(() => {}); } catch (e) { return fail(el, e, () => song(el, id)); }
+    if (s.aborted) return; const mine = local(x), TABS = [['listen', 'Listen'], ['versions', 'Versions'], ['lyrics', 'Lyrics'], ['album', 'Album']]; let tab = 'listen', near = null, disc = null, wrong = null, discWrong = null, sung;
+    el.innerHTML = `<header class="agh one"><span class="ta">${pic(x, 2)}</span><div><h3>${esc(x.title)}</h3><p><button class="lnk" data-go="singer:${esc(x.artist)}">${esc(x.artist)}</button></p>${facts([['Album', x.album], ['Released', day(x.date)], ['Length', x.len ? M.clock(x.len) : ''], ['Genre', x.genre]])}</div></header>
+      <div class="agtabs" role="tablist" aria-label="${esc(x.title)}">${TABS.map(([k, n]) => `<button role="tab" id="dt-${k}" data-tab="${k}" aria-controls="dtPane">${n}</button>`).join('')}</div><div id="dtPane" class="agpane" role="tabpanel"></div><div data-near></div>${by(x.url)}`;
+    const pane = $('.agpane', el), wait1 = w => `<p class="agw wait">${w}</p>`;
     const PANE = {
-      listen: () => (mine ? `<div class="agmine"><button class="btn main" data-play="${esc(mine.id)}">${I.ui.play}Play in Afterglow</button><p>${mine.store === 'demo' ? 'This song is in the collection here.' : 'You added this song to this browser.'}</p></div>` : '') + links([['Apple Music', 'Open this song', x.url], ...others.map(([n, h]) => [n, 'Search for it', h])]),
-      video: () => { const v = near && near.filter(r => r.kind === 'video'), l = near && near.filter(r => live(r) && !acoustic(r)), a = near && near.filter(acoustic), m = v && v.filter(r => !live(r) && !acoustic(r));
-        return (mine && mine.video ? `<div class="agmine"><button class="btn main" data-film="${esc(mine.id)}">${I.ui.play}Watch in Afterglow</button></div>` : '') + (near ? sec('Music video', m.length ? shelf(m.slice(0, 4), 'wide') : '') + sec('Live', l.length ? rowsOut(l.slice(0, 5)) : '') + sec('Acoustic', a.length ? rowsOut(a.slice(0, 5)) : '') : wrong ? `<p class="agw">${esc(wrong)}</p>` : wait1('Looking for videos and other versions'))
-          + sec('On YouTube', links([['Music video', 'Search YouTube', yt(q + ' official video')], ['Live performances', 'Search YouTube', yt(q + ' live')], ['Acoustic versions', 'Search YouTube', yt(q + ' acoustic')]])); },
-      lyrics: () => mine && M.lines(mine) ? `<div class="agmine"><button class="btn main" data-sing="${esc(mine.id)}">${I.ui.play}Play with lyrics</button><p>${M.lines(mine).length} timed lines in ${mine.store === 'demo' ? 'this collection' : 'this browser'}.</p></div>` : `<p class="agw">There are no lyrics for this song here. Look for them here.</p>` + links([['Apple Music', 'Open this song', x.url], ['Musixmatch', 'Search for the lyrics', 'https://www.musixmatch.com/search?query=' + encodeURIComponent(q)]]),
-      album: () => disc ? `<div class="agdisc">${x.albumUrl ? out(x.albumUrl, `<b>${esc(x.album)}</b> on Apple Music`, 'lnk') : ''}<span>${disc.length} songs${year(x) ? ', ' + year(x) : ''}</span></div>${rows(disc, true)}` : discWrong ? `<p class="agw">${esc(discWrong)}</p>` : x.albumId ? wait1('Opening the album') : '<p class="agw">Apple Music does not list an album for this song.</p>'
+      listen: () => {
+        if (mine) return `<div class="agmine"><button class="btn main" data-play="${esc(mine.id)}">${I.ui.play}Play</button><p>${M.own(mine) ? 'You added this song to this browser.' : 'The full song plays here.'}</p></div>`;
+        return `<div class="agmiss"><p><b>There is no recording of this song here.</b>If you have the file, add it and it plays in full. It stays in this browser.</p><button class="btn main" data-own="${x.id}">Add your own file</button></div>${sec('Full songs with a similar feel', kin(x).length ? full(kin(x)) : '')}`;
+      },
+      versions: () => near ? near.length ? rows(near.slice(0, 12)) : '<p class="agw">No other versions were found.</p>' : wrong ? `<p class="agw">${esc(wrong)}</p>` : wait1('Looking for other versions'),
+      lyrics: () => mine && M.lines(mine) ? `<div class="agmine"><button class="btn main" data-sing="${esc(mine.id)}">${I.ui.play}Play with lyrics</button></div>` : sung === undefined ? wait1('Looking for lyrics') : sung && verses(sung) || '<p class="agw">Lyrics aren’t available for this song.</p>',
+      album: () => disc ? `<div class="agdisc"><button class="lnk" data-go="record:${x.albumId}"><b>${esc(x.album)}</b></button><span>${disc.length} songs${year(x) ? ', ' + year(x) : ''}</span></div>${rows(disc, true)}` : discWrong ? `<p class="agw">${esc(discWrong)}</p>` : x.albumId ? wait1('Opening the album') : '<p class="agw">This song is not on an album.</p>'
     };
-    const rowsOut = l => `<ol class="agr far">${l.map(r => `<li>${store(r)}${out(r.url, `<span class="rt"><b>${esc(r.title)}</b><small>${esc(r.kind === 'video' ? 'Music video' : r.album)}</small></span><time>${r.len ? M.clock(r.len) : ''}</time>`, 'agrow')}</li>`).join('')}</ol>`;
-    const show = k => { tab = k; $$('[role=tab]', el).forEach(t => { const on = t.dataset.tab === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }); pane.setAttribute('aria-labelledby', 'dt-' + k); pane.innerHTML = PANE[k](); if (k === 'album' && !disc && x.albumId) ask('lookup', { id: x.albumId, entity: 'song' }, s).then(l => { disc = l.filter(r => r.kind === 'song').sort((a, b) => a.disc - b.disc || a.no - b.no); }, e => { if (e.name !== 'AbortError') discWrong = e.message; }).then(() => !s.aborted && tab === 'album' && (pane.innerHTML = PANE.album())); };
+    const put = () => { pane.innerHTML = PANE[tab](); };
+    const show = k => {
+      tab = k; $$('[role=tab]', el).forEach(t => { const on = t.dataset.tab === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }); pane.setAttribute('aria-labelledby', 'dt-' + k); put();
+      if (k === 'lyrics' && sung === undefined && !(mine && M.lines(mine))) find(); if (k === 'versions' && !near && !wrong) others();
+      if (k === 'album' && !disc && x.albumId) ask('lookup', { id: x.albumId, entity: 'song', limit: 200, country: 'PH' }, s).then(l => { disc = l.filter(r => r.kind === 'song').sort((a, b) => a.disc - b.disc || a.no - b.no); }, e => { if (e.name !== 'AbortError') discWrong = e.message; }).then(() => !s.aborted && tab === 'album' && (pane.innerHTML = PANE.album()));
+    };
+    // Asked only when the tab is opened, once per song.
+    const find = async more => { let r; try { r = await words(x, s, more); } catch (e) { return; } if (s.aborted) return; sung = r; if (tab === 'lyrics') pane.innerHTML = PANE.lyrics(); };
+    const others = async () => { try { near = once((await ask('search', { term: `${x.artist} ${base(x.title)}`.toLowerCase(), media: 'music', entity: 'song', limit: 40, country: 'PH' }, s)).filter(r => r.kind === 'song' && r.id !== x.id && bare(r.title) !== bare(x.title) && same(r.artist, x.artist) && base(r.title) === base(x.title)), r => bare(r.title)); } catch (e) { if (e.name === 'AbortError') return; wrong = e.message; } if (!s.aborted && tab === 'versions') pane.innerHTML = PANE.versions(); };
+    pane.addEventListener('click', e => { const l = e.target.closest('[data-lrclib]'); if (!l) return; sung = undefined; pane.innerHTML = PANE.lyrics(); find({ lrclibId: +l.dataset.lrclib }); });
     const tabs = $('.agtabs', el);
-    tabs.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (!t) return; show(t.dataset.tab); if (tab === 'listen' && mine && !(M.playing && M.track === mine)) M.start(mine); });
+    tabs.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) show(t.dataset.tab); });
     tabs.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const i = TABS.findIndex(t => t[0] === tab), k = TABS[(i + d + 4) % 4][0]; show(k); $('#dt-' + k, el).focus(); });
     show('listen');
-    // The other versions, then more by the same artist. Both answers are kept, so going back asks nothing again.
-    try { near = once((await ask('search', { term: `${x.artist} ${base(x.title)}`, media: 'music', entity: 'song,musicVideo', limit: 40 }, s)).filter(r => r.id !== x.id && same(r.artist, x.artist) && base(r.title) === base(x.title)), r => r.kind + bare(r.title)); } catch (e) { if (e.name === 'AbortError') return; wrong = e.message; }
-    if (!s.aborted && tab === 'video') pane.innerHTML = PANE.video();
-    try { const l = x.artistId ? once((await ask('lookup', { id: x.artistId, entity: 'song', limit: 25 }, s)).filter(r => r.kind === 'song' && base(r.title) !== base(x.title)), r => base(r.title)).slice(0, 6) : []; if (!s.aborted) $('[data-near]', el).innerHTML = sec(`More by ${esc(x.artist)}`, l.length ? rows(l) : ''); } catch (e) { }
+    try { const l = x.artistId ? once((await ask('lookup', { id: x.artistId, entity: 'song', limit: 25, country: 'PH' }, s)).filter(r => r.kind === 'song' && base(r.title) !== base(x.title)), r => base(r.title)).slice(0, 6) : []; if (!s.aborted) $('[data-near]', el).innerHTML = sec(`More by ${esc(x.artist)}`, l.length ? rows(l) : ''); } catch (e) { }
   }
-  JOS.discover = { results, song, stop, local };
+  JOS.discover = { results, song, record, singer, saved, stop, local, ready, found: id => known.get(+id) || null };
 })();

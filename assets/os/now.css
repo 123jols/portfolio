@@ -14,8 +14,8 @@
 .screen .npp{width:38px;height:38px;background:var(--press)}
 .screen .npp:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
 .npp svg{width:24px;height:24px}
-.screen :is(.nlike,.nwords){color:var(--ink-2)}
-.screen :is(.nlike,.nwords)[aria-pressed=true]{color:var(--accent)}
+.screen :is(.nlike,.nshuf){color:var(--ink-2)}
+.screen :is(.nlike,.nshuf)[aria-pressed=true]{color:var(--accent)}
 .nlike[aria-pressed=true] svg{fill:currentColor}
 .nart{position:relative;display:block;flex:none;overflow:hidden;background:var(--press)}
 .screen .nart>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -36,13 +36,21 @@
 .nseek:has(:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
 .ntimes{display:flex;justify-content:space-between;margin-top:3px;font-size:12px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
 
+/* Live Lyrics: on or off, the theme, the whole screen */
+.nlive{display:flex;align-items:center;gap:2px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+.screen .nlv{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:32px;padding:0 4px 0 0;border-radius:9px;font-size:13.5px;font-weight:570;text-align:left}
+.nlv i{order:-1;flex:none;position:relative;width:34px;height:21px;border-radius:11px;background:color-mix(in srgb,var(--ink) 24%,transparent);transition:background-color var(--t2)}
+.nlv i::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform var(--t2) var(--spring)}
+.nlv[aria-checked=true] i{background:var(--accent)}.nlv[aria-checked=true] i::after{transform:translateX(13px)}
+.nlv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* ---------- desktop widget ---------- */
 .wmus{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 11px;padding:12px;overflow:hidden}
 .wmus .nart{width:46px;height:46px;border-radius:10px;box-shadow:0 5px 12px -5px rgba(0,0,0,.5)}
 .wmus .nhead{margin-right:-5px}
 .wmus .nhead .nb{width:28px}
 @container os (max-width:1000px){.wmus{column-gap:9px}.wmus .nhead{gap:0}.wmus .nhead .nb{width:25px}.wmus .nhead .nb svg{width:18px}}
-.wmus :is(.nlines,.nseek,.ntimes,.nctl){grid-column:1/-1}
+.wmus :is(.nlines,.nseek,.ntimes,.nctl,.nlive){grid-column:1/-1}
 .wmus .nseek{margin-top:10px}
 .wmus .nctl{margin-top:6px}
 .nlines{display:none;min-height:48px}
@@ -122,6 +130,7 @@
   .screen .nopen{display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:100%;touch-action:none}
   .nmini .nart{width:44px;height:44px;border-radius:12px}
   .screen .nmini .nb{width:44px;height:44px;background:none;touch-action:none}.nmini .npp svg{width:27px;height:27px}
+  .nmini:not(.bar) [data-m=next],.puck .nfull{display:none}
   .nline{position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--ink) 18%,transparent);overflow:hidden}
   .nline::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(var(--at,0));transform-origin:0 0}
   /* small: the artwork with the song's progress around it */
