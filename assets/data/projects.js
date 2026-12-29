@@ -168,17 +168,19 @@
       longDescription: [
         'Afterglow is a music app I designed and built for the browser. While a song plays, its lyrics appear line by line in large lettering over moving silk. When a song has no timed lyrics, the artwork takes their place.',
         'It plays 76 full songs that their artists share under open licences, five original demos and any music files you add. Search also finds songs it cannot play, and says so instead of offering a cover or a clip.',
-        'The same player runs inside Joelito OS, the desktop version of this portfolio, where the lyrics fill the desktop.'
+        'The same player runs inside Joelito OS, the desktop version of this portfolio, where the lyrics fill the desktop.',
+        'Behind it is a backend of ten n8n workflows that look up songs, artists, albums and lyrics. It has its own page here: Afterglow Backend.'
       ],
       category: 'Music player', projectType: 'personal', collections: ['web', 'creative'], year: 2026, status: 'In development',
-      technologies: ['HTML', 'CSS', 'JavaScript', 'WebGL', 'Node.js', 'GitHub', 'Vercel'],
-      alsoUses: ['Web Audio', 'n8n'],
+      technologies: ['HTML', 'CSS', 'JavaScript', 'WebGL', 'Node.js', 'n8n', 'GitHub', 'Vercel'],
+      alsoUses: ['Web Audio'],
       screenshots: [
         desk('afterglow/now', 'Afterglow playing Let It In, with the album cover on the left and a lyric in large cream and gold letters over red silk', 'The player. Let It In by Josh Woodward, CC BY 4.0'),
         desk('afterglow/desktop', 'Joelito OS desktop with a lyric in large letters behind the widgets, icons and dock', 'Lyrics as the desktop wallpaper'),
         desk('afterglow/song', 'Song page with the cover, the song details and the current lyric line highlighted', 'A song page that follows the music'),
         desk('afterglow/live', 'A lyric filling the whole screen in large serif letters over red silk', 'The words on the whole screen'),
         desk('afterglow/home', 'Afterglow home page with a moonlit mountain lake and a row of collections', 'Home, with collections by mood'),
+        desk('afterglow-backend/map', 'Diagram of a question going from Afterglow through a server to n8n workflows and music sources', 'The n8n backend behind it'),
         phone('afterglow/phone-lyrics', 'Lyrics in large letters above the playback controls on a phone', 'Lyrics on a phone'),
         phone('afterglow/phone-now', 'Album cover, song title and playback controls on a phone', 'The player on a phone')
       ],
@@ -202,6 +204,41 @@
       ],
       progress: 'In development. Playback, your own files and Live Lyrics work today. Timed lyrics cover part of the collection so far, and no commercial music is included.',
       visibility: 'public'
+    },
+    {
+      id: 'p-afterglow-backend', name: 'Afterglow Backend', slug: 'afterglow-backend', featured: 0,
+      description: 'The n8n workflows that find songs, artists, albums and lyrics for Afterglow.',
+      longDescription: [
+        'When someone searches in Afterglow, the question goes to a small server and from there to n8n. A workflow checks it, looks in its own memory, asks public music sources and sends back one clean answer.',
+        'There are ten workflows with 223 steps in total. Six answer questions. The others keep the memory tidy, note errors and report whether the backend is online. One is no longer used.'
+      ],
+      category: 'Automation backend', projectType: 'personal', collections: ['web'], year: 2026, status: 'In development',
+      technologies: ['n8n', 'Node.js', 'JavaScript', 'REST APIs'],
+      alsoUses: ['MusicBrainz', 'ListenBrainz', 'LRCLIB', 'Wikidata'],
+      screenshots: [
+        desk('afterglow-backend/map', 'Diagram of a question going from Afterglow and Joelito OS through a server to six n8n workflows and on to seven music sources', 'How a question travels'),
+        desk('afterglow-backend/search', 'Diagram of the search workflow with its 22 steps in three rows: check, look up and answer', 'The search workflow, drawn from n8n'),
+        desk('afterglow-backend/workflows', 'Small diagrams of all ten workflows with the number of steps in each', 'All ten workflows')
+      ],
+      tone: { bg: '#10090C', ink: '#FFF5E5', accent: '#FF7F9C' },
+      githubUrl: null, demoUrl: null, demoLabel: null,
+      updatedAt: '2026-12-28T18:53:45Z',
+      role: 'Design and development.',
+      problem: 'Facts about a song are spread over many services. Each one has its own format and its own limits, and a browser should never hold a secret key.',
+      approach: 'Each question has its own workflow in n8n. The server in between checks every question, limits how many can be asked and adds the key, so the browser never sees n8n.',
+      features: [
+        'Search, song, artist, album, lyrics and recommendation workflows',
+        'Answers are remembered, so the same question is not asked twice',
+        'Waits and tries again when a source is busy',
+        'Errors are saved with keys and tokens removed',
+        'A weekly clean-up of old answers'
+      ],
+      challenges: [
+        'The same recording appears many times under slightly different names. The search workflow removes the copies and puts the best match first.',
+        'Free sources allow only a few questions at a time. The workflows pause between calls, and the server stops asking once its daily limit is reached.'
+      ],
+      progress: 'All ten workflows are published in n8n Cloud. They work with the app on my computer. Connecting the public site is the next step.',
+      visibility: 'private'
     },
     {
       id: 'p-liloan', name: 'Liloan in Six Stamps', slug: 'liloan', featured: 0,
