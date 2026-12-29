@@ -4,7 +4,7 @@
 // const live = AG.live.create(host, { source, back, safe, focus, quality, onstate })   fills `host`
 //   source()  { time, playing, waiting?, duration, rate?, levels? }   levels: the real loudness, or null when the sound may not be read
 //   safe()    the part of the screen where lyrics must stay: { x, y, w, h, fill? } in pixels, or null for all of it
-// live.song({ id, title, artist, lines, colors, image, duration }), live.back('cloth' | null, {image, focus, grade}), live.start(), live.stop(), live.still(time), live.destroy()
+// live.song({ id, title, artist, lines, colors, image, duration }), live.back('cloth' | null, {image, focus, grade}), live.start(), live.stop(), live.still(time), live.hush(true | false), live.destroy()
 (() => {
   'use strict';
   const AG = window.AG = window.AG || {}, P = AG.plan, { clamp, mix, spin, themes } = P;
@@ -66,24 +66,29 @@ void main(){vec2 u=vec2(v.x,1.-v.y);vec3 c=texture(now,u).rgb;if(xf<1.)c=mix(tex
 in vec2 q;out vec2 v;uniform vec3 X,Y,O;uniform vec4 view;uniform vec2 mid;
 void main(){v=q*.5+.5;vec3 p=O+X*q.x*.5+Y*q.y*.5;float w=1.-p.z/view.z;gl_Position=vec4((p.x+mid.x*w)*2./view.x,-(p.y+mid.y*w)*2./view.y,0.,w);}`;
   const WORDF = `#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D tx,sc;uniform vec4 cell,span;uniform vec2 px,mv,drop,wipe;uniform vec3 c0,c1;uniform float al,lev,lod,push,lit,sha,shl,metal,t,part;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D tx,sc;uniform vec4 cell,span;uniform vec2 px,mv,drop,wipe,sing;uniform vec3 c0,c1,c2;uniform float emb,elod,al,lev,lod,push,lit,sha,shl,metal,t,part;
 float cov(vec2 q,float l){vec2 b=step(vec2(0),q)*step(q,vec2(1));return textureLod(tx,cell.xy+q*cell.zw,l).r*b.x*b.y;}
 float soft(vec2 q,float l,vec2 e){if(l<1.2)return cov(q,l);vec2 r=e*exp2(l)*.62;return .28*cov(q,l)+.18*(cov(q+r*vec2(.9,.3),l)+cov(q+r*vec2(-.3,.9),l)+cov(q-r*vec2(.9,.3),l)+cov(q-r*vec2(-.3,.9),l));}
 void main(){
   vec2 s=gl_FragCoord.xy*px;vec4 b=texture(sc,s);float h=b.a;vec2 e=1./(vec2(textureSize(tx,0))*cell.zw),q=v;
-  vec2 g=vec2(texture(sc,s+vec2(px.x*5.,0)).a-h,texture(sc,s+vec2(0,px.y*5.)).a-h);q+=vec2(-g.x,g.y)*push;
+  vec2 g=vec2(texture(sc,s+vec2(px.x*11.,0)).a-texture(sc,s-vec2(px.x*11.,0)).a,texture(sc,s+vec2(0,px.y*11.)).a-texture(sc,s-vec2(0,px.y*11.)).a)*.35;q+=vec2(-g.x,g.y)*push;
   vec2 dx=dFdx(v)/e,dy=dFdy(v)/e;float own=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))-.35),l=max(own,lod),a;
   if(dot(mv,mv)>1e-6){a=0.;for(int i=0;i<9;i++)a+=soft(q+mv*(float(i)/8.-.5),l,e);a/=9.;}else a=soft(q,l,e);
-  float along=span.x+v.x*span.y,show=1.,edge=1.;
-  if(lev<1.9){float d=lev-h-along*.32;show=smoothstep(-.035,.035,d);edge=1.-.62*exp(-max(d,0.)*13.)*(1.-smoothstep(1.,1.7,lev));}
+  float along=span.x+v.x*span.y,show=1.,edge=1.,lip=0.;
+  if(lev<1.9){float d=lev-h-along*.32,w=max(.03,fwidth(d)*.9),near=1.-smoothstep(1.15,1.62,lev);show=smoothstep(-w,w,d);lip=smoothstep(-.13,-.01,d)*(1.-show)*near; // the fold that lies over the word: its lip, and the shadow it throws on the letters
+    float over=0.;for(int i=1;i<5;i++)over=max(over,(texture(sc,s+px*vec2(-3.4,5.2)*float(i)).a+along*.32-lev)*(1.-float(i)*.13));edge=1.-near*max(.5*exp(-max(d,0.)*15.),.66*smoothstep(-.02,.16,over));}
   if(wipe.x<1.){float x=wipe.y>.5?1.-along:along;show*=smoothstep(0.,.14,wipe.x*1.16-x);}
   float shade=0.;if(sha>0.&&part!=1.)shade=soft(q-drop,shl,e)*sha*smoothstep(-.1,.2,lev-h-along*.32);
   if(part==0.&&sha>0.)shade=max(shade,0.);
   a*=show*al;if(part==2.)a=0.;
   vec3 c=mix(c0,c1,smoothstep(.15,.95,v.y));float near=dot(b.rgb,vec3(.5,.35,.15));c*=mix(1.,.8+.55*near,lit);c=mix(c,c*(.72+b.rgb*1.3),lit*.35);c*=edge;
+  if(sing.y>0.){float ahead=smoothstep(-.06,.16,along-sing.x);a*=1.-.3*ahead*sing.y;c=mix(c,c2,exp(-pow((along-sing.x)/.13,2.))*.6*sing.y);} // while it is sung, light runs through the word
   if(metal>0.){vec2 r=e*5.;vec2 n=vec2(cov(q+vec2(r.x,0),2.6)-cov(q-vec2(r.x,0),2.6),cov(q+vec2(0,r.y),2.6)-cov(q-vec2(0,r.y),2.6));float y=q.y*.9-n.y*.34+n.x*.16+.05*sin(t*.4+along*3.)+along*.12;
     float m=.5+.5*smoothstep(.2,.34,y)-.86*smoothstep(.46,.53,y)*(1.-smoothstep(.56,.74,y))-.18*smoothstep(.8,1.,y);m+=.5*exp(-pow((along-mod(t*.09,1.6)+.3+y*.2)/.09,2.));c=mix(c,mix(c0*.2,c0*1.06,clamp(m,0.,1.)),metal);}
-  o=vec4(c*a,a+shade*al*(1.-a));}`;
+  vec3 up=vec3(0);if(emb>0.&&part!=2.){ // before it comes out, the word presses against the cloth from behind
+    vec2 r=e*exp2(elod)*.9;float gx=cov(q+vec2(r.x,0),elod)-cov(q-vec2(r.x,0),elod),gy=cov(q+vec2(0,r.y),elod)-cov(q-vec2(0,r.y),elod),l=(gx*.45+gy*.9)*emb*(1.-show),body=cov(q,elod)*emb*(1.-show);
+    up=(b.rgb*1.9+vec3(.13,.022,.03))*max(l,0.)*1.1+b.rgb*body*.28+(b.rgb*1.5+c2*.05)*lip*cov(q,max(own,1.))*.8;shade=max(shade,max(-l,0.)*.95);}
+  o=vec4(c*a+up*al*(1.-a),a+shade*al*(1.-a));}`;
   const GRAIN = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform float k,t;float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
 void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=vec4(vec3(step(0.,n)),abs(n)*k);}`;
@@ -91,9 +96,9 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
   // ---------- how a word stands at a moment ----------
   const out4 = x => 1 - (1 - x) ** 4, out3 = x => 1 - (1 - x) ** 3, soft = x => x * x * (3 - 2 * x), in3 = x => x * x * x;
   function pose(it, sc, s, delay, I, still, H) {
-    const p = clamp((s - it.t0 - delay * it.dur * .55) / (it.dur * (1 - (delay ? .35 : 0)))), q = clamp((s - sc.leave) / sc.outFor), z = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, a: 1, lev: 2, lod: 0, wipe: 1, side: 0, thin: 0, push: 0 };
+    const p = clamp((s - it.t0 - delay * it.dur * .55) / (it.dur * (1 - (delay ? .35 : 0)))), q = clamp((s - sc.leave) / sc.outFor), z = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, a: 1, lev: 2, lod: 0, wipe: 1, side: 0, thin: 0, push: 0, emb: 0 };
     if (still) { z.a = soft(p) * (1 - soft(q)); return z; } const u = out4(p), v = soft(p), n = 1 - u, m = 1 - v, d = it.dir;
-    const move = it.move; if (move === 'silk') { z.lev = p >= 1 ? 2 : mix(-.3, 1.62, v * .55 + p * .45); z.y = n * it.h * .16; z.sx = 1 - n * .1 * I; z.lod = m * 1.5; z.push = m * .16; z.a = Math.min(1, p * 5); }
+    const move = it.move; if (move === 'silk') { z.lev = p >= 1 ? 2 : mix(-.3, 1.62, v * .55 + p * .45); z.y = n * it.h * .16; z.sx = 1 - n * .1 * I; z.lod = m * 1.2; z.push = m * .12; z.a = Math.min(1, p * 7); z.emb = soft(clamp(p * 5)) * (1 - soft(clamp((p - .5) * 2.4))); }
     else if (move === 'grow') { z.sx = z.sy = 1 - n * .42 * I; z.a = soft(Math.min(1, p * 2.4)); z.lod = m * 2.4; z.thin = n; }
     else if (move === 'stretch') { if (d > 0) { z.sx = 1 - n * .72; z.x = -n * it.w * .36; } else { z.sy = 1 - n * .8; z.y = n * it.h * .4; } z.a = Math.min(1, p * 9); z.thin = n; }
     else if (move === 'letters') { z.y = n * it.h * .7 * I; z.rx = -n * 1.25; z.a = soft(Math.min(1, p * 2.2)); }
@@ -105,7 +110,7 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
     else if (move === 'wipe') { z.wipe = p >= 1 ? 1 : soft(p) * .6 + p * .4; z.y = n * it.h * .06; z.side = 0; }
     else z.a = v;
     const run = clamp((s - it.t0) / Math.max(1, sc.leave - it.t0)); if (it.role === 'hero') { const k = 1 + .035 * run * I; z.sx *= k; z.sy *= k; } else if (it.role === 'weak') z.x += it.dir * run * it.size * .1 * I; else if (it.role === 'decor') { z.x -= it.dir * (run - .5) * it.size * .5 * I; z.a *= .5; }
-    if (q > 0) { const o = sc.out, w = soft(q), e = in3(q); if (o === 'silk') { if (it.role !== 'decor') z.lev = Math.min(z.lev, mix(1.62, -.35, q * .6 + w * .4)); z.y -= e * it.h * .1; z.lod = Math.max(z.lod, w * 1.6); z.push = w * .14; z.a *= 1 - clamp((q - .8) * 5); } else { z.a *= o === 'slide' || o === 'stretch' ? 1 - clamp((q - .55) * 2.3) : 1 - w; if (o === 'blur') { z.lod = Math.max(z.lod, w * 5); z.y -= e * it.size * .08; } else if (o === 'sink') { z.z -= e * sc.F * .6; z.lod = Math.max(z.lod, w * 3); } else if (o === 'pass') { z.z += e * sc.F * .55 * I; z.lod = Math.max(z.lod, w * 3); } else if (o === 'lift') { z.y -= e * it.size * .5; z.lod = Math.max(z.lod, w * 3); } else if (o === 'wipe') { z.wipe = Math.min(z.wipe, 1 - w); z.side = 1; z.a = 1; } else if (o === 'slide') z.x -= it.dir * e * sc.F * .3 * I; else if (o === 'stretch') z.sy *= 1 - e * .85; } }
+    if (q > 0) { const o = sc.out, w = soft(q), e = in3(q); if (o === 'silk') { if (it.role !== 'decor') z.lev = Math.min(z.lev, mix(1.62, -.35, q * .6 + w * .4)); z.y -= e * it.h * .1; z.lod = Math.max(z.lod, w * 1.6); z.push = w * .12; z.emb = Math.max(z.emb, soft(clamp(q * 2.4)) * (1 - soft(clamp((q - .6) * 2.6)))); z.a *= 1 - clamp((q - .8) * 5); } else { z.a *= o === 'slide' || o === 'stretch' ? 1 - clamp((q - .55) * 2.3) : 1 - w; if (o === 'blur') { z.lod = Math.max(z.lod, w * 5); z.y -= e * it.size * .08; } else if (o === 'sink') { z.z -= e * sc.F * .6; z.lod = Math.max(z.lod, w * 3); } else if (o === 'pass') { z.z += e * sc.F * .55 * I; z.lod = Math.max(z.lod, w * 3); } else if (o === 'lift') { z.y -= e * it.size * .5; z.lod = Math.max(z.lod, w * 3); } else if (o === 'wipe') { z.wipe = Math.min(z.wipe, 1 - w); z.side = 1; z.a = 1; } else if (o === 'slide') z.x -= it.dir * e * sc.F * .3 * I; else if (o === 'stretch') z.sy *= 1 - e * .85; } }
     return z;
   }
 
@@ -143,7 +148,7 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
     }
 
     // ---------- state ----------
-    let look = prefs.all(), song = { id: '', lines: [] }, plan = P.plan(song, look), scenes = new Map(), over = null, colors = null, aimed = null, inkNow = null, xf = 1, dip = 1, dipTo = 1, pending = null, vt = 40, speed = 0, est = 0, raw = -1, seen = 0, raf = 0, last = 0, on = false, step = 0, slowFor = 0, count = 0, odd = false, settle = 0, cueNo = -9, fontsReady = false, cursor = { x: 0, y: 0, px: 0, py: 0 };
+    let look = prefs.all(), song = { id: '', lines: [] }, plan = P.plan(song, look), scenes = new Map(), over = null, colors = null, aimed = null, inkNow = null, xf = 1, dip = 1, dipTo = 1, quiet = false, pending = null, vt = 40, speed = 0, est = 0, raw = -1, seen = 0, raf = 0, last = 0, on = false, step = 0, slowFor = 0, count = 0, odd = false, settle = 0, cueNo = -9, fontsReady = false, cursor = { x: 0, y: 0, px: 0, py: 0 };
     const S = { e: 0, bass: 0, mid: 0, hi: 0, hit: 0 }, still = () => calmNow(look), weak = () => look.quality === 'low';
     const theme = () => plan.theme, back = () => over?.name || theme().back;
     const view = () => ({ w: W, h: H, safe: o.safe?.() || null });
@@ -162,7 +167,7 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
     const turn = () => { if (still() && !on) return; boards.reverse(); boards[0].w = 0; xf = 0; }; // the last picture fades into the next one
     function rebuild(now) { plan = P.plan(song, look); scenes.clear(); cueNo = -9; aimed = goal(); if (!colors || now) colors = aimed.map(c => c.slice()); picture(); fonts(); }
     function change(fn, fade) { if (!on || still() || !fade) { fn(); rebuild(!on); redraw(); return; } const before = pending; pending = () => { before?.(); fn(); }; dipTo = 0; wake(2500); }
-    function apply() { const f = pending; pending = null; if (!f) return; const was = back(); f(); if (was !== back()) turn(); rebuild(false); dipTo = 1; o.onlook?.(); }
+    function apply() { const f = pending; pending = null; if (!f) return; const was = back(), seed = plan.seed; f(); if (was !== back() || seed !== `${song.id || ''}|${song.title || ''}`) turn(); rebuild(false); dipTo = quiet ? 0 : 1; o.onlook?.(); }
 
     // ---------- the phrases ----------
     // Before the first line, and in songs without words, the title stands on its own for a moment.
@@ -189,16 +194,17 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
       const list = [...sc.items].sort((a, b) => (b.role === 'decor') - (a.role === 'decor') || a.z - b.z);
       for (const it of list) {
         if (s < it.t0) continue; const letters = (it.arc || it.ring || it.move === 'letters') && !calm && P.LATIN.test(it.text) || !!(it.arc || it.ring), live = it.role === 'hero' && /archivo|bodoni/.test(it.style.f) && !weak() && !letters, z0 = pose(it, sc, s, 0, I, calm, H); let wt = it.style.w; if (live && z0.thin > .02) wt = Math.round(mix(it.style.w, 300, z0.thin * .9) / 60) * 60;
-        const moving = wt !== it.style.w, tx = raster(it.text, it.style, it.size * D * (moving ? .5 : 1.04), letters, wt), unitW = it.w / it.size / tx.ink; bind(unit.TX, tx.t); const n = tx.cells.length, decor = it.role === 'decor', warm = it.role === 'weak' || decor;
-        const c = flat ? (it.role === 'weak' ? ca : c0) : warm ? ca : c0; gl.uniform3fv(u.c0, c); gl.uniform3fv(u.c1, flat || th.light ? c : blend(c, colors[2], it.role === 'hero' ? .3 : .12)); gl.uniform1f(u.metal, th.metal && it.role === 'hero' && !decor ? .92 : 0); gl.uniform1f(u.lit, decor ? .6 : th.lit * (dark ? .4 : 1));
+        const moving = wt !== it.style.w, tx = raster(it.text, it.style, it.size * D * (moving ? .5 : 1.04), letters, wt), unitW = it.w / it.size / tx.ink; bind(unit.TX, tx.t); const n = tx.cells.length, decor = it.role === 'decor', warm = it.role === 'weak' || it.em || decor;
+        const c = flat ? (it.role === 'weak' || it.em ? ca : c0) : warm ? ca : c0; gl.uniform3fv(u.c0, c); gl.uniform3fv(u.c1, flat || th.light ? c : blend(c, colors[2], it.role === 'hero' ? .3 : .12)); gl.uniform1f(u.metal, th.metal && it.role === 'hero' && !decor ? .92 : 0); gl.uniform1f(u.lit, decor ? .6 : th.lit * (dark ? .4 : 1));
+        gl.uniform3fv(u.c2, flat || th.light ? ca : blend(colors[2], [1, 1, 1], warm ? .75 : .35)); let glow = 0, sung = 1; if (it.till && !calm) { sung = clamp((s - it.at) / Math.max(.12, it.till - it.at)); glow = clamp((s - it.at + .12) / .2) * (1 - soft(clamp((s - it.till) / .45))); } gl.uniform2f(u.sing, sung * 1.12, glow); gl.uniform1f(u.elod, clamp(Math.log2(tx.px * .035), 1, 5));
         const sha = decor ? 0 : th.shadow * look.shadow * (dark && !th.shadow ? .6 : 1), passes = n > 1 && sha > .02 ? [2, 1] : [0];
         for (const pass of passes) { gl.uniform1f(u.part, pass); tx.cells.forEach((cell, j) => {
           const z = n > 1 ? pose(it, sc, s, n > 1 ? j / (n - 1) : 0, I, calm, H) : z0; if (z.a <= .003 || z.lev < -.3 || z.wipe <= 0) return; z.sx *= 1 + beat * (it.role === 'hero' ? 1 : 0); z.sy *= 1 + beat * (it.role === 'hero' ? 1 : 0);
           const v = camera(place(it, sc, z, cell, unitW, s), sc, s), [X, Y, M] = v; if (1 - (M[2] + Math.abs(X[2]) / 2 + Math.abs(Y[2]) / 2) / sc.F < .07) return; let mx = 0, my = 0;
           if (!calm && step < 2 && !weak() && (z.x || z.z || z.y || z.sx < .98)) { const b = pose(it, sc, s - .022, n > 1 ? j / (n - 1) : 0, I, calm, H), w = camera(place(it, sc, b, cell, unitW, s - .022), sc, s - .022), p = onScreen(M, sc.F), q = onScreen(w[2], sc.F), lx = Math.hypot(...X) || 1, ly = Math.hypot(...Y) || 1, dx = p[0] - q[0], dy = p[1] - q[1]; mx = clamp((dx * X[0] + dy * X[1]) / lx / lx * .9 + (X[0] - w[0][0]) / lx * .3, -.3, .3); my = clamp((dx * Y[0] + dy * Y[1]) / ly / ly * .9, -.3, .3); if (Math.abs(mx) + Math.abs(my) < .004) mx = my = 0; }
           let lev = z.lev; if (decor) lev = Math.min(lev, .78); const far = decor ? 1.2 : clamp(-M[2] / sc.F * 1.5, 0, 2) * (z.z < -1 ? 0 : 1);
-          gl.uniform3fv(u.X, X); gl.uniform3fv(u.Y, Y); gl.uniform3fv(u.O, M); gl.uniform4fv(u.cell, cell.cell); gl.uniform4f(u.span, cell.from, cell.of, 0, 0); gl.uniform2f(u.mv, mx, my); gl.uniform2f(u.wipe, z.wipe, z.side); gl.uniform1f(u.al, z.a * dip * (decor ? th.light || flat ? .3 : .42 : 1)); gl.uniform1f(u.lev, lev); gl.uniform1f(u.lod, Math.max(z.lod + Math.log2(Math.max(1, tx.px / 260)) * (z.lod > .2 ? 1 : 0), far)); gl.uniform1f(u.push, z.push);
-          const off = .035 + .03 * clamp(z.lev < 1.7 ? 0 : 1); gl.uniform2f(u.drop, off * .55 / (cell.w * unitW), off / cell.h); gl.uniform1f(u.sha, sha * (it.role === 'hero' ? .85 : 1)); gl.uniform1f(u.shl, clamp(Math.log2(tx.px * .06), 1, 5.4) + .4); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.uniform3fv(u.X, X); gl.uniform3fv(u.Y, Y); gl.uniform3fv(u.O, M); gl.uniform4fv(u.cell, cell.cell); gl.uniform4f(u.span, cell.from, cell.of, 0, 0); gl.uniform2f(u.mv, mx, my); gl.uniform2f(u.wipe, z.wipe, z.side); gl.uniform1f(u.al, z.a * dip * (decor ? th.light || flat ? .3 : .42 : 1)); gl.uniform1f(u.lev, lev); gl.uniform1f(u.lod, Math.max(z.lod + Math.log2(Math.max(1, tx.px / 260)) * (z.lod > .2 ? 1 : 0), far)); gl.uniform1f(u.push, z.push); gl.uniform1f(u.emb, calm ? 0 : z.emb);
+          const off = .02 + .045 * soft(clamp((z.lev - .7) / .9)); gl.uniform2f(u.drop, off * .55 / (cell.w * unitW), off / cell.h); gl.uniform1f(u.sha, sha * (it.role === 'hero' ? .85 : 1)); gl.uniform1f(u.shl, clamp(Math.log2(tx.px * .06), 1, 5.4) + .4); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         }); }
       }
     }
@@ -206,10 +212,10 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
       const n = P.at(plan.cues, s + .5) + 1; if (!plan.cues[n] || plan.cues[n].from - s > 5) return; const sc = sceneOf(n); for (const it of sc.items) { const l = !!(it.arc || it.ring || it.move === 'letters' && P.LATIN.test(it.text)), before = texs.size; raster(it.text, it.style, it.size * D * 1.04, l); if (texs.size !== before) return; }
     }
     function paint(s, dt) {
-      frameNo++; const th = theme(), calm = still(), list = fontsReady ? showing(s) : []; const cue = [...list].reverse().find(c => c.cue.n >= 0 || c.cue.ground) || null, sm = step > 2 ? .34 : step > 1 ? .42 : step ? .5 : weak() ? .4 : .62, flatBg = th.flat && back() === th.back, bw = Math.max(2, Math.round(W * D * (flatBg ? 1 : sm / Math.max(1, D * .75)))), bh = Math.max(2, Math.round(H * D * (flatBg ? 1 : sm / Math.max(1, D * .75))));
+      frameNo++; const th = theme(), calm = still(), list = fontsReady && dip > 0 ? showing(s) : []; const cue = [...list].reverse().find(c => c.cue.n >= 0 || c.cue.ground) || null, sm = step > 2 ? .34 : step > 1 ? .42 : step ? .5 : weak() ? .4 : .62, flatBg = th.flat && back() === th.back, bw = Math.max(2, Math.round(W * D * (flatBg ? 1 : sm / Math.max(1, D * .75)))), bh = Math.max(2, Math.round(H * D * (flatBg ? 1 : sm / Math.max(1, D * .75))));
       shape(boards[0], bw, bh); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, boards[0].f); gl.viewport(0, 0, bw, bh); const name = back(), u = use(program('place-' + name, FLAT, AG.places.source(name))); bind(unit.IMG, pic.img); bind(unit.FORM, pic.form); const r = W / H, wide = pic.ratio;
       const seedN = P.hash(plan.seed || 'x') % 1000 / 100; for (const [k, v] of [['img', unit.IMG], ['form', unit.FORM]]) gl.uniform1i(u[k], v); gl.uniform2f(u.crop, Math.min(1, r / wide), Math.min(1, wide / r)); gl.uniform2f(u.at, pic.focus[0], pic.focus[1]); gl.uniform2f(u.par, calm ? 0 : cursor.px, calm ? 0 : cursor.py);
-      for (const [k, v] of [['asp', r], ['t', vt], ['e', calm ? .35 : S.e], ['bass', calm ? 0 : S.bass * look.intensity], ['mid', S.mid], ['hi', S.hi], ['mot', calm ? 0 : look.motion], ['grade', over?.grade ?? 1], ['has', pic.has], ['seed', seedN]]) gl.uniform1f(u[k], v); ['A', 'B', 'C', 'D'].forEach((k, i) => gl.uniform3fv(u[k], colors[i]));
+      for (const [k, v] of [['asp', r], ['t', vt], ['e', calm ? .35 : S.e], ['bass', calm ? 0 : S.bass * look.intensity], ['mid', S.mid], ['hi', S.hi], ['hit', calm ? 0 : S.hit * look.intensity], ['mot', calm ? 0 : look.motion], ['grade', over?.grade ?? 1], ['has', pic.has], ['seed', seedN]]) gl.uniform1f(u[k], v); ['A', 'B', 'C', 'D'].forEach((k, i) => gl.uniform3fv(u[k], colors[i]));
       if (th.flat) { const n = P.at(plan.cues, s), c = plan.cues[n], b = plan.cues[n - 1], g = th.grounds, first = [.2, .75, .3, .2]; gl.uniform4fv(u.q0, b ? b.shape : first); gl.uniform4fv(u.q1, c ? c.shape : first); gl.uniform1f(u.ck, c ? calm ? 1 : out3(clamp((s - c.from + .32) / Math.min(.75, (c.to - c.from) * .5))) : 1); if (g) { const now = c?.ground || g[0], was = c?.was || g[0]; gl.uniform3fv(u.G0, rgb(was[0])); gl.uniform3fv(u.G1, rgb(now[0])); gl.uniform3fv(u.S0, rgb(was[3])); gl.uniform3fv(u.S1, rgb(now[3])); } }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, can.width, can.height); let m = use(program('mix', FLAT, MIX)); bind(unit.SC, boards[0].t); bind(unit.WAS, boards[1].t); gl.uniform1i(m.now, unit.SC); gl.uniform1i(m.was, unit.WAS); gl.uniform1f(m.xf, soft(xf)); gl.uniform1f(m.bright, look.bright * (o.dim?.() ?? 1)); gl.uniform1f(m.cap, (th.light || th.flat) && back() === th.back ? 9 : .44); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); if (list.length) { const w = use(program('word', WORDV, WORDF)); gl.uniform1i(w.tx, unit.TX); gl.uniform1i(w.sc, unit.SC); gl.uniform2f(w.px, 1 / can.width, 1 / can.height); gl.uniform1f(w.t, vt); for (const sc of list) words(sc, s, w); }
@@ -221,11 +227,11 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
     function clock(now, dt) { const c = o.source(), r = c.time || 0; if (r !== raw) { raw = r; seen = now; } const go = c.playing && !c.waiting ? (c.rate || 1) : 0, to = raw + go * Math.min(1.1, (now - seen) / 1000); est += dt * go; if (Math.abs(to - est) > .32 || !go) est = to; else est += (to - est) * Math.min(1, dt * 5); return c; }
     // Loudness that is really heard where that is allowed; elsewhere a swell from the moments the words begin.
     function hear(c, s, dt) { let l = c.playing ? c.levels : null; if (!l) { const n = P.at(plan.cues, s), q = plan.cues[n]; let k = 0; if (q && c.playing) { let at = q.from; for (const w of q.tokens) if (w.time != null && w.time <= s) at = w.time; k = Math.exp(-Math.max(0, s - at) * 1.6); } l = { energy: c.playing ? .35 + .3 * k : 0, bass: .2 * k + (c.playing ? .15 : 0), mid: .3 * k, treble: .2, hit: 0 }; } const f = (k, v, a) => { S[k] += ((v || 0) - S[k]) * (1 - Math.exp(-dt / a)); }; f('e', l.energy, .5); f('bass', l.bass, .28); f('mid', l.mid, .4); f('hi', l.treble, .4); f('hit', l.hit, l.hit > S.hit ? .04 : .22); }
-    const moving = now => speed > .004 || xf < 1 || dip !== dipTo || settle > now;
+    const moving = now => speed > .004 || xf < 1 || dip !== dipTo || pending || settle > now;
     const wake = (ms = 0) => { settle = Math.max(settle, performance.now() + ms); if (on && !raf && !dead && !lost && !document.hidden) { last = performance.now(); count = slowFor = 0; raf = requestAnimationFrame(frame); } };
     function frame(now) {
       raf = 0; if (dead || lost || !on || document.hidden) return; const real = now - last; if (step > 2) { odd = !odd; if (odd) { raf = requestAnimationFrame(frame); return; } } last = now; const dt = Math.min(.1, real / 1000), c = clock(now, dt), ap = k => 1 - Math.exp(-dt / k), calm = still();
-      speed += ((c.playing ? 1 : 0) - speed) * ap(c.playing ? .5 : .9); if (speed < .004 && !c.playing) speed = 0; if (!calm) vt += dt * speed * (.55 + .6 * S.e) * look.motion * 1.5; hear(c, est, dt); if (xf < 1) xf = Math.min(1, xf + dt / 1.2); if (dip !== dipTo) { dip = dipTo > dip ? Math.min(1, dip + dt / .45) : Math.max(0, dip - dt / .24); if (!dip && pending) apply(); }
+      speed += ((c.playing ? 1 : 0) - speed) * ap(c.playing ? .5 : .9); if (speed < .004 && !c.playing) speed = 0; if (!calm) vt += dt * speed * (.55 + .6 * S.e) * look.motion * 1.5; hear(c, est, dt); if (xf < 1) xf = Math.min(1, xf + dt / 2.2); if (dip !== dipTo) { dip = dipTo > dip ? Math.min(1, dip + dt / .45) : Math.max(0, dip - dt / .24); } if (!dip && pending) apply();
       if (aimed) { let far = 0; colors = colors.map((x, i) => x.map((v, j) => { const d = aimed[i][j] - v; far = Math.max(far, Math.abs(d)); return v + d * ap(.55); })); if (far > .004) settle = Math.max(settle, now + 60); } cursor.px += (cursor.x - cursor.px) * ap(.5); cursor.py += (cursor.y - cursor.py) * ap(.5);
       paint(est, dt); if (c.playing) warm(est); measureSpeed(real); if (moving(now)) raf = requestAnimationFrame(frame);
     }
@@ -243,8 +249,9 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
       el, get theme() { return look.theme; }, get running() { return !!raf; }, get cue() { return plan.cues[cueNo] || null; }, get plan() { return plan; }, get tone() { return back() === theme().back ? theme().tone : .16; }, get ground() { const g = back() === theme().back && theme().grounds && (plan.cues[Math.max(0, cueNo)]?.ground || theme().grounds[0]); return g ? light(rgb(g[0])) : null; }, /* how bright it is behind this phrase, where that changes with every phrase */ ready: () => Promise.all([picture(), fonts()]),
       song(next, now) { const s = { id: '', title: '', artist: '', lines: [], ...next }, same = s.id === song.id; if (same && s.lines === song.lines && s.image === song.image && String(s.colors) === String(song.colors) && s.title === song.title) return; change(() => { song = s; }, !now && !!song.id && !(same && !song.lines?.length)); },
       back(name, opt) { const next = name ? { name, ...opt } : null; if (JSON.stringify(next) === JSON.stringify(over)) return; change(() => { over = next; }, true); }, refit() { scenes.clear(); redraw(); wake(100); },
+      hush(want) { quiet = !!want; dipTo = quiet || pending ? 0 : 1; if (!on) dip = dipTo; redraw(); wake(100); }, /* only the background lives on, without words */
       start() { if (dead) return; on = true; resize(); wake(400); }, stop() { on = false; cancelAnimationFrame(raf); raf = 0; }, wake,
-      still(time, t = 40) { vt = t; est = raw = time; if (pending) apply(); dip = dipTo = 1; xf = 1; colors = aimed.map(c => c.slice()); paint(time, 0); gl.finish(); return showing(time); }, state: () => ({ on, step, running: !!raf, bytes, time: est, cue: cueNo, w: can.width, h: can.height, lost }), scenes: showing,
+      still(time, t = 40) { vt = t; est = raw = time; if (pending) apply(); dip = dipTo = quiet ? 0 : 1; xf = 1; colors = aimed.map(c => c.slice()); paint(time, 0); gl.finish(); return showing(time); }, state: () => ({ on, step, running: !!raf, bytes, time: est, cue: cueNo, w: can.width, h: can.height, lost }), scenes: showing,
       destroy() { dead = true; on = false; cancelAnimationFrame(raf); off(); watch.disconnect(); reduced.removeEventListener?.('change', motion); document.removeEventListener('visibilitychange', seenAgain); removeEventListener('pointermove', point); gl.getExtension('WEBGL_lose_context')?.loseContext(); el.remove(); }
     };
     return api;
@@ -255,7 +262,7 @@ void main(){float n=h(floor(gl_FragCoord.xy)*.0131+fract(t*vec2(.71,.37)))-.5;o=
     let look = prefs.all(), song = { lines: [] }, plan = P.plan(song, look), at = -9, timer = 0; const p = document.createElement('p'); el.classList.add('plain'); el.append(p);
     const dress = () => { plan = P.plan(song, look); const t = plan.theme, c = palette(t, song.colors, look.palette === 'artwork').map(x => `rgb(${x.map(v => Math.round(v * 255)).join(' ')})`), s = t.type.hero.up ? t.type.soft : t.type.hero; font(s.f); el.style.background = `radial-gradient(90% 80% at 40% 40%,${c[1]},${c[3]})`; p.style.cssText = `color:${t.ink};font-family:"AG ${s.f}",${REST[s.f]};font-style:${s.it ? 'italic' : 'normal'}`; at = -9; };
     const show = () => { const s = o.source().time || 0, n = P.at(plan.cues, s), c = plan.cues[n], live = c && s < c.to ? n : -1; if (live === at) return; at = live; p.textContent = c && live >= 0 ? c.text : plan.cues.length ? '' : song.title || ''; const r = o.safe?.(); p.style.inset = r ? `${r.y}px auto auto ${r.x}px` : ''; if (r) { p.style.width = r.w + 'px'; p.style.height = r.h + 'px'; } p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); }; const off = prefs.on(n => { look = n; dress(); show(); }); dress();
-    return { el, plain: true, get theme() { return look.theme; }, running: false, tone: .1, ready: async () => {}, song(s) { song = { lines: [], ...s }; dress(); show(); }, back() {}, refit: show, start() { clearInterval(timer); timer = setInterval(show, 120); show(); }, stop() { clearInterval(timer); }, wake() {}, still() { show(); return []; }, scenes: () => [], state: () => ({ plain: true }), destroy() { clearInterval(timer); off(); el.remove(); } };
+    return { el, plain: true, get theme() { return look.theme; }, running: false, tone: .1, ready: async () => {}, song(s) { song = { lines: [], ...s }; dress(); show(); }, back() {}, refit: show, hush(on) { p.style.visibility = on ? 'hidden' : ''; }, start() { clearInterval(timer); timer = setInterval(show, 120); show(); }, stop() { clearInterval(timer); }, wake() {}, still() { show(); return []; }, scenes: () => [], state: () => ({ plain: true }), destroy() { clearInterval(timer); off(); el.remove(); } };
   }
   AG.live = { create, prefs, themes, files, font, calm: () => calmNow(prefs.all()) };
 })();

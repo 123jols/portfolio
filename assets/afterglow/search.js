@@ -18,6 +18,7 @@
   }
   function word(w, t, last) {
     if (w === t) return 1; if (alias.get(w)?.includes(t)) return .97; if (last && t.startsWith(w)) return .92; const room = w.length > 7 ? 2 : w.length > 3 ? 1 : 0;
+    if (w.length === 3 && t.length === 3 && far(w, t, 1) === 1 && [...w].sort().join() === [...t].sort().join()) return .8; // "teh"
     if (room && far(w, t, room) <= room) return .8; return last && room && t.length > w.length && far(w, t.slice(0, w.length), 1) <= 1 ? .7 : 0;
   }
   // How well `q` and `t` are the same words: `hit` is the part of the question that is found, `cover` the part of the name that was asked for.
@@ -62,12 +63,12 @@
     if (known) for (const s of known.list) if (s.apple && relevance(q, s).title > .95 && !songs.some(x => bare(x.title) === bare(s.title) && singers(x.artist).some(n => singers(s.artist).includes(n)) && !x.versions?.length)) songs = [...songs, { ...s, order: 25 }];
     let all = [...library.map((s, i) => row(s, i, true)), ...songs.map((s, i) => row(s, i, false))]; const odd = foreign(query);
     // The catalog always answers something, even to nonsense. Names in other scripts cannot be compared, they are kept.
-    all = all.filter(x => odd || x.r.value >= .45 || x.r.album >= .8 || foreign(x.song.title + x.song.artist)).sort((a, b) => b.score - a.score || a.order - b.order);
+    all = all.filter(x => odd || x.r.value >= .45 || x.r.album >= .8 || foreign(bare(x.song.title))).sort((a, b) => b.score - a.score || a.order - b.order);
 
     const people = new Map(); for (const x of all) { if (x.copy) continue; const n = x.song.artist, k = fold(n); let p = people.get(k); if (!p) people.set(k, p = { kind: 'artist', name: n, cover: x.song, apple: x.song.apple, songs: [], fit: fit(q, n), chart: known ? known.artist(n) : 0, asked: false }); p.songs.push(x); if (x.r.both > x.r.title && x.r.both > .85) p.asked = true; }
     const first = Math.min(...[...people.values()].filter(p => p.fit >= .72).map(p => Math.min(...p.songs.map(x => x.order))), 99);
     // "A & B" is not a third artist when A is there too.
-    const alone = p => { const l = singers(p.name); return l.length < 3 || !l.slice(1).some(n => people.has(n)); };
+    const alone = p => { const l = singers(p.name); const own = ` ${l[0]} `; return l.length < 3 || p.fit > .99 || ![...people.keys()].some(k => k !== l[0] && own.includes(` ${k} `)); };
     const artists = [...people.values()].filter(p => (p.fit >= .72 || p.asked) && alone(p)).map(p => ({ ...p, share: Math.min(1, p.songs.length / 10), score: blend({ title: p.asked && p.fit < .72 ? .6 : p.fit, popularity: Math.min(1, p.songs.length / 10) * .8 + (p.chart ? .2 : 0), artist: 1, personal: fans.size ? +fans.has(fold(p.name)) : undefined }) * (.4 + .6 * Math.max(p.fit, .5)) - (Math.min(...p.songs.map(x => x.order)) > first ? .02 : 0) })).sort((a, b) => b.score - a.score);
     // "Popular songs by": only for a name that was really asked for.
     const star = artists.find(p => p.fit >= .72 && p.songs.length > 2) || null, byChart = (a, b) => (a.rank || 999) - (b.rank || 999) || (a.here ? 1 : 0) - (b.here ? 1 : 0) || a.order - b.order;
@@ -96,13 +97,26 @@
     const q = split(text), typed = q.join(' '); if (!typed) return []; const out = new Map();
     const add = (label, kind, extra = 0) => { label = String(label || '').trim(); const k = fold(label); if (!k || k === typed) return; const t = split(label), m = match(q, t), s = m.hit * (.75 + .25 * m.cover) + (k.startsWith(typed) ? .3 : 0) + extra; if (m.hit < .72) return; const old = out.get(k); if (!old || old.s < s) out.set(k, { text: label, kind, s }); };
     for (const r of recent) add(r, 'recent', .1); const short = s => String(s).replace(/\s*[([].*$/, '').trim() || s, copy = COPY.test(typed);
-    const seen = [...tracks.filter(t => !t.hidden), ...(AG.quick?.remembered?.() || [])]; for (const t of seen) { if (!copy && (COPY.test(fold(`${t.title} ${t.album}`)) || COPYIST.test(fold(t.artist)) || /\boriginal(ly)? by\b/.test(fold(`${t.title} ${t.album}`)))) continue; add(t.artist, 'artist'); add(t.kind === 'album' ? '' : short(t.title), 'song'); add(short(t.kind === 'album' ? t.title : (t.album || '').replace(/ - (Single|EP)$/, '')), 'album', -.05); }
+    const seen = [...tracks.filter(t => !t.hidden), ...(chart?.list || []), ...(AG.quick?.remembered?.() || [])]; for (const t of seen) { if (!copy && (COPY.test(fold(`${t.title} ${t.album}`)) || COPYIST.test(fold(t.artist)) || /\boriginal(ly)? by\b/.test(fold(`${t.title} ${t.album}`)))) continue; add(t.artist, 'artist'); add(t.kind === 'album' ? '' : short(t.title), 'song'); add(short(t.kind === 'album' ? t.title : (t.album || '').replace(/ - (Single|EP)$/, '')), 'album', -.05); }
     return [...out.values()].sort((a, b) => b.s - a.s).slice(0, limit).map(({ text, kind }) => ({ text, kind }));
   }
 
   // ---------- Everything together ----------
-  let chart = null, coming = null, tried = 0;
-  function charts() { if (chart || !AG.discover?.getCharts || Date.now() - tried < 300000 && tried) return coming || Promise.resolve(chart); tried = Date.now(); return coming = AG.discover.getCharts().then(r => { chart = { ...chartOf((r.songs || []).map(s => ({ kind: 'song', id: 'itunes:' + s.id, title: s.title, artist: s.artist, featuredArtists: [], album: '', artwork: AG.quick?.picture?.(s.artwork) || null, releaseDate: s.releaseDate || '', durationMs: null, versions: [], source: 'itunes', genre: s.genre || null, rank: s.rank, apple: { song: Number(s.id) || null, album: null, artist: Number(s.artistId) || null } }))), updated: r.updated, country: r.country }; return chart; }, () => null).finally(() => { coming = null; }); }
+  let chart = null, coming = null, tried = 0, fetched = 0;
+  // The list changes once a day. The one from the last visit is used at once, a new one is fetched when it is older than six hours.
+  const KEY = 'ag:chart1', HOURS = 3600000, box = () => { try { return root.localStorage || null; } catch { return null; } };
+  const chartFrom = r => ({ ...chartOf((r.songs || []).map(s => ({ kind: 'song', id: 'itunes:' + s.id, title: s.title, artist: s.artist, featuredArtists: [], album: '', artwork: AG.quick?.picture?.(s.artwork) || null, releaseDate: s.releaseDate || '', durationMs: null, versions: [], source: 'itunes', genre: s.genre || null, rank: s.rank, apple: { song: Number(s.id) || null, album: null, artist: Number(s.artistId) || null } }))), updated: r.updated, country: r.country });
+  function charts() {
+    if (!chart) try { const old = JSON.parse(box()?.getItem(KEY) || 'null'), age = Date.now() - old?.at; if (age >= 0 && age < 36 * HOURS && old.r.songs.length) { chart = chartFrom(old.r); fetched = old.at; } } catch { /* none kept */ }
+    if (chart && Date.now() - fetched < 6 * HOURS || !AG.discover?.getCharts || tried && Date.now() - tried < 300000) return Promise.resolve(chart || coming);
+    tried = Date.now(); coming = AG.discover.getCharts().then(r => { if (!r.songs?.length) return chart; chart = chartFrom(r); fetched = Date.now(); try { box()?.setItem(KEY, JSON.stringify({ at: fetched, r })); } catch { /* this visit only */ } return chart; }, () => chart).finally(() => { coming = null; });
+    return chart ? Promise.resolve(chart) : coming;
+  }
+  // What is already known about these words, without a request: the chart, earlier answers and the library. Null when that is not enough for a good first answer.
+  function glance(query, { library = [], taste = null } = {}) {
+    if (!split(query).length) return null; charts(); const known = (AG.quick?.remembered?.() || []).filter(s => s.kind !== 'album' && relevance(split(query), s).title > .95), once = new Map(known.map(s => [bare(s.title) + '|' + fold(s.artist) + '|' + (s.versions || []).join(), s]));
+    const out = arrange(query, { songs: [...once.values()], library, chart, taste }); return out.top?.kind === 'song' && out.top.rank && !out.corrected ? { ...out, chart } : null;
+  }
   // Two answers as one. A song's place is the middle of its places, a song that only one country lists loses a little.
   function together(a, b) {
     const key = s => bare(s.title) + '|' + fold(s.artist) + '|' + (s.versions || []).filter(v => v !== 'remaster').join(), out = new Map(), place = (s, i) => s.order ?? i;
@@ -110,16 +124,18 @@
     const songs = [...out.values()].map(x => ({ ...x.s, releases: Math.max(x.s.releases || 1, x.n || 1), order: x.a === undefined ? x.b + 6 : x.b === undefined ? x.a + 6 : (x.a + x.b) / 2 })), ids = new Set(a.albums.map(x => x.id)); return [songs, [...a.albums, ...b.albums.filter(x => !ids.has(x.id))]];
   }
   // The chart may take a moment the first time. A search never waits longer than `patience` for it.
-  async function explore(query, { signal, library = [], taste = null, patience = 2500, second = 'US' } = {}) {
+  // `onFirst` gets the answer of the first country when the second one takes longer than `hold`.
+  async function explore(query, { signal, library = [], taste = null, patience = 900, second = 'US', onFirst = null, hold = 250 } = {}) {
     const wait = Promise.race([charts(), new Promise(ok => setTimeout(ok, patience, null))]), found = await AG.quick.search(query, { signal }), c = await wait;
     const make = (songs, albums) => arrange(query, { songs, albums, library, chart: c, taste }); let out = make(found.results, found.albums);
     // Nothing from the chart for a title: the catalog of one country may miss the original or favor a local song. A second one is compared.
     if (out.top?.kind === 'song' && !out.top.rank && second && out.intent !== 'song and artist') {
-      const more = await Promise.race([AG.quick.search(query, { signal, country: second }), new Promise(ok => setTimeout(ok, 2500, null))]).catch(e => { if (e.code === 'cancelled') throw e; return null; });
+      const early = onFirst && setTimeout(() => signal?.aborted || onFirst({ ...out, raw: found, chart: c }), hold);
+      const more = await Promise.race([AG.quick.search(query, { signal, country: second }), new Promise(ok => setTimeout(ok, 2500, null))]).catch(e => { if (e.code === 'cancelled') throw e; return null; }).finally(() => clearTimeout(early));
       if (more) out = make(...together(found, more));
     }
     return { ...out, raw: found, chart: c };
   }
-  AG.find = { explore, arrange, complete, charts, chartOf, sort, relevance: (q, s) => relevance(split(q), s), fit: (q, n) => fit(split(q), n), weights, use: w => Object.assign(weights, w) };
+  AG.find = { explore, glance, arrange, complete, charts, chartOf, sort, relevance: (q, s) => relevance(split(q), s), fit: (q, n) => fit(split(q), n), weights, use: w => Object.assign(weights, w) };
   if (typeof module !== 'undefined') module.exports = AG.find;
 })(typeof window !== 'undefined' ? window : globalThis);

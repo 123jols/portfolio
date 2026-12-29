@@ -2,7 +2,8 @@
 // where the words may stand, and gives the wallpaper back when the music stops. It never replaces the visitor's wallpaper: it lies over it and fades away.
 //
 //   JOS.live.set(on)        switch it on or off            JOS.live.open()          the whole screen
-//   JOS.live.panel(button)  themes, wallpaper, settings    JOS.live.follow(link)    follow an official video that plays in a window, null to stop
+//   JOS.live.panel(button)  themes, wallpaper, settings    JOS.live.inside(host, o) the same stage inside a window
+//   JOS.live.link()         what the stage and the lyrics list follow
 //   JOS.live.tone           brightness of the wallpaper while it is on, else null
 (() => {
   const { $, $$, scr, desk, isPhone, esc, I } = JOS, M = JOS.music, body = document.body, root = document.documentElement, wallEl = $('#wall'), SELF = document.currentScript;
@@ -18,21 +19,21 @@
   }).catch(e => { engine = null; throw e; });
   const sorry = () => { if (navigator.onLine === false || !engine) JOS.toast('Live Lyrics did not load', 'Check the connection and try again.'); };
 
-  // ---------- what is being followed: the music, or an official video in a window ----------
-  let video = null; // { id, title, artist, lines, image, colors, duration, source() }
-  const film = () => !!video && video.source().playing, plays = () => M.playing || film();
-  const source = () => film() ? video.source() : { time: M.songTime, playing: M.playing, waiting: M.waiting, duration: M.duration, levels: isPhone() ? null : M.levels() }; // reading the sound on a phone would stop it in the background
-  const poems = new Map();
+  // ---------- what is being followed: JOS.music and nothing else ----------
+  const plays = () => M.playing;
+  const source = () => ({ time: M.songTime, playing: M.playing, waiting: M.waiting, duration: M.duration, levels: isPhone() ? null : M.levels() }); // reading the sound on a phone would stop it in the background
+  const poems = new Map(), EMPTY = [];
   function words(t) { // only what belongs to the song: its own file, or the words written for the public demo songs
     const own = M.lines(t); if (own || t.store !== 'demo') return own; const key = t.id + Math.round(t.len || M.duration); if (!poems.has(key)) poems.set(key, AG.demoWords(t.id, t.len || M.duration) || null); return poems.get(key);
   }
   function song() {
-    if (film()) return { ...video, wordless: !video.lines }; const t = M.track; if (!t) return {};
-    const lines = words(t), at = parseFloat(t.focus); return { id: t.id, title: t.title, artist: t.artist, lines: lines || [], colors: t.colors && t.colors.length ? t.colors : null, image: t.cover ? new URL(t.cover, document.baseURI).href : null, focus: [isFinite(at) ? at / 100 : .5, .5], duration: t.len || M.duration, wordless: !lines };
+    const t = M.track; if (!t) return {};
+    const lines = words(t), at = parseFloat(t.focus); return { id: t.id, title: t.title, artist: t.artist, lines: lines || EMPTY, colors: t.colors && t.colors.length ? t.colors : null, image: t.cover ? new URL(t.cover, document.baseURI).href : null, focus: [isFinite(at) ? at / 100 : .5, .5], duration: t.len || M.duration, wordless: !lines };
   }
 
   // ---------- where the words may stand: the largest free rectangle between widgets, icons, windows and dock ----------
-  let free = null;
+  let free = null, hidden = false; // hidden: a window lies over the place of the words, so only the background stays; half a word helps nobody
+  const hits = (r, wins) => { let n = 0; for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const x = r.x + r.w * (i + .5) / 12, y = r.y + r.h * (j + .5) / 6; if (wins.some(b => x > b.x && x < b.r && y > b.y && y < b.b)) n++; } return n / 72; };
   function measure() {
     const d = scr.getBoundingClientRect(), k = scr.clientWidth / (d.width || 1) || 1, W = scr.clientWidth, H = scr.clientHeight, small = isPhone() || scr.clientHeight < 500, pad = small ? 10 : Math.min(30, W * .02), top = ($('#mb')?.offsetHeight || 30) + (small ? 2 : 8);
     const box = e => { const r = e.getBoundingClientRect(); return { x: (r.left - d.left) * k - pad, y: (r.top - d.top) * k - pad * .6, r: (r.right - d.left) * k + pad, b: (r.bottom - d.top) * k + pad * .6 }; };
@@ -46,9 +47,20 @@
       return top1;
     };
     const wins = JOS.wm ? JOS.wm.visible().map(box) : [], open = best(things), beside = wins.length ? best([...things, ...wins]) : null; // beside a window when there is a good place, else behind it
-    const r = beside && beside.w > 300 && beside.h > 200 ? beside : open; free = r ? { x: r.x, y: r.y, w: r.w, h: r.h, fill: small ? .96 : .9 } : { x: pad, y: top, w: W - pad * 2, h: H * .7, fill: .8 };
+    const room = beside && beside.w > 300 && beside.h > 200, r = room ? beside : open; hidden = !room && !!r && hits(r, wins) > .22; free = r ? { x: r.x, y: r.y, w: r.w, h: r.h, fill: small ? .96 : .9 } : { x: pad, y: top, w: W - pad * 2, h: H * .7, fill: .8 };
   }
-  const again = (ms = 260) => { clearTimeout(again.t); again.t = setTimeout(() => { if (!stage) return; const was = JSON.stringify(free); measure(); if (JSON.stringify(free) !== was) stage.refit(); }, ms); };
+  const again = (ms = 260) => { clearTimeout(again.t); again.t = setTimeout(() => { if (!stage) return; const was = JSON.stringify(free); measure(); tell(); if (JSON.stringify(free) !== was) { stage.refit(); seatNote(); } }, ms); };
+
+  // ---------- what is shown, in words: a song without lyrics says why, quietly, and tests and screen readers can follow the rest ----------
+  // data-state on .lw: lyrics, instrumental, unavailable, loading or offline. data-line: the line being sung.
+  const WHY = { instrumental: 'An instrumental. Just the music.', unavailable: 'There are no lyrics we may show for this song.', loading: 'Looking for the lyrics.', offline: 'The lyrics need a connection.' };
+  const state = () => { const t = M.track; if (!t) return 'unavailable'; if ((words(t) || EMPTY).length) return 'lyrics'; return t.instrumental === true ? 'instrumental' : M.wordsState(t); };
+  function seatNote() { const n = el && el.lastChild; if (n && free) Object.assign(n.style, { left: free.x + 'px', top: free.y + 'px', width: free.w + 'px', height: free.h + 'px' }); }
+  function tell() {
+    if (!el) return; const t = M.track, k = state(), n = el.lastChild, key = k + t.id + t.title; stage.hush(hidden || k !== 'lyrics'); el.classList.toggle('lwhid', hidden); if (k !== 'lyrics') AG.live.font('bodoni'); el.dataset.state = k; line(); if (n._k === key) return; n._k = key; seatNote();
+    n.innerHTML = k === 'lyrics' ? '' : `<div><p class="lwt">${esc(t.title)}</p><p class="lwa">${esc(t.artist)}</p><p class="lwr">${WHY[k]}</p></div>`;
+  }
+  function line() { if (!el) return; const l = song().lines, f = l.length ? AG.lyrics.find(l, M.songTime) : null, now = f && l[f.line], s = now && !(now.end && M.songTime > now.end + 1) ? now.text || '' : ''; if (el.dataset.line !== s) el.dataset.line = s; }
 
   // ---------- the layer ----------
   let el = null, stage = null, seen = false, busy = false, rest = 0, end = 0, covered = false, dead = false;
@@ -58,9 +70,9 @@
   }
   async function mount() {
     if (el || busy || dead) return; busy = true; try { await load(); } catch (e) { busy = false; dead = true; setTimeout(() => { dead = false; }, 20000); return sorry(); } busy = false; if (!wants() || el) return;
-    el = make('div', 'lw'); el.setAttribute('aria-hidden', 'true'); wallEl.after(el); measure();
-    try { stage = AG.live.create(el, { source, safe: () => free, dim: () => root.classList.contains('dark') ? .84 : 1, oncue: () => tone(), onlook: () => tone() }); } catch (e) { el.remove(); el = null; dead = true; return sorry(); }
-    stage.song(song(), true); paper(); watch.forEach(([t, o]) => t && eyes.observe(t, o)); await Promise.race([stage.ready(), new Promise(r => setTimeout(r, 2500))]); if (el) update();
+    el = make('div', 'lw', '<div class="lwstage" aria-hidden="true"></div><div class="lwnote" role="status"></div>'); wallEl.after(el); measure();
+    try { stage = AG.live.create(el.firstChild, { source, safe: () => free, dim: () => root.classList.contains('dark') ? .84 : 1, oncue: () => tone(), onlook: () => tone() }); } catch (e) { el.remove(); el = null; dead = true; return sorry(); }
+    stage.song(song(), true); paper(); tell(); watch.forEach(([t, o]) => t && eyes.observe(t, o)); await Promise.race([stage.ready(), new Promise(r => setTimeout(r, 2500))]); if (el) update();
   }
   function unmount() { clearTimeout(end); if (!el) return; eyes.disconnect(); stage.destroy(); el.remove(); el = stage = null; seen = false; tone(); }
   const eyes = new MutationObserver(() => again()), watch = [[$('#folders'), { subtree: true, attributes: true, attributeFilter: ['style'] }], [$('#widgets'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] }]];
@@ -72,7 +84,7 @@
   }
   // Everything about being there or not. Between two songs, or while a song loads, it waits a moment before it leaves.
   function update() {
-    clearTimeout(rest); if (wants()) { if (!el) return mount(); const s = song(); stage.song(s); paper(); if (!seen) show(true); else stage.wake(300); }
+    clearTimeout(rest); if (wants()) { if (!el) return mount(); const s = song(); stage.song(s); paper(); tell(); if (!seen) show(true); else stage.wake(300); }
     else if (el && seen) { const calmly = M.live && front() && !(AG.liveView && AG.liveView.now); if (calmly) rest = setTimeout(() => !wants() && show(false), 1500); else show(false, true); } else if (engine === null && M.live && M.on) load().catch(() => {});
   }
   function cover() { // nothing is drawn when windows hide nearly all of it
@@ -123,20 +135,23 @@
   // ---------- the whole screen ----------
   function link() {
     return {
-      parent: body, song, source, on: fn => { const l = ['music', 'musicset', 'musiclist']; l.forEach(n => JOS.on(n, fn)); return () => l.forEach(n => JOS.off(n, fn)); }, toggle: () => M.toggle(), prev: () => M.prev(), next: () => M.next(), seek: s => M.seek(s), get volume() { return M.volume; }, set volume(v) { M.volume = v; }, offset: () => M.nudge(film() ? video : undefined), setOffset: s => M.setNudge(s, film() ? video : undefined),
+      parent: body, song, source, on: fn => { const l = ['music', 'musicset', 'musiclist']; l.forEach(n => JOS.on(n, fn)); return () => l.forEach(n => JOS.off(n, fn)); }, toggle: () => M.toggle(), prev: () => M.prev(), next: () => M.next(), seek: s => M.seek(s), get volume() { return M.volume; }, set volume(v) { M.volume = v; }, offset: () => M.nudge(), setOffset: s => M.setNudge(s),
       extra: isPhone() ? [] : [{ type: 'switch', label: 'Live Lyrics on the desktop', get: () => M.live, set }], closed: () => { setTimeout(update); }
     };
   }
   async function open() {
-    try { await load(); } catch (e) { return sorry(); } if (video) { const w = JOS.wm.wins.afterglow; set(true); if (isPhone()) return JOS.toast('The video stays on the screen', 'On a wider screen its lyrics play beside it.'); if (w && !w.hidden) JOS.wm.snap(w, 'left'); return; } // an official video is never covered: its window moves aside and the lyrics take the other half noted(); leave(); if (!M.playing) M.play(); AG.liveView.open(link()); if (el) show(false, true);
+    try { await load(); } catch (e) { return sorry(); } 
+    noted(); leave(); if (!M.playing) M.play(); AG.liveView.open(link()); if (el) show(false, true);
   }
+  // The stage inside a window: it fills `host`, keeps its words in o.safe() and rests when it cannot be seen.
+  async function inside(host, o) { await load(); return o.gone() ? null : AG.liveView.beside(host, { ...link(), bare: true, titles: false, safe: o.safe }); }
   function set(on) { noted(); leave(); if (on === M.live) return; M.set(on ? { live: true, effects: true } : { live: false }); }
 
   // ---------- events ----------
-  JOS.on('music', () => { update(); offer(); }); JOS.on('musicset', () => { update(); paintPanel(); if (stage) paper(); }); JOS.on('look', () => { if (stage) paper(); again(); }); JOS.on('wins', () => { if (ask && JOS.wm.visible().length) leave(); setTimeout(() => { cover(); again(0); }, 380); });
+  JOS.on('musiclist', update); JOS.on('musictime', line); JOS.on('music', () => { update(); offer(); }); JOS.on('musicset', () => { update(); paintPanel(); if (stage) paper(); }); JOS.on('look', () => { if (stage) paper(); again(); }); JOS.on('wins', () => { if (ask && JOS.wm.visible().length) leave(); setTimeout(() => { cover(); again(0); }, 380); });
   const flags = new MutationObserver(() => { if (seen !== wants()) update(); if (!front()) { leave(); shut(); } again(); }); flags.observe(body, { attributes: true, attributeFilter: ['class'] }); flags.observe(scr, { attributes: true, attributeFilter: ['class'] }); flags.observe(root, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', () => again());
   JOS.live = {
-    set, toggle: () => set(!M.live), open, panel, load, shut, follow(l) { video = l; update(); }, poke: update, get tone() { return el && seen && stage ? stage.tone : null; }, get theme() { return window.AG.live ? AG.live.prefs.get('theme') : 'velvet'; }, get name() { return window.AG.live ? AG.live.themes[AG.live.prefs.get('theme')].name : 'Velvet'; },
+    set, toggle: () => set(!M.live), open, panel, load, shut, link, inside, words: () => song().lines || [], get tone() { return el && seen && stage ? stage.tone : null; }, get theme() { return window.AG.live ? AG.live.prefs.get('theme') : 'velvet'; }, get name() { return window.AG.live ? AG.live.themes[AG.live.prefs.get('theme')].name : 'Velvet'; },
     get state() { return { on: !!el, seen, covered, free, panel: !!pan, ask: !!ask, stage: stage && stage.state(), scenes: () => stage && stage.scenes(source().time) }; }
   };
   update(); offer();

@@ -1,6 +1,17 @@
 /* Live Lyrics on the desktop (live.js): the layer over the wallpaper, the offer and the small panel. Materials: the notes at the top of os.css. */
 .lw{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;opacity:0;transition:opacity var(--fade,1.6s) cubic-bezier(.45,.05,.35,1)}
 .lw.in{opacity:1}
+.lwstage{position:absolute;inset:0}
+/* a song without words to show: its name in the lettering of the lyrics, and why */
+.lwnote{position:absolute;display:grid;place-items:center;text-align:center;color:#FFF5E5;text-shadow:0 1px 3px rgba(8,3,5,.55),0 2px 34px rgba(8,3,5,.75)}
+.lwnote:empty{display:none}.lwnote{transition:opacity .5s}.lwhid .lwnote{opacity:0}.lwnote>div{max-width:min(100%,900px);animation:lwnote 1.4s cubic-bezier(.2,.8,.2,1) both}
+.lwnote p{margin:0}
+.lwt{font:italic 500 clamp(38px,6.4cqw,104px)/.98 'AG bodoni','Bodoni Moda','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+.lwa{margin-top:16px!important;font-size:clamp(15px,1.3cqw,20px);font-weight:560}
+.lwr{margin-top:5px!important;font-size:clamp(14px,1.1cqw,16.5px);color:rgba(255,245,229,.82)}
+.lw-light .lwnote{color:#241318;text-shadow:0 0 26px rgba(255,250,244,.85)}.lw-light .lwr{color:rgba(36,19,24,.8)}
+@keyframes lwnote{from{opacity:0;transform:translateY(14px)}}
+:is(.calm,.gentle) .lwnote>div{animation:none}
 /* a light theme over a dark wallpaper: icon names turn dark with it */
 .lw~.desk .fo span{transition:color .5s}
 .screen.lv-dark:not(.on-dark) .fo{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.6)}
@@ -22,7 +33,7 @@
 :is(.calm,.gentle) :is(.lwsilk){animation:none}:is(.calm,.gentle) .lwask{transform:none;transition-duration:.2s}
 
 /* ---------- themes and settings ---------- */
-.lwpan{position:absolute;z-index:58;width:min(568px,calc(100% - 20px));max-height:calc(100% - 54px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden;color:#F1F0ED;--ink:#F1F0ED;--ink-2:#C4C2BE;--line:rgba(255,255,255,.13);--hover:rgba(255,255,255,.07);--press:rgba(255,255,255,.12);background:rgba(24,20,21,.86);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.11),0 2px 6px rgba(0,0,0,.3),0 24px 60px -14px rgba(0,0,0,.8);outline:0}
+.lwpan{position:absolute;z-index:63;width:min(568px,calc(100% - 20px));max-height:calc(100% - 54px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden;color:#F1F0ED;--ink:#F1F0ED;--ink-2:#C4C2BE;--line:rgba(255,255,255,.13);--hover:rgba(255,255,255,.07);--press:rgba(255,255,255,.12);background:rgba(24,20,21,.86);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.11),0 2px 6px rgba(0,0,0,.3),0 24px 60px -14px rgba(0,0,0,.8);outline:0}
 .lwpan>header{display:flex;align-items:center;justify-content:space-between;padding:15px 16px 10px 18px}.screen .lwpan h2{font-size:17px;font-weight:620;letter-spacing:-.015em}
 .screen .lwpan .switch{width:40px;height:24px;background:rgba(255,255,255,.22)}.lwpan .switch::after{width:18px;height:18px}.lwpan .switch[aria-checked=true]::after{transform:translateX(16px)}.screen .lwpan .switch[aria-checked=true]{background:#C8102E}
 .screen .lwseg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:0 16px 14px;padding:3px;border-radius:11px;background:rgba(255,255,255,.09)}
@@ -39,5 +50,5 @@
   .lwask{bottom:auto;gap:12px;padding:16px 44px 16px 18px}.lwask b{font-size:23px}.lwask p span{font-size:13.5px}.screen .lwask .lwyes{padding:0 14px;font-size:14px}.screen .lwyes{height:44px}.screen .lwno{width:44px;height:44px;top:2px;right:2px}
   .lwpan{left:10px!important;right:10px;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom));width:auto}.lwpan .lwth{grid-template:repeat(2,auto)/auto;grid-auto-flow:column;grid-auto-columns:112px;overflow-x:auto;padding-inline:16px}.screen .lwpan .btn{flex:1;height:44px}
 }
-@media (prefers-reduced-motion:reduce){.lwsilk{animation:none}.lwask{transform:none;transition-duration:.2s}}
+@media (prefers-reduced-motion:reduce){.lwnote>div{animation:none}.lwsilk{animation:none}.lwask{transform:none;transition-duration:.2s}}
 @media (prefers-reduced-transparency:reduce){.lwpan{background:#181415;-webkit-backdrop-filter:none;backdrop-filter:none}}

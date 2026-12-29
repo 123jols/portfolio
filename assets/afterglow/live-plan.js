@@ -14,8 +14,8 @@
   const themes = {
     velvet: { name: 'Velvet', note: 'Red silk and ivory type', back: 'cloth', colors: ['#920E24', '#390810', '#E8C9A0', '#10090C'], ink: '#FFF5E5', accent: '#E8C9A0', tone: .06, shadow: .85, lit: .5,
       type: { hero: BODONI(800), soft: BODONI(500, { up: false, it: true }), small: DM(500) }, comps: { lockup: 5, giant: 4, stairs: 3, split: 3, calm: 2, side: 2, arc: 1 }, moves: { hero: { silk: 9, grow: 1 }, weak: { silk: 3, blur: 1 } }, out: { silk: 3, blur: 1 }, decor: .45 },
-    moonlight: { name: 'Moonlight', note: 'Black, silver and liquid metal', back: 'chrome', colors: ['#C9D0DA', '#4A515E', '#EEF2F8', '#050608'], ink: '#E9EDF4', accent: '#AEB8C8', tone: .08, shadow: .9, lit: .1, metal: 1,
-      type: { hero: GROT(850, { st: 'expanded' }), soft: SERIF({ it: true }), small: SERIF() }, comps: { lockup: 4, giant: 4, wall: 3, stairs: 2, split: 2, calm: 1 }, moves: { hero: { far: 3, stretch: 2, turn: 2 }, weak: { blur: 3, wipe: 1 } }, out: { sink: 2, blur: 2 }, decor: .2 },
+    moonlight: { name: 'Moonlight', note: 'Silver light on night clouds', back: 'moon', colors: ['#BFCBDD', '#34435C', '#EEF2F8', '#060910'], ink: '#EDF1F8', accent: '#B4C2D8', tone: .09, shadow: .8, lit: .2,
+      type: { hero: DM(300, { up: false }), soft: SERIF({ it: true }), small: DM(400) }, comps: { lockup: 3, giant: 3, calm: 3, stairs: 2, split: 2, arc: 2 }, moves: { hero: { blur: 4, silk: 2, grow: 1 }, weak: { blur: 3, wipe: 1 } }, out: { sink: 1, blur: 3 }, decor: .1 },
     golden: { name: 'Golden Hour', note: 'Amber light over warm water', back: 'sunset', colors: ['#FF9A3D', '#A33A1F', '#FFD9A0', '#2A0F14'], ink: '#FFF3DF', accent: '#FFD08A', tone: .3, shadow: .6, lit: .18,
       type: { hero: SERIF({ up: false }), soft: SERIF({ it: true }), small: DM(500) }, comps: { calm: 4, lockup: 3, arc: 3, split: 2, stairs: 2, giant: 3 }, moves: { hero: { blur: 3, silk: 3, grow: 1 }, weak: { blur: 3 } }, out: { blur: 3, lift: 2 }, decor: .2 },
     midnight: { name: 'Midnight', note: 'Deep navy and electric blue', back: 'beams', colors: ['#2F6BFF', '#0D2A6B', '#A9C6FF', '#050A1C'], ink: '#EEF4FF', accent: '#7FA8FF', tone: .1, shadow: .7, lit: .22,
@@ -27,6 +27,8 @@
     kinetic: { name: 'Kinetic', note: 'Bold colour that moves with the words', back: 'planes', colors: ['#2B3FF2', '#FF4B2B', '#FFB800', '#121013'], ink: '#FFF4E2', accent: '#FFB800', tone: .35, shadow: 0, lit: 0, flat: true,
       grounds: [['#2B3FF2', '#FFF4E2', '#FFB800', '#1E2CC4'], ['#FF4B2B', '#1A0B08', '#FFF4E2', '#E93A1B'], ['#FFB800', '#17120A', '#D9280B', '#F2A500'], ['#FFF1DC', '#141012', '#2B3FF2', '#FFC9DC'], ['#141114', '#FFF1DC', '#FF4B2B', '#262026'], ['#FF9EC7', '#2A0716', '#B3123E', '#F783B4']],
       type: { hero: GROT(900, { st: 'condensed' }), soft: SERIF({ it: true }), small: GROT(600, { up: false }) }, comps: { giant: 5, lockup: 4, tilt: 4, stairs: 3, ring: 2, side: 2, arc: 1 }, moves: { hero: { stretch: 4, slide: 3, letters: 3, grow: 2 }, weak: { slide: 2, letters: 1 } }, out: { stretch: 2, slide: 3 }, decor: .35 },
+    chrome: { name: 'Chrome', note: 'Liquid metal in a dark studio', back: 'chrome', colors: ['#C6CCD4', '#2E3238', '#F7FAFD', '#08090B'], ink: '#EDF0F4', accent: '#B3BBC6', tone: .1, shadow: .9, lit: .08, metal: 1,
+      type: { hero: GROT(850, { st: 'expanded' }), soft: GROT(500, { st: 'expanded', up: false }), small: GROT(500, { st: 'expanded', up: false }) }, comps: { lockup: 4, giant: 4, wall: 3, stairs: 2, split: 2, side: 1 }, moves: { hero: { far: 3, stretch: 2, turn: 2 }, weak: { blur: 3, wipe: 1 } }, out: { sink: 2, blur: 2 }, decor: .2 },
     perspective: { name: 'Perspective', note: 'Type with real depth', back: 'hall', colors: ['#E4B98B', '#3A2A2A', '#FBE9D2', '#0B090B'], ink: '#FBF3E8', accent: '#E9B27C', tone: .1, shadow: .9, lit: .15,
       type: { hero: GROT(820, { st: 'normal' }), soft: SERIF({ it: true }), small: SERIF() }, comps: { wall: 6, floor: 3, ring: 3, giant: 2, side: 1, tilt: 1 }, moves: { hero: { near: 3, far: 3, turn: 3 }, weak: { far: 2, turn: 1 } }, out: { pass: 4, sink: 2 }, decor: .25 },
     minimal: { name: 'Minimal', note: 'Quiet type, window light', back: 'paper', colors: ['#E9E3D8', '#CFC6B6', '#FFFDF7', '#EFEAE0'], ink: '#1D1A18', accent: '#8A4B32', tone: .85, shadow: 0, lit: 0, light: true,
@@ -77,35 +79,35 @@
   }
   function stage(cue, ctx) {
     const { theme, w: W, h: H, measure, least, r, type } = ctx, tall = H > W * 1.15, items = [], flip = ctx.flip ? -1 : 1, em = (text, s) => measure(text, s);
-    const put = (tok, s, size, left, base, more) => { const text = tidy(tok.text, s), m = em(text, s); items.push({ tok, text, style: s, size, x: left + m.w * size / 2, y: base + (m.d - m.a) * size / 2, z: 0, rx: 0, ry: 0, rz: 0, w: m.w * size, h: (m.a + m.d) * size, role: tok.hero ? 'hero' : tok.strong ? 'strong' : 'weak', ...more }); return m.w * size; };
+    const put = (tok, s, size, left, base, more) => { const text = tidy(tok.text, s), m = em(text, s); items.push({ tok, text, style: s, size, x: left + m.w * size / 2, y: base + (m.d - m.a) * size / 2, z: 0, rx: 0, ry: 0, rz: 0, w: m.w * size, h: (m.a + m.d) * size, role: tok.hero ? 'hero' : tok.strong ? 'strong' : 'weak', em: !!tok.em && !!s.it, ...more }); return m.w * size; };
     const width = (tok, s) => em(tidy(tok.text, s), s).w, capOf = s => em(s.up ? 'H' : 'h', s).a;
     // small words as a little block of lines
-    function block(list, s, wide) { const lines = [[]]; let n = 0; for (const w of list) { if (n && n + w.text.length > wide) { lines.push([]); n = 0; } lines[lines.length - 1].push(w); n += w.text.length + 1; } const gap = .26, ws = lines.map(l => l.reduce((a, x, i) => a + width(x, s) + (i ? gap : 0), 0)); return { lines, ws, w: Math.max(0, ...ws), gap }; }
+    function block(list, s, wide) { const lines = [[]]; let n = 0; for (const w of list) { if (n && n + w.text.length > wide) { lines.push([]); n = 0; } lines[lines.length - 1].push(w); n += w.text.length + 1; } const gap = .38, ws = lines.map(l => l.reduce((a, x, i) => a + width(x, s) + (i ? gap : 0), 0)); return { lines, ws, w: Math.max(0, ...ws), gap }; }
     function set(b, s, size, left, top, align = 0) { b.lines.forEach((l, i) => { let x = left + (b.w - b.ws[i]) * size * align; const base = top + size * (capOf(s) + i * 1.02); for (const w of l) x += put(w, s, size, x, base) + b.gap * size; }); }
     // the main editorial block. fill: width of a row, line up: where narrower rows stand
     function rows(list, box, o = {}) {
-      const s = o.hero || type.hero, soft = o.soft || type.soft, cap = capOf(s), rs = list.map(row => {
-        const lead = [...row.lead], b = lead.length ? block(lead, soft, lead.length > 3 ? 11 : 9) : null, tail = row.tail.length ? block(row.tail, soft, 14) : null, mw = width(row.main, s), ratio = b ? [0, .42, .33, .27, .23][Math.min(4, b.lines.length)] : 0;
-        const over = b && (o.over ?? (mw * 1.0 > 3.4 || tall)); return { row, b, tail, mw, ratio, over, w: mw + (b && !over ? b.w * ratio + .14 : 0) };
+      const base = o.hero || type.hero, soft = o.soft || type.soft, slant = { ...soft, w: Math.min(700, soft.w + 60) }, rs = list.map(row => {
+        const lead = [...row.lead], b = lead.length ? block(lead, soft, lead.length > 3 ? 11 : 9) : null, tail = row.tail.length ? block(row.tail, soft, 14) : null, s = row.main.em ? slant : base, mw = width(row.main, s), ratio = b ? [0, .42, .33, .27, .23][Math.min(4, b.lines.length)] : 0;
+        const over = b && (o.over ?? (mw * 1.0 > 3.4 || tall)); return { row, s, b, tail, mw, ratio, over, w: mw + (b && !over ? b.w * ratio + .14 : 0) };
       });
       const most = Math.max(...rs.map(x => x.w)); rs.forEach(x => { x.size = box.w * (o.fill || 1) / x.w; }); const low = Math.min(...rs.map(x => x.size)); rs.forEach(x => { x.size = Math.min(x.size, low * (o.spread || 2.3) * (x.row.main.hero ? 1.15 : .9)); if (o.even) x.size = Math.min(x.size, low); });
-      const measureH = k => rs.reduce((sum, x, i) => { const z = x.size * k, m = em(tidy(x.row.main.text, s), s); x.small = Math.max(least, z * (x.over ? .3 : x.ratio)); x.tailSize = Math.max(least, z * .3); x.up = m.a; x.down = s.up ? 0 : m.d; x.top = x.over ? x.b.lines.length * x.small * 1.02 + z * .1 : 0; x.bot = x.tail ? x.tail.lines.length * x.tailSize * 1.02 + z * .1 : 0; return sum + x.top + z * (x.up + x.down * .8) + x.bot + (i ? z * .13 : 0); }, 0);
+      const measureH = k => rs.reduce((sum, x, i) => { const z = x.size * k, s = x.s, m = em(tidy(x.row.main.text, s), s); x.small = Math.max(least, z * (x.over ? clamp(x.mw * .4 / x.b.w, .3, .5) : x.ratio)); if (x.b && x.over) x.small = Math.min(x.small, box.w / x.b.w); x.tailSize = x.tail ? Math.max(least, z * clamp(x.mw * .36 / x.tail.w, .3, .46)) : 0; x.up = m.a; x.down = s.up ? 0 : m.d; x.top = x.over ? x.b.lines.length * x.small * 1.02 + z * .1 : 0; x.bot = x.tail ? x.tail.lines.length * x.tailSize * 1.02 + z * .1 : 0; return sum + x.top + z * (x.up + x.down * .8) + x.bot + (i ? z * .13 : 0); }, 0);
       let k = 1; for (let n = 0; n < 6; n++) { const h = measureH(k); if (h <= box.h) break; k *= Math.max(.5, box.h / h * .995); } const full = measureH(k);
       let y = box.y + (box.h - full) * (o.v ?? .5); rs.forEach((x, i) => {
         const z = x.size * k, wide = x.over || !x.b ? x.mw * z : x.b.w * x.small + z * .14 + x.mw * z, free = Math.max(0, box.w - wide), at = typeof o.at === 'function' ? o.at(i, rs.length) : o.at ?? 0; let left = box.x + free * at; if (i) y += z * .13;
         if (x.over) { set(x.b, soft, x.small, clamp(left + (x.mw * z - x.b.w * x.small) * (at > .6 ? 1 : 0), box.x, box.x + box.w), y, at > .6 ? 1 : 0); y += x.top; }
         if (x.b && !x.over) { const bh = x.b.lines.length * x.small * 1.02, low = o.low ?? (i % 2 ? 1 : 0); set(x.b, soft, x.small, left, y + (z * x.up - bh) * low + (low ? x.small * .2 : 0), 1); left += x.b.w * x.small + z * .14; }
-        put(x.row.main, s, z, left, y + z * x.up); y += z * (x.up + x.down * .8);
+        put(x.row.main, x.s, z, left, y + z * x.up); y += z * (x.up + x.down * .8);
         if (x.tail) { const tw = x.tail.w * x.tailSize; set(x.tail, soft, x.tailSize, clamp(left + x.mw * z - tw, box.x, Math.max(box.x, box.x + box.w - tw)), y + z * .1, 1); y += x.bot; }
       });
     }
     const all = { x: -W / 2, y: -H / 2, w: W, h: H }, most = tall ? 5 : 3, t = cue.tokens, group = { rx: 0, ry: 0, rz: 0, z: 0 }; let kind = ctx.kind, cam = {};
     if (kind === 'giant') rows(rowsOf(t.map(w => ({ ...w, strong: t.length <= (tall ? 4 : 2) || w.strong })), most), all, { spread: 3, at: i => i % 2 ? 1 : 0 });
     else if (kind === 'lockup') rows(rowsOf(t, most), all, { at: r() < .5 ? 0 : i => i % 2 ? 1 : 0, low: r() < .5 ? 0 : undefined });
-    else if (kind === 'stairs') rows(rowsOf(t, tall ? 5 : 4), all, { fill: tall ? .8 : .56, spread: 1.7, at: (i, n) => flip > 0 ? (n > 1 ? i / (n - 1) : .2) : 1 - (n > 1 ? i / (n - 1) : .2) });
+    else if (kind === 'stairs') rows(rowsOf(t, tall ? 5 : 4), all, { fill: tall ? .88 : .64, spread: 1.7, at: (i, n) => flip > 0 ? (n > 1 ? i / (n - 1) : .2) : 1 - (n > 1 ? i / (n - 1) : .2) });
     else if (kind === 'split') {
       const cut = Math.max(1, Math.round(t.length / 2)), a = t.slice(0, cut), b = t.slice(cut); for (const part of [a, b]) if (part.length && !part.some(w => w.strong)) part[part.length - 1].strong = true;
-      const wa = tall ? .92 : .68, left = flip > 0, ha = tall ? .46 : .47; if (!b.length) rows(rowsOf(a, most), { ...all, w: W * .7, x: left ? -W / 2 : W * -.2 }, { v: .2 });
+      const wa = tall ? .94 : .74, left = flip > 0, ha = .49, H = Math.min(ctx.h, W * 1.35); /* on a tall screen the two halves stay within one look */ if (!b.length) rows(rowsOf(a, most), { ...all, w: W * .7, x: left ? -W / 2 : W * -.2 }, { v: .2 });
       else { rows(rowsOf(a, 2), { x: left ? -W / 2 : W / 2 - W * wa, y: -H / 2, w: W * wa, h: H * ha }, { v: 0, at: left ? 0 : 1, spread: 1.5 }); rows(rowsOf(b, 2), { x: left ? W / 2 - W * wa : -W / 2, y: H / 2 - H * ha, w: W * wa, h: H * ha }, { v: 1, at: left ? 1 : 0, spread: 1.5 }); }
     } else if (kind === 'side') {
       const hero = t[cue.edge ?? 0], s = type.hero, m = em(tidy(hero.text, s), s), rest = t.filter(w => w !== hero), size = Math.min(H / m.w, W * (rest.length ? tall ? .42 : .34 : .8) / m.a), th = (m.a + m.d) * size, x = rest.length ? (hero === t[0] ? -W / 2 + th / 2 : W / 2 - th / 2) : 0, first = hero === t[0];
@@ -153,6 +155,7 @@
       const moves = anim || theme.moves, heroes = { ...moves.hero }; if (Object.keys(heroes).length > 2) delete heroes[prevHero]; if (!LATIN.test(c.text)) delete heroes.letters; const hero = fast ? draw(r, { wipe: 1, slide: theme.flat || look.theme === 'midnight' ? 2 : 0, grow: 1 }) : draw(r, Object.keys(heroes).length ? heroes : { blur: 1 }); prevHero = hero;
       const g = theme.grounds; if (g) { const was = ground; ground = (ground + 1 + Math.floor(r() * (g.length - 1))) % g.length; c.ground = g[ground]; c.was = g[was]; }
       Object.assign(c, { kind, fast, slow, flip: (c.again % 2 ? !flip : flip) !== (r() < .45), hero, weak: draw(r, fast ? { wipe: 1, fade: 1 } : moves.weak), out: draw(r, fast ? { blur: 1 } : anim ? anim.out : theme.out), decor: !fast && n < 7 && LATIN.test(c.text) && r() < theme.decor, seed: `${seed}|${c.key}|${c.again}`, side: r() < .5 ? -1 : 1, shape: [r(), r(), r(), r()] });
+      const h = c.tokens.find(w => w.hero); c.em = r() < .42 && !fast && n > 1 && !!h && h.text.length > 3 && h.text.length < 11 && LATIN.test(h.text); // one word of the phrase, set large in italics
     }
     return { theme, id: look.theme || 'velvet', cues: list, seed };
   }
@@ -160,12 +163,12 @@
   function compose(plan, cue, view, measure, look = {}) {
     const theme = plan.theme, type = FACES[look.type] || theme.type, F = view.h * 1.5 + view.w * .25, s = view.safe?.w > 60 && view.safe.h > 40 ? view.safe : { x: 0, y: 0, w: view.w, h: view.h }, fill = clamp((s.fill || .88) * (look.size || 1), .4, 1), box = { w: s.w * fill, h: s.h * fill }, tall = s.h > s.w * 1.15; let kind = cue.kind;
     if (tall && kind === 'wall') kind = 'floor'; if (tall && kind === 'arc' && cue.text.length > 16) kind = 'stairs'; if (tall && kind === 'giant' && cue.tokens.length === 1 && cue.text.length > 6) kind = 'side'; if (s.h < 210 && s.w > s.h * 1.3) kind = cue.tokens.length > 3 ? 'calm' : 'lockup'; else if (s.w / s.h > 3.2 && kind !== 'calm') kind = cue.tokens.length > 4 ? 'calm' : kind === 'arc' ? 'arc' : 'lockup';
-    const { items, group, cam } = stage({ ...cue, tokens: cue.tokens.map(w => ({ ...w })) }, { theme, type, kind, w: box.w, h: box.h, flip: cue.flip, measure, r: dice(cue.seed + 'stage'), least: Math.max(15, Math.min(view.w, view.h) * .026) });
+    const { items, group, cam } = stage({ ...cue, tokens: cue.tokens.map(w => ({ ...w, em: cue.em && w.hero && type.hero.up && type.soft.it })) }, { theme, type, kind, w: box.w, h: box.h, flip: cue.flip, measure, r: dice(cue.seed + 'stage'), least: Math.min(Math.max(20, Math.min(view.w, view.h) * .038), Math.max(15, box.h * .13)) });
     fit(items, group, box, F); const len = cue.to - cue.from, n = items.length, r = dice(cue.seed + 'time'), quick = cue.fast ? .55 : cue.slow ? 1.35 : 1, order = cue.tokens;
     const spread = Math.min(.09 * n, len * .28, .55); // a phrase without word times arrives as one gesture
     items.forEach(it => {
-      const i = Math.max(0, order.findIndex(w => w.text === it.tok.text && !w.used)); if (order[i]) order[i].used = true; const move = it.role === 'weak' ? cue.weak : cue.hero, dur = ({ silk: 1.15, grow: .8, stretch: .7, letters: .75, blur: .85, slide: .6, near: .75, far: .9, turn: .8, wipe: .65, fade: .5 }[move] || .7) * quick * (it.role === 'weak' ? .8 : 1);
-      it.t0 = (it.tok.time ?? cue.from + (n > 1 ? spread * i / (n - 1) : 0)) - dur * (move === 'silk' ? .3 : .22); it.dur = Math.min(dur, Math.max(.22, (cue.to - it.t0) * .6)); it.move = move; it.dir = r() < .5 ? -1 : 1; it.n = i; delete it.tok;
+      const i = Math.max(0, order.findIndex(w => w.text === it.tok.text && !w.used)); if (order[i]) order[i].used = true; const move = it.role === 'weak' ? cue.weak : cue.hero, dur = ({ silk: 1.5, grow: .8, stretch: .7, letters: .75, blur: .85, slide: .6, near: .75, far: .9, turn: .8, wipe: .65, fade: .5 }[move] || .7) * quick * (it.role === 'weak' ? .8 : 1);
+      it.t0 = (it.tok.time ?? cue.from + (n > 1 ? spread * i / (n - 1) : 0)) - dur * (move === 'silk' ? .42 : .22); const end = it.t0 + Math.min(dur, Math.max(.22, (cue.to - it.t0) * .6)); if (move === 'silk') it.t0 = Math.min(Math.max(it.t0, cue.before - .22), end - .6); it.dur = end - it.t0; if (it.tok.time != null) { it.at = it.tok.time; it.till = Math.max(it.at + .1, order[i + 1]?.time ?? Math.min(cue.last, it.at + 2.5)); } it.move = move; it.dir = r() < .5 ? -1 : 1; it.n = i; delete it.tok;
     }); order.forEach(w => { delete w.used; });
     const out = Math.min(.6, len * .3) * (cue.fast ? .6 : 1), leave = Math.min(cue.to, cue.next) - out * .35, big = items.find(i => i.role === 'hero') || items[0], extra = [];
     if (cue.decor && look.decor !== false && big && kind !== 'ring' && kind !== 'arc' && kind !== 'side') { const up = cue.side, size = view.h * (tall ? .5 : .78); extra.push({ text: big.text, style: { ...big.style, line: true }, size, x: cue.side * view.w * .06, y: up * view.h * .2, z: -F * .35, rx: 0, ry: 0, rz: 0, w: measure(big.text, big.style).w * size, h: size * .8, role: 'decor', move: 'fade', t0: items[0].t0, dur: 1.2, dir: cue.side, n: 0 }); }

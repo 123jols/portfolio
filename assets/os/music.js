@@ -37,7 +37,7 @@
     const own = AG.library.tracks.filter(t => t.store !== 'demo' && !t.hidden); T = [...PUBLIC, ...own]; own.forEach(wear);
     pref.set('osOwnMusic', own.length ? '1' : null);
     own.forEach(async t => { if (t.art && t._art !== t.art) { t._art = t.art; t.cover = await AG.library.url(t, 'art'); emit('musiclist'); emit('music'); } else if (!t.art) t.cover = null; });
-    if (P.current) P.refresh([...T, ...OPEN]); if (!T.includes(cur)) cur = byId(cur && cur.id) || T[0] || null;
+    if (P.current) P.refresh([...T, ...OPEN]); if (on && P.current) cur = P.current; else if (!T.includes(cur)) cur = byId(cur && cur.id) || T[0] || null;
     emit('musiclist'); emit('music');
   }
 
@@ -46,12 +46,13 @@
     effects: true,                                          // the master switch: false turns every visual effect off
     lyrics: false, style: 'floating',                       // floating cinematic immersive letter mini
     size: 1, align: 'center', font: 'auto', opacity: 1, motion: 'full', color: 'auto', shade: .35, place: 'auto',
-    live: false, liveWall: 'cinema',                        // Live Lyrics on the wallpaper; on my wallpaper (mine), the cover's colours (album) or the theme (cinema)
+    live: false, liveWall: null,                            // Live Lyrics on the wallpaper; on my wallpaper (mine), the cover's colours (album) or the theme (cinema). null: nothing chosen, see paper()
     living: true, scene: null, amount: 1, grain: false,     // scene: null is "my wallpaper, gently lit"; original silk midnight golden cherry dream aura cinema
     fit: 'cover', dim: .35, blur: 0, edges: true, quality: 'auto',
     widget: 'compact', island: true, dockArt: false, resume: false, intro: null
   };
   let SET = { ...DEFAULTS, ...read('osMusic', {}) }, likes = read('osLikes', []), recent = read('osRecent', []), nudges = read('osNudge', {});
+  if (SET.liveWall === 'cinema' && !SET.livePick) SET.liveWall = null; // saved by itself in an earlier version, never chosen
   const volume = pref.get('osVolume') == null ? .7 : Math.min(1, Math.max(0, +pref.get('osVolume') || 0)), KINDS = ['off', 'all', 'one'];
   P.setVolume(volume); P.setRepeat(Math.max(0, KINDS.indexOf(pref.get('osRepeat') || 'all'))); P.setShuffle(pref.get('osShuffle') === '1');
   if (P.mode !== 'audio') P.setMode('audio');
@@ -69,12 +70,12 @@
 
     byId, openMusic, get open() { return OPEN; }, own: t => !!t && !/^(demo|open)$/.test(t.store),
     start(t, list) { if (!t) return; cur = t; cued = false; on = true; P.play(t, list || (P.queue.includes(t) ? null : t.store === 'open' ? OPEN : T)); },
-    pick(n, start = true) { const t = T[(n + T.length) % T.length]; if (start) M.start(t); else { cur = t; cued = true; emit('music'); } },
+    pick(n, start = true) { const t = T[(n + T.length) % T.length]; if (start || M.playing) M.start(t); else { if (on) M.stop(); cur = t; cued = true; emit('music'); } },
     play() { if (!cur) return; if (cued || !P.current) M.start(cur); else { on = true; P.play(); } },
     pause() { P.pause(); }, toggle() { M.playing ? P.pause() : M.play(); },
     next() { step(1); }, prev() { on && P.time > 4 ? P.seek(0) : step(-1); },
     seek(s) { if (on) P.seek(s); },
-    stop() { P.pause(); if (on) P.seek(0); on = false; if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } emit('music'); },
+    stop() { P.stop(); on = false; emit('music'); },
     add(t) { P.queue.length ? P.add(t) : P.playNext(t); }, playNext(t) { P.playNext(t); }, move: (a, b) => P.move(a, b), removeAt: i => P.removeAt(i), clear: () => P.clear(),
 
     // Playlists that have songs. A playlist, an album or any list of tracks starts with playList(list, track?).
@@ -87,6 +88,8 @@
     liked: t => !!t && likes.includes(t.id), like(t = cur) { if (!t) return; likes = likes.includes(t.id) ? likes.filter(x => x !== t.id) : [t.id, ...likes]; pref.set('osLikes', JSON.stringify(likes)); emit('music'); emit('musiclist'); },
     get likes() { return likes.map(byId).filter(Boolean); }, get recent() { return recent.map(byId).filter(Boolean); }, forget() { recent = []; pref.set('osRecent', null); emit('musiclist'); },
     // Timed lines or null. Never made up: a song without a lyrics file has none.
+    // Why there are none yet: loading, offline or unavailable.
+    wordsState: t => t._words || 'unavailable',
     lines: (t = cur) => t && t.lines && t.lines.length ? t.lines : null,
     // Seconds this visitor moved the lyrics of a song: plus shows them earlier.
     nudge: (t = cur) => t && nudges[t.id] || 0, setNudge(s, t = cur) { if (!t) return; s = Math.round(s * 100) / 100; if (s) nudges[t.id] = s; else delete nudges[t.id]; pref.set('osNudge', JSON.stringify(nudges)); emit('musicset'); },
@@ -95,8 +98,9 @@
     async import(files, options) { const lib = await library(), out = await lib.importFiles(files, options); gather(); return out; },
     async remove(t) { if (!M.own(t)) return; const lib = await library(); if (t === cur && P.queue.length < 2) M.stop(); await lib.remove(t.id); }, library,
 
-    get: k => SET[k], defaults: DEFAULTS,
-    set(k, v) { if (typeof k === 'object') Object.assign(SET, k); else SET[k] = v; pref.set('osMusic', JSON.stringify(SET)); emit('musicset'); },
+    // Without a choice the default silk gives way to the theme, and a wallpaper the visitor picked stays.
+    get: k => k === 'liveWall' ? SET.liveWall || (JOS.wall && JOS.wall.id !== 'silk' ? 'mine' : 'cinema') : SET[k], defaults: DEFAULTS,
+    set(k, v) { if (typeof k === 'object') Object.assign(SET, k); else SET[k] = v; if (k === 'liveWall' || k.liveWall) SET.livePick = true; pref.set('osMusic', JSON.stringify(SET)); emit('musicset'); },
     // Effects are off for good with `effects`, and stay small when the visitor asks for less motion.
     get lively() { return SET.effects && SET.living && SET.scene !== 'original' && !SET.live; }, get live() { return !!(SET.effects && SET.live); }, get calm() { return JOS.calm() || JOS.gentle() || SET.motion === 'none'; },
     resetSettings() { SET = { ...DEFAULTS, intro: SET.intro }; pref.set('osMusic', JSON.stringify(SET)); emit('musicset'); },

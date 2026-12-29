@@ -5,6 +5,11 @@
 //   on(fn)      calls fn when the song or its state changes, gives back a function that stops it
 //   toggle prev next seek(t)   volume (get and set)       offset() / setOffset(s)      openFile(done)   extra: [more settings]
 // AG.liveView.beside(host, link)   only the stage with themes and settings, for a page where another player stays visible
+//   bare: true  no rounded box and no buttons of its own: the stage is the page's background. safe() says where the lyrics may stand.
+//   titles: false  the stage never shows the title itself      dim()  see live.js      onpanel(name)  a drawer was opened or closed
+//   gives back { root, stage, paint(), refit(), hush(on), panel('themes' | 'settings' | null), destroy() }
+// AG.liveView.lines(host, link)    the words to read along: fills `host` (which must be positioned), scrolls with the song, a click seeks. Uses source, song, on, seek, offset.
+//   gives back { el, paint(), destroy() }. The class lx-empty is set when the song has no words. Style with color, --words (scale), --lx-read (size) and --lx-read-font.
 (() => {
   'use strict';
   const AG = window.AG, L = AG.live, { prefs, themes } = L, make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
@@ -74,12 +79,47 @@
 
   // ---------- next to another player ----------
   function beside(host, link) {
-    const root = make('div', 'lx-panel'), bar = make('div', 'lx-bar'); host.append(root); const stage = L.create(root, { source: link.source, safe: link.safe || (() => ({ x: 0, y: 0, w: root.clientWidth, h: root.clientHeight - 30, fill: .88 })) }), say = announce(root), themesBox = strip(), setBox = settings(link, () => show(null)); themesBox.hidden = setBox.hidden = true; let drawer = null;
-    const show = p => { drawer = drawer === p ? null : p; themesBox.hidden = drawer !== themesBox; setBox.hidden = drawer !== setBox; drawer?.show(); }; bar.append(button('themes', 'Themes', () => show(themesBox)), button('tune', 'Lyrics settings', () => show(setBox)), ...(link.close ? [button('x', 'Close Live Lyrics', link.close)] : [])); const none = make('span', 'lx-none', NONE); bar.prepend(none); root.append(themesBox, bar, setBox);
+    const root = make('div', link.bare ? 'lx-panel lx-bare' : 'lx-panel'), bar = make('div', 'lx-bar'); bar.hidden = !!link.bare; host.append(root); const stage = L.create(root, { source: link.source, titles: link.titles, dim: link.dim, safe: link.safe || (() => ({ x: 0, y: 0, w: root.clientWidth, h: root.clientHeight - 30, fill: .88 })) }), say = announce(root), themesBox = strip(), setBox = settings(link, () => show(null)); themesBox.hidden = setBox.hidden = true; let drawer = null;
+    const show = p => { drawer = drawer === p ? null : p; themesBox.hidden = drawer !== themesBox; setBox.hidden = drawer !== setBox; drawer?.show(); link.onpanel?.(drawer === themesBox ? 'themes' : drawer ? 'settings' : null); }; bar.append(button('themes', 'Themes', () => show(themesBox)), button('tune', 'Lyrics settings', () => show(setBox)), ...(link.close ? [button('x', 'Close Live Lyrics', link.close)] : [])); const none = make('span', 'lx-none', NONE); bar.prepend(none); root.append(themesBox, bar, setBox);
     root.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer) { e.stopPropagation(); show(null); } });
     let from = null; root.addEventListener('pointerdown', e => { from = e.target.closest('button,input,select,.lx-themes') ? null : { x: e.clientX, y: e.clientY }; }); root.addEventListener('pointerup', e => { if (!from) return; const x = e.clientX - from.x, y = e.clientY - from.y; from = null; if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 1.6) step(x < 0 ? 1 : -1); });
     let shown = prefs.get('theme'); const dress = () => { root.classList.toggle('lx-light', !!themes[prefs.get('theme')].light); }; dress(); const offPrefs = prefs.on(() => { themesBox.show(); setBox.show(); if (prefs.get('theme') !== shown) { shown = prefs.get('theme'); dress(); say(shown); } }), paint = () => { const s = songOf(link); none.hidden = !s.wordless; stage.song(s); stage.wake(300); }, off = link.on(paint); paint();
-    const see = new IntersectionObserver(([e]) => e.isIntersecting ? stage.start() : stage.stop()); see.observe(root); return { root, stage, paint, destroy() { see.disconnect(); offPrefs(); off(); stage.destroy(); root.remove(); } };
+    const see = new IntersectionObserver(([e]) => e.isIntersecting ? stage.start() : stage.stop()); see.observe(root); return { root, stage, paint, refit: () => stage.refit(), hush: on => stage.hush?.(on), panel(name) { const p = { themes: themesBox, settings: setBox }[name] || null; if (p !== drawer) show(p || drawer); return !!drawer; }, destroy() { see.disconnect(); offPrefs(); off(); stage.destroy(); root.remove(); } };
   }
-  AG.liveView = { open, beside, step, strip, settings, get now() { return now; }, close: () => now?.close() };
+  // ---------- to read along ----------
+  // Only times that are in the file are used: a line without word times lights up as a whole.
+  function lines(host, link) {
+    const box = make('div', 'lx-read'), root = make('div', 'lx-read-page'), more = make('button', 'lx-read-back', 'Back to the current line'), list = make('div', 'lx-read-list'); root.tabIndex = -1; root.setAttribute('role', 'group'); root.setAttribute('aria-label', 'Lyrics'); root.append(list); box.append(root, more); host.append(box); more.hidden = true; more.onclick = () => home(); L.font('serif');
+    let song = null, all = [], rows = [], line = -2, word = -2, raf = 0, wait = 0, back = 0, away = false, seen = false, dead = false; const RTL = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+    function free(on) { if (on && !rows.some(Boolean)) return; away = on; root.classList.toggle('lx-free', on); more.hidden = !on; clearTimeout(back); if (on) rest(); }
+    function build(s) {
+      song = s; all = s.lines || []; line = word = -2; free(false);
+      rows = all.map(l => { if (!l.text) return null; const b = make('button', 'lx-l'); b.dir = 'auto'; if (l.words?.length) { b.classList.add('lx-timed'); if (RTL.test(l.text)) b.classList.add('lx-rtl'); b.append(...l.words.map(w => make('span', '', w.text))); } else b.textContent = l.text; b.tabIndex = -1; b.onclick = () => { free(false); link.seek(Math.max(0, l.time - (link.offset?.() || 0))); line = -2; tick(); }; return b; });
+      const shown = rows.filter(Boolean); if (shown[0]) shown[0].tabIndex = 0; list.replaceChildren(...shown); if (!shown.length && s.plain) list.append(make('p', 'lx-plain', s.plain)); box.classList.toggle('lx-empty', !shown.length && !s.plain); root.scrollTop = 0;
+    }
+    // The page jumps to the new line and every row glides from where it was, the lower ones a little later.
+    function follow(b, quick) {
+      const H = root.clientHeight, to = b ? b.offsetTop - H * .36 + Math.min(b.offsetHeight, H * .4) / 2 : 0, near = quick || L.calm() ? [] : rows.filter(Boolean), mid = r => { const q = r.getBoundingClientRect(); return q.top + q.height / 2; }, was = near.map(mid), top = root.getBoundingClientRect().top;
+      for (const r of near) for (const a of r.getAnimations()) if (a.id === 'lx') a.cancel(); root.scrollTop = to; const now = near.map(mid); let k = 0;
+      near.forEach((r, i) => { const d = was[i] - now[i], y = now[i] - top; if (Math.abs(d) < 1 || Math.abs(d) > H * 1.5 || y < -H * .3 && was[i] - top < 0 || y > H * 1.3) return; r.animate([{ translate: `0 ${d}px` }, { translate: '0 0' }], { id: 'lx', duration: 820, delay: Math.min(8, k++) * 32, easing: 'cubic-bezier(.3,.9,.25,1)', fill: 'backwards' }); });
+    }
+    function tick() {
+      cancelAnimationFrame(raf); clearTimeout(wait); raf = wait = 0; if (dead || !seen || document.hidden || !rows.length) return;
+      const c = link.source(), f = AG.lyrics.find(all, c.time), row = rows[f.line];
+      if (f.line !== line) {
+        const first = line === -2; rows.forEach((r, i) => { if (!r) return; r.classList.toggle('lx-now', i === f.line); r.classList.toggle('lx-was', i < f.line); if (i === f.line) r.setAttribute('aria-current', 'true'); else { r.removeAttribute('aria-current'); for (const w of r.children) { w.className = ''; w.style.removeProperty('--k'); } } });
+        line = f.line; word = -2; if (row && !root.contains(document.activeElement)) rows.forEach(r => { if (r) r.tabIndex = r === row ? 0 : -1; }); if (!away && (row || line < 0)) follow(row || null, first);
+      }
+      if (row && all[line].words) { if (f.word !== word) { word = f.word; [...row.children].forEach((w, i) => { w.className = i < word ? 'lx-sung' : i === word ? 'lx-sing' : ''; }); } const w = row.children[word]; if (w) w.style.setProperty('--k', L.calm() ? 1 : f.part.toFixed(3)); }
+      if (!c.playing || c.waiting) return; if (row && all[line].words && (word < all[line].words.length - 1 || f.part < 1)) raf = requestAnimationFrame(tick); else { const next = all[line + 1]?.time; wait = setTimeout(tick, next === undefined ? 1000 : Math.min(1000, Math.max(16, (next - c.time) * 1000 / (c.rate || 1)))); }
+    }
+    // Whoever scrolls reads on in peace. Four seconds after the last movement the song takes over again.
+    const home = () => { free(false); if (rows[line]) follow(rows[line]); }, rest = () => { clearTimeout(back); back = setTimeout(() => { const a = document.activeElement; if (dead || !away) return; if (!link.source().playing || root.contains(a) && a !== rows[line] && a.matches(':focus-visible')) return rest(); home(); }, 4000); };
+    for (const e of ['wheel', 'touchmove']) root.addEventListener(e, () => free(true), { passive: true }); root.addEventListener('scroll', () => { if (away) rest(); }, { passive: true });
+    root.addEventListener('keydown', e => { const n = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!n) return; const l = rows.filter(Boolean), i = l.indexOf(document.activeElement), to = l[(i < 0 ? l.indexOf(rows[line]) : i) + n]; e.preventDefault(); e.stopPropagation(); if (!to) return; free(true); l.forEach(r => { r.tabIndex = r === to ? 0 : -1; }); to.focus({ preventScroll: true }); to.scrollIntoView({ block: 'center', behavior: L.calm() ? 'auto' : 'smooth' }); });
+    const size = () => box.style.setProperty('--size', prefs.get('size')), paint = () => { const s = songOf(link); if (!song || s.id !== song.id || s.lines !== song.lines || s.plain !== song.plain) build(s); tick(); }, off = link.on(paint), offPrefs = prefs.on(() => { size(); if (rows[line] && !away) follow(rows[line], true); }); size(); paint();
+    const see = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) line = -2; tick(); }), fits = new ResizeObserver(() => { if (seen && !away && rows[line]) follow(rows[line], true); }), again = () => tick(); see.observe(root); fits.observe(root); document.addEventListener('visibilitychange', again);
+    return { el: box, paint, destroy() { dead = true; cancelAnimationFrame(raf); clearTimeout(wait); clearTimeout(back); see.disconnect(); fits.disconnect(); document.removeEventListener('visibilitychange', again); off(); offPrefs(); box.remove(); } };
+  }
+  AG.liveView = { open, beside, lines, step, strip, settings, get now() { return now; }, close: () => now?.close() };
 })();
