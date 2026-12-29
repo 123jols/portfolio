@@ -28,7 +28,7 @@
   }
   function song() {
     const t = M.track; if (!t) return {};
-    const lines = words(t), at = parseFloat(t.focus); return { id: t.id, title: t.title, artist: t.artist, lines: lines || EMPTY, colors: t.colors && t.colors.length ? t.colors : null, image: t.cover ? new URL(t.cover, document.baseURI).href : null, focus: [isFinite(at) ? at / 100 : .5, .5], duration: t.len || M.duration, wordless: !lines };
+    const lines = words(t), at = parseFloat(t.focus); return { id: t.id, title: t.title, artist: t.artist, lines: lines || EMPTY, colors: t.colors && t.colors.length ? t.colors : null, image: t.cover ? new URL(t.cover, document.baseURI).href : null, focus: [isFinite(at) ? at / 100 : .5, .5], duration: t.len || M.duration, wordless: !lines, reason: lines ? '' : WHY[state(lines)] };
   }
 
   // ---------- where the words may stand: the largest free rectangle between widgets, icons, windows and dock ----------
@@ -52,13 +52,13 @@
   const again = (ms = 260) => { clearTimeout(again.t); again.t = setTimeout(() => { if (!stage) return; const was = JSON.stringify(free); measure(); tell(); if (JSON.stringify(free) !== was) { stage.refit(); seatNote(); } }, ms); };
 
   // ---------- what is shown, in words: a song without lyrics says why, quietly, and tests and screen readers can follow the rest ----------
-  // data-state on .lw: lyrics, instrumental, unavailable, loading or offline. data-line: the line being sung.
-  const WHY = { instrumental: 'An instrumental. Just the music.', unavailable: 'There are no lyrics we may show for this song.', loading: 'Looking for the lyrics.', offline: 'The lyrics need a connection.' };
-  const state = () => { const t = M.track; if (!t) return 'unavailable'; if ((words(t) || EMPTY).length) return 'lyrics'; return t.instrumental === true ? 'instrumental' : M.wordsState(t); };
+  // data-state on .lw: lyrics, or the reason from music.js (instrumental, unavailable, none, unsure, file, loading, offline). data-line: the line being sung.
+  const WHY = { instrumental: 'An instrumental. Just the music.', unavailable: 'There are no lyrics we may show for this song.', none: 'Nobody has timed the lyrics of this song yet.', unsure: 'We found no lyrics that surely belong to this recording.', file: 'This file has no timed lyrics.', loading: 'Looking for the lyrics.', offline: 'The lyrics need a connection.' };
+  const state = (l = words(M.track)) => { const t = M.track; if (!t) return 'unavailable'; if ((l || EMPTY).length) return 'lyrics'; return t.instrumental === true ? 'instrumental' : M.wordsState(t); };
   function seatNote() { const n = el && el.lastChild; if (n && free) Object.assign(n.style, { left: free.x + 'px', top: free.y + 'px', width: free.w + 'px', height: free.h + 'px' }); }
   function tell() {
-    if (!el) return; const t = M.track, k = state(), n = el.lastChild, key = k + t.id + t.title; stage.hush(hidden || k !== 'lyrics'); el.classList.toggle('lwhid', hidden); if (k !== 'lyrics') AG.live.font('bodoni'); el.dataset.state = k; line(); if (n._k === key) return; n._k = key; seatNote();
-    n.innerHTML = k === 'lyrics' ? '' : `<div><p class="lwt">${esc(t.title)}</p><p class="lwa">${esc(t.artist)}</p><p class="lwr">${WHY[k]}</p></div>`;
+    if (!el) return; const t = M.track, k = state(), n = el.lastChild, key = k + t.id + t.title; stage.hush(hidden); el.classList.toggle('lwhid', hidden); if (k !== 'lyrics') AG.live.font('bodoni'); el.dataset.state = k; line(); if (n._k === key) return; n._k = key; seatNote();
+    if (stage) stage.refit(); n.innerHTML = k === 'lyrics' ? t.lyricsCredit ? `<p class="lwc">${esc(t.lyricsCredit.text)}</p>` : '' : `<p class="sr">${esc(t.title)}, ${esc(t.artist)}. ${WHY[k]}</p>`;
   }
   function line() { if (!el) return; const l = song().lines, f = l.length ? AG.lyrics.find(l, M.songTime) : null, now = f && l[f.line], s = now && !(now.end && M.songTime > now.end + 1) ? now.text || '' : ''; if (el.dataset.line !== s) el.dataset.line = s; }
 
@@ -71,7 +71,7 @@
   async function mount() {
     if (el || busy || dead) return; busy = true; try { await load(); } catch (e) { busy = false; dead = true; setTimeout(() => { dead = false; }, 20000); return sorry(); } busy = false; if (!wants() || el) return;
     el = make('div', 'lw', '<div class="lwstage" aria-hidden="true"></div><div class="lwnote" role="status"></div>'); wallEl.after(el); measure();
-    try { stage = AG.live.create(el.firstChild, { source, safe: () => free, dim: () => root.classList.contains('dark') ? .84 : 1, oncue: () => tone(), onlook: () => tone() }); } catch (e) { el.remove(); el = null; dead = true; return sorry(); }
+    try { stage = AG.live.create(el.firstChild, { source, safe: () => el && el.lastChild.firstChild && el.dataset.state === 'lyrics' ? { ...free, h: free.h - 26 } : free, dim: () => root.classList.contains('dark') ? .84 : 1, oncue: () => tone(), onlook: () => tone() }); } catch (e) { el.remove(); el = null; dead = true; return sorry(); }
     stage.song(song(), true); paper(); tell(); watch.forEach(([t, o]) => t && eyes.observe(t, o)); await Promise.race([stage.ready(), new Promise(r => setTimeout(r, 2500))]); if (el) update();
   }
   function unmount() { clearTimeout(end); if (!el) return; eyes.disconnect(); stage.destroy(); el.remove(); el = stage = null; seen = false; tone(); }

@@ -25,6 +25,16 @@
     } catch (e) { }
   }
 
+  // The words of a song: from its own file, else from the shared rules (assets/afterglow/song-words.js), which look only at the song's licence and recording. Fetched with the first song that needs them.
+  // t._words says how it stands: loading, lyrics, instrumental, unavailable (not allowed), none (nothing found), unsure (no safe match), file (a file without timed lyrics), offline.
+  let singer = null; const WORDS = { not_licensed: 'unavailable', not_found: 'none', wrong_match: 'unsure', instrumental: 'instrumental', offline: 'offline' };
+  const songbook = () => singer ||= (async () => { if (!AG.match) await script('assets/afterglow/match.js'); await openMusic(); for (const f of ['open-lyrics', 'song-words']) await script(`assets/afterglow/${f}.js`); return AG.songWords; })().catch(e => { singer = null; throw e; });
+  async function sing(t) {
+    if (!t || t.store === 'demo' || t.lines && t.lines.length || /^(loading|lyrics|unavailable|none|unsure|file)$/.test(t._words)) return; if (t.instrumental === true) { t._words = 'instrumental'; return; }
+    t._words = 'loading'; try { const a = await (await songbook()).get(t); t._words = a.state === 'ready' ? 'lyrics' : t.store !== 'open' && !t.licence ? 'file' : WORDS[a.reason] || 'none'; } catch (e) { t._words = 'offline'; } if (t === cur) emit('music');
+  }
+  addEventListener('online', () => sing(cur));
+
   // The library code (reading files, matching, storage) is only fetched for visitors who add their own music.
   const script = src => new Promise((done, fail) => { const s = document.createElement('script'); s.src = src; s.onload = done; s.onerror = () => fail(new Error('Could not load ' + src)); document.head.append(s); });
   const library = () => book ||= (async () => {
@@ -121,7 +131,7 @@
   }
 
   // ---------- what the engine says ----------
-  P.on('track', () => { if (!P.current || !on) return; cur = P.current; emit('music'); measure(cur); if (cur.store === 'open') colour(cur); });
+  P.on('track', () => { if (!P.current || !on) return; cur = P.current; sing(cur); emit('music'); measure(cur); if (cur.store === 'open') colour(cur); });
   P.on('state', () => { if (P.playing && P.current) { on = true; cur = P.current; cued = false; } emit('music'); });
   P.on('queue', () => emit('music')); P.on('time', () => on && emit('musictime')); P.on('mode', () => emit('musicscreen'));
   P.on('error', e => { if (e.part !== 'data') JOS.toast && JOS.toast(e.part === 'video' ? 'Showing the artwork' : 'That song would not play', e.message); });

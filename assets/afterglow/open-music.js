@@ -2,7 +2,9 @@
 (root => {
   const AG = root.AG = root.AG || {};
   const text = v => typeof v === 'string' && v.trim() ? v.trim() : null, web = v => { try { const u = new URL(v); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
-  const shape = t => ({ album: null, year: null, trackNo: null, duration: null, added: 0, art: null, profile: null, audio: null, video: null, canvas: null, colors: null, lyrics: null, scene: null, genre: null, instrumental: null, ...t, store: 'open', hidden: false, lines: null, sound: t.audio ? 'audio' : 'video', videoOffset: t.videoOffset || 0, moods: t.moods || [], files: {} });
+  // version: null as released, or what the title says: 'remix', 'live', 'cover' and so on. instrumental: null when nobody said.
+  const versionOf = title => AG.match?.split(title).version || null;
+  const shape = t => ({ version: versionOf(t.title), album: null, year: null, trackNo: null, duration: null, added: 0, art: null, profile: null, audio: null, video: null, canvas: null, colors: null, lyrics: null, scene: null, genre: null, instrumental: null, ...t, store: 'open', hidden: false, lines: null, sound: t.audio ? 'audio' : 'video', videoOffset: t.videoOffset || 0, moods: t.moods || [], files: {} });
   const tracks = (AG.openCatalog || []).map(shape);
   const plays = t => !!(t && !t.hidden && (t.audio || t.video)), key = t => AG.match.key(t.artist) + '\n' + AG.match.key(t.title);
 
@@ -27,7 +29,7 @@
   }
   // Can this song be played here? A file of your own first, then the open catalogue.
   function resolve(song, libraryTracks = AG.library?.tracks || []) {
-    const same = t => plays(t) && AG.match.same(t, song), own = libraryTracks.find(t => t.store !== 'open' && same(t)), open = !own && (tracks.find(same) || libraryTracks.find(t => t.store === 'open' && same(t)));
+    const same = t => plays(t) && AG.match.same(t, song), long = song.durationMs ? song.durationMs / 1000 : song.duration, near = t => same(t) && (!long || !t.duration || Math.abs(t.duration - long) <= 8), own = libraryTracks.find(t => t.store !== 'open' && same(t)), open = !own && (tracks.find(near) || libraryTracks.find(t => t.store === 'open' && near(t))); // another length is another recording
     return own ? { playable: true, playbackType: 'library', track: own } : open ? { playable: true, playbackType: 'authorized', track: open } : { playable: false, playbackType: null, track: null };
   }
   AG.open = { tracks, search, local, related, resolve, fromAnswer };

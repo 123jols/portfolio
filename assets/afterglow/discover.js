@@ -4,22 +4,24 @@
   const RESTING = 'Search is resting right now. Try again in a moment.';
   // GitHub Pages has no server of its own, so the public page asks the portfolio's. That server only answers pages it knows.
   const PUBLIC = 'https://portfolio-iota-sand-jgrv3gwq99.vercel.app/api/discover', onPages = typeof location !== 'undefined' && /\.github\.io$/.test(location.hostname || '');
-  const settings = { base: onPages ? PUBLIC : '/api/discover', country: 'PH' }, WAIT = { search: 45, video: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12, playable: 12, charts: 12 };
+  const settings = { base: onPages ? PUBLIC : '/api/discover', country: 'PH' }, WAIT = { search: 45, lyrics: 50, artist: 80, album: 80, song: 100, recommendations: 80, health: 12, playable: 12, charts: 12 };
   const guest = () => typeof location !== 'undefined' && !/^https?:$/.test(location.protocol); // opened as a file: there is no server
   class DiscoverError extends Error { constructor(code, message, status = 0, retryAfter = null) { super(message); this.name = 'DiscoverError'; this.code = code; this.status = status; this.retryAfter = retryAfter; } }
 
   // ---------- Requests ----------
-  const known = new Map(); // answers for this page only, gone after a reload
+  const known = new Map(), quiet = new Map(); // answers for this page only, gone after a reload; and what the server asked to wait with
   async function ask(name, body, { signal, fresh = false } = {}) {
     if (signal?.aborted) throw new DiscoverError('cancelled', 'Cancelled.');
     if (guest() && !/^https?:/.test(settings.base)) throw new DiscoverError('offline', 'Search needs a connection. Music you already have still plays.');
     const id = name + JSON.stringify(body ?? null), keep = !['health', 'recommendations'].includes(name);
     if (keep && !fresh && known.has(id)) return structuredClone(known.get(id));
+    const rest = quiet.get(name); if (rest?.until > Date.now()) throw new DiscoverError(rest.code, rest.message, rest.status, Math.ceil((rest.until - Date.now()) / 1000));
     const stop = new AbortController(), cancel = () => stop.abort(); let late = false; const timer = setTimeout(() => { late = true; stop.abort(); }, WAIT[name] * 1000); signal?.addEventListener('abort', cancel, { once: true });
     try {
       const res = await fetch(`${settings.base}/${name}`, { method: body ? 'POST' : 'GET', signal: stop.signal, cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json', ...(body && { 'Content-Type': 'application/json', 'X-Afterglow': '1' }) }, body: body && JSON.stringify(body) });
       let data; try { data = await res.json(); } catch (error) { if (stop.signal.aborted) throw error; throw new DiscoverError('bad_answer', RESTING, res.status); }
-      if (!res.ok || data?.success !== true) throw Object.assign(new DiscoverError(data?.error?.code || 'error', data?.error?.message || (typeof data?.error === 'string' ? data.error : RESTING), res.status, Number(res.headers.get('Retry-After')) || null), { data });
+      const wait = Number(res.headers.get('Retry-After')) || 0; if (wait && [429, 503].includes(res.status)) quiet.set(name, { until: Date.now() + Math.min(300, wait) * 1000, code: data?.error?.code || 'resting', message: data?.error?.message || RESTING, status: res.status });
+      if (!res.ok || data?.success !== true) throw Object.assign(new DiscoverError(data?.error?.code || 'error', data?.error?.message || (typeof data?.error === 'string' ? data.error : RESTING), res.status, wait || null), { data });
       const unfinished = data.provider?.status && data.provider.status !== 'ok' || data.status === 'provider_unavailable' || data.errors?.length || Object.values(data.providers || {}).some(s => ['rate_limited', 'timeout', 'unreachable', 'error'].includes(s));
       if (keep && !unfinished) { known.set(id, data); if (known.size > 60) known.delete(known.keys().next().value); }
       return structuredClone(data);
@@ -37,11 +39,10 @@
   // ---------- The functions ----------
   const searchMusic = (query, { type = 'all', limit = 10, offset = 0, country = settings.country, ...how } = {}) => ask('search', { query: String(query ?? '').trim(), type, limit, offset, country }, how);
   const getSongDetails = (track, { include = ['album', 'artist', 'related'], country = settings.country, ...how } = {}) => ask('song', drop({ ...facts(track), recordingId: mbid(track.recordingId) || mbid(track.source === 'musicbrainz' ? track.id : ''), albumId: mbid(track.albumId), isrc: track.isrc, country, include }), how);
-  // Official videos and what YouTube says about each. js/video.js decides which may be tried.
-  const getMusicVideos = (track, { country = settings.country, limit, ...how } = {}) => ask('video', drop({ ...facts(track), country, limit }), how);
   const getCharts = ({ country = settings.country, ...how } = {}) => ask('charts', { country }, how); // the most played songs of a country, in order
   // Recordings with an open licence that may be played here: { query } or { title, artist }.
   const findPlayable = (what, how = {}) => ask('playable', drop(typeof what === 'string' ? { query: what } : { query: what.query, title: what.title, artist: what.artist }), how);
+  // Without words, `reason` says why: display_not_authorized (they may not be shown), not_found, instrumental, needs_selection or provider_unavailable. `message` can be shown as it is.
   const getSynchronizedLyrics = (track, { offsetMs, ...how } = {}) => ask('lyrics', drop({ ...facts(track), featuredArtists: undefined, lrclibId: track.lrclibId, offsetMs }), how);
   const getArtistDetails = (artist, { type, limit, offset, ...how } = {}) => ask('artist', drop({ ...(typeof artist === 'string' ? { artist } : { artist: artist.name || artist.artist, artistId: mbid(artist.artistId || artist.id) }), type, limit, offset }), how);
   const getAlbumDetails = (album, how = {}) => ask('album', drop(typeof album === 'string' ? { album } : { album: album.album || album.title, artist: album.artist, albumId: mbid(album.albumId), releaseId: mbid(album.releaseId) }), how);
@@ -92,6 +93,6 @@
   const toLines = lyrics => (lyrics?.lines || []).map(l => ({ time: l.startMs / 1000, text: l.text, ...(l.endMs != null && !l.endEstimated && { end: l.endMs / 1000 }), ...(l.words?.length && { words: l.words.map(w => ({ time: w.startMs / 1000, text: w.text })) }) }));
   const use = changes => Object.assign(settings, changes);
 
-  AG.discover = { searchMusic, getSongDetails, getMusicVideos, getCharts, findPlayable, getSynchronizedLyrics, getArtistDetails, getAlbumDetails, getRecommendations, checkBackendHealth, createSearch, searchLibrary, toLines, use, DiscoverError };
+  AG.discover = { searchMusic, getSongDetails, getCharts, findPlayable, getSynchronizedLyrics, getArtistDetails, getAlbumDetails, getRecommendations, checkBackendHealth, createSearch, searchLibrary, toLines, use, DiscoverError };
   if (typeof module !== 'undefined') module.exports = AG.discover;
 })(typeof window !== 'undefined' ? window : globalThis);

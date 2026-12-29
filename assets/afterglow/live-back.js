@@ -38,20 +38,20 @@ vec4 place(vec2 p,vec2 q){new_=smoothstep(40.,47.,t);float grade_=grade*(.45+.55
   c+=mix(A,C,.55)*body*(sheen*.17+spec*near*.12)*k*(.35+l)*(1.+.5*thread*old);c*=1.+.10*(H-.5)*old;
   c+=vec3(.002,.004,.014)*old*(1.-smoothstep(.0,.3,l));c*=(1.-.42*grade_*smoothstep(.25,1.05,length(q*vec2(.8,1.))))*(1.+.06*hit*body);return vec4(c,h);}`,
     // Polished liquid metal: a heavy, slow surface that mirrors a dark photo studio with a few lamps.
-    chrome: `float pool(vec2 q){vec2 w=rot(-.38)*q;w+=vec2(.30*sin(w.y*2.3+t*.055+seed),.15*sin(w.x*1.6-t*.047));w+=vec2(.09*sin(w.y*5.3-t*.06),.06*sin(w.x*3.4+t*.05+seed));return sin(w.y*4.6+.9*sin(w.x*1.1+t*.03)-t*.07)*.46+sin(w.y*8.7-w.x*1.3+t*.05)*.16*(.5+.5*sin(w.x*1.7+1.))+sin(w.x*1.9+t*.04)*.22;}
+    chrome: `float pool(vec2 q){vec2 w=rot(-.38)*q;w+=vec2(.30*sin(w.y*2.3+t*.034+seed),.15*sin(w.x*1.6-t*.029));w+=vec2(.09*sin(w.y*5.3-t*.037),.06*sin(w.x*3.4+t*.031+seed));return sin(w.y*4.6+.9*sin(w.x*1.1+t*.019)-t*.043)*.46+sin(w.y*8.7-w.x*1.3+t*.031)*.16*(.5+.5*sin(w.x*1.7+1.))+sin(w.x*1.9+t*.025)*.22;}
 vec4 place(vec2 p,vec2 q){float z=.008,h=pool(q),dx=(pool(q+vec2(z,0.))-h)/z,dy=(pool(q+vec2(0.,z))-h)/z;vec3 n=normalize(vec3(-dx*.42,-dy*.42,1.)),r=reflect(normalize(vec3(q*.35,-1.)),n);
-  float s=.010+.02*(1.-n.z),up=-r.y+.10*r.x,ac=r.x;
+  float s=.018+.03*(1.-n.z),up=-r.y+.10*r.x,ac=r.x;
   float key=smoothstep(.16-s,.16+s,up)*exp(-(up-.16)*2.6),rim=smoothstep(.72-s*2.,.72+s*2.,up)*exp(-(up-.72)*5.)*.7,low=smoothstep(-.20+s,-.20-s,up)*exp((up+.20)*4.5)*.40,side=smoothstep(.56-s,.56+s,abs(ac))*exp(-(abs(ac)-.56)*5.)*.42;
-  float hh=clamp(.5+.62*h,0.,1.),fres=pow(1.-max(n.z,0.),2.),v=.045+.06*fres+max(max(key,rim),max(low,side))*(.80+.28*e)*(1.+.06*hit);v*=.62+.5*hh+.06*bass*hh;
+  float hh=clamp(.5+.62*h,0.,1.),fres=pow(1.-max(n.z,0.),2.),v=.045+.06*fres+max(max(key,rim),max(low,side))*(.84+.20*e)*(1.+.06*hit);v*=.62+.5*hh+.06*bass*hh;
   float dark=1.-.55*smoothstep(.25,1.1,length((q-vec2(.10*sin(t*.05),0.))*vec2(.72,1.)));
   vec3 c=mix(D,B,smoothstep(.02,.32,v));c=mix(c,A,smoothstep(.26,.86,v));c+=C*smoothstep(.75,1.1,v)*.22;return vec4(c*dark*.8,hh);}`,
     // Night clouds in front of the moon: silver where they are thin, blue black where they are thick.
     moon: `float veil(vec2 q){return fbm(q*vec2(1.15,1.9)+vec2(t*.016+seed,-t*.003)+.35*vec2(sin(q.y*2.+t*.02),0.));}
-vec4 place(vec2 p,vec2 q){float sd=sin(seed*5.)>0.?1.:-1.;vec2 m=vec2(sd*.27*asp,-.21+.012*sin(t*.03))-par*.012,d=m-q;float r=length(d),w=veil(q),w2=veil(q+d/(r+.10)*.10),fine=fbm(q*vec2(3.1,5.4)+vec2(t*.034,seed)+w*1.6);
+vec4 place(vec2 p,vec2 q){float sd=sin(seed*5.)>0.?1.:-1.;vec2 m=vec2(sd*.27*asp,-.21+.012*sin(t*.03))-par*.012,d=m-q;float big=clamp(asp*.62+.22,.5,1.),r=length(d)/big,w=veil(q),w2=veil(q+d/(length(d)+.10)*.10),fine=fbm(q*vec2(3.1,5.4)+vec2(t*.034,seed)+w*1.6);
   float thick=smoothstep(.36,.66,w*.8+fine*.24),edge=clamp((w-w2)*6.+.16,0.,1.),glow=exp(-r*2.1)*.75+exp(-r*r*16.)*.5;glow*=1.+.12*bass+.05*hit;
   vec3 c=mix(D*1.6,B*.62,smoothstep(.7,-.6,q.y)*.55+.25*exp(-r*1.4));c+=A*glow*.30*(1.-.45*thick);
-  float disc=smoothstep(.146,.126,r),sea=fbm((q-m)*8.+3.);c=mix(c,mix(C,A,.7)*(.96-.15*smoothstep(.38,.66,sea))*(1.-.22*r*r/.02),disc*(1.-.60*thick));
-  vec3 cloud=mix(D*1.35,B*.75,.28+.5*fine);cloud+=A*edge*glow*1.15;c=mix(c,cloud,thick*.82);c+=A*.045*smoothstep(.45,.8,fine)*exp(-r*1.2);
+  float disc=smoothstep(.146,.126,r),sea=fbm((q-m)*8.+3.);c=mix(c,mix(C,A,.7)*(.84-.14*smoothstep(.38,.66,sea))*(1.-.22*r*r/.02),disc*(1.-.60*thick));
+  vec3 cloud=mix(D*1.35,B*.75,.28+.5*fine);cloud+=A*edge*glow*.88;c=mix(c,cloud,thick*.82);c+=A*.045*smoothstep(.45,.8,fine)*exp(-r*1.2);
   c*=(.94+.14*e)*(1.-.45*smoothstep(.35,1.15,length(q*vec2(.72,1.))));return vec4(c,clamp(thick*.75+fine*.3,0.,1.));}`,
     // Sun at the waterline. Clouds are near, the sky is far.
     sunset: `vec4 place(vec2 p,vec2 q){float hz=.2,y=q.y-hz,sd=sin(seed*3.)>0.?1.:-1.;vec2 sun=vec2(sd*(.2*asp),hz-.062+.01*sin(t*.05));float up=clamp(-y/.7,0.,1.);
@@ -68,7 +68,7 @@ vec4 place(vec2 p,vec2 q){float sd=sin(seed*5.)>0.?1.:-1.;vec2 m=vec2(sd*.27*asp
     beams: `vec4 place(vec2 p,vec2 q){float sd=sin(seed)>0.?1.:-1.;vec2 s=vec2(sd*.62*asp,-.86),d=q-s;float a=atan(d.x*sd*-1.,d.y),r=length(d);
   float w=0.;w+=smoothstep(.3,1.,sin(a*13.+t*.06+seed)*.5+.5)*.6;w+=smoothstep(.4,1.,sin(a*23.-t*.09+2.)*.5+.5)*.34;w+=.25*noise(vec2(a*40.+t*.05,1.));w*=.62+.38*noise(vec2(a*19.-t*.07,r*1.3-t*.05));w*=smoothstep(1.35,.45,abs(a-.52)*1.9);
   float fog=fbm(q*1.7+vec2(t*.03,-t*.014)+seed),fg=fbm(q*3.4+vec2(-t*.05,t*.02)+fog*1.4);float beam=w*exp(-r*.78)*(.5+1.15*fog)*(1.15+.7*e);
-  vec3 c=mix(D,B,.26+.55*fog*smoothstep(1.1,-.3,q.y));beam*=1.+.06*hit;c+=A*beam*.86*(1.+.1*bass);c+=C*pow(beam,2.2)*.3;c+=A*.13*smoothstep(.52,.9,fg)*smoothstep(-.15,.55,q.y);
+  vec3 c=mix(D,B,.26+.55*fog*smoothstep(1.1,-.3,q.y));beam*=1.+.06*hit;c+=A*beam*.76*(1.+.1*bass);c+=C*pow(beam,2.2)*.2;c+=A*.13*smoothstep(.52,.9,fg)*smoothstep(-.15,.55,q.y);
   c*=1.-.45*smoothstep(.3,1.15,length(q*vec2(.72,1.)));return vec4(c,clamp(fog*.62+beam*.8,0.,1.));}`,
     // Large petals, close to the lens and out of focus, with morning light coming through them.
     petals: `float petal(vec2 q,vec2 c,float a,float s,float soft,out vec2 l){l=rot(a)*(q-c)/s;l.x+=.16*l.y*l.y;float y=l.y*.5+.5,w=.60*pow(max(y,0.),.62)*sqrt(max(0.,1.-pow(y,5.)))+.0001,nick=.13*exp(-l.x*l.x*90.);float d=max(abs(l.x)-w,l.y-(1.-nick));return smoothstep(soft,-soft,d);}

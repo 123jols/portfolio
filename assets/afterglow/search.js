@@ -91,6 +91,11 @@
   const by = { relevant: null, popular: (a, b, c) => (c.ranks.get(a) || 999) - (c.ranks.get(b) || 999), newest: (a, b) => String(b.releaseDate || b.year || '').localeCompare(String(a.releaseDate || a.year || '')), artist: (a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title), az: (a, b) => a.title.localeCompare(b.title) };
   const sort = (list, how, found) => by[how] ? [...list].sort((a, b) => by[how](a, b, found)) : list;
 
+  // The song that was asked for stays first. Right after it comes what can be played and really has the words that were typed, then the rest.
+  function playableFirst(list, playable, query, lead = null) {
+    const q = split(query), fits = s => { const r = relevance(q, s); return Math.max(r.title, r.both, r.artist) >= .9; }, near = list.filter(s => s !== lead && playable(s) && fits(s)); return near.length ? [...list.filter(s => s === lead), ...near, ...list.filter(s => s !== lead && !near.includes(s))] : list;
+  }
+
   // ---------- While typing ----------
   // Whole names for what was typed so far, from what this device already knows. No request is made for them.
   function complete(text, { recent = [], tracks = AG.library?.tracks || [], limit = 7 } = {}) {
@@ -136,6 +141,6 @@
     }
     return { ...out, raw: found, chart: c };
   }
-  AG.find = { explore, glance, arrange, complete, charts, chartOf, sort, relevance: (q, s) => relevance(split(q), s), fit: (q, n) => fit(split(q), n), weights, use: w => Object.assign(weights, w) };
+  AG.find = { explore, glance, arrange, complete, charts, chartOf, sort, playableFirst, relevance: (q, s) => relevance(split(q), s), fit: (q, n) => fit(split(q), n), weights, use: w => Object.assign(weights, w) };
   if (typeof module !== 'undefined') module.exports = AG.find;
 })(typeof window !== 'undefined' ? window : globalThis);
