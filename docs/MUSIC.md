@@ -16,7 +16,6 @@ One system plays sound: `JOS.music` (`assets/os/music.js`). It wraps the engine 
 | `assets/afterglow/search.js` | `AG.find`: works out whether a song, artist or album was meant, ranks the answers, suggests names. Shared with the Afterglow app | with the Afterglow window |
 | `assets/afterglow/quick.js` | music search: kept answers, spacing, retries, original recordings first | with the Afterglow window |
 | `assets/afterglow/open-catalog.js`, `open/` | full songs shared under Creative Commons licences, and their covers. The sound comes from archive.org | with the Afterglow window |
-| `assets/afterglow/video.js` | the official YouTube player and what is known about each video | when a found song opens |
 | `assets/os/lyrics.js`, `lyrics.css` | lyrics on the wallpaper | first song with lyrics switched on |
 | `assets/os/living.js`, `living.css` | living desktop, visual modes, video wallpaper | first song with effects on |
 
@@ -76,15 +75,13 @@ Nothing is downloaded before the visitor presses play. One `requestAnimationFram
 
 ## Found songs
 
-`JOS.discover.results()` draws what `AG.find.explore()` returns: top result, songs, artists, popular songs, albums and, when asked, videos. The ranking and its weights are in `assets/afterglow/search.js`; edit it in the Afterglow repository. The only listening figure is the song's place in Apple Music's daily list of a country, from `/api/discover/charts`. Never show a listener or play count that no source gave. `singer(el, name)` draws an artist. Favorites without a recording here are kept in `localStorage` under `joelito:found`.
+`JOS.discover.results()` draws what `AG.find.explore()` returns: top result, songs, artists, popular songs, and albums. The ranking and its weights are in `assets/afterglow/search.js`; edit it in the Afterglow repository. The only listening figure is the song's place in Apple Music's daily list of a country, from `/api/discover/charts`. Never show a listener or play count that no source gave. `singer(el, name)` draws an artist. Favorites without a recording here are kept in `localStorage` under `joelito:found`.
 
-Search uses Apple's public catalog from the browser through `AG.quick`. These are facts, not music. A found song can be heard in three ways: the visitor's own file, the public or open collection, or the artist's official video.
+Search uses Apple's public catalog from the browser through `AG.quick`. These are facts, not music. A found song can be heard in two ways: the visitor's own file, or the public or open collection. There is no video player.
 
-- **Video**: `/api/discover/video` asks n8n, which asks the YouTube Data API. `AG.video.best()` only takes an original from the artist's own channel that YouTube reports as embeddable in the Philippines and without an age limit. That is a promise to try, not proof that it plays; "verified" needs one uninterrupted listen to the end.
-- **The player** is YouTube's own and stays that way: visible, at least 200 by 200, its controls and links untouched, nothing over it. It starts after a press and pauses when it is hidden or covered. Never take its sound or picture.
 - **Lyrics**: `/api/discover/lyrics`. Words are shown only when the answer is `available`.
 
-In Vercel, set `N8N_WEBHOOK_BASE` and `N8N_WEBHOOK_KEY`, and `AFTERGLOW_ALLOWED_ORIGINS=https://123jols.github.io` if the public Afterglow may use it too. Without them, or when the 100 YouTube searches of a day are used up, the page says that the recording can't be played and offers full songs instead. The keys must never be in this repository.
+In Vercel, set `N8N_WEBHOOK_BASE` and `N8N_WEBHOOK_KEY`, and `AFTERGLOW_ALLOWED_ORIGINS=https://123jols.github.io` if the public Afterglow may use it too. Without them, search still works through Apple, but charts and looked-up lyrics are missing. The keys must never be in this repository.
 
 ## Publishing
 

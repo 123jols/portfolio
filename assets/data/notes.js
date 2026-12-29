@@ -47,10 +47,11 @@ window.NOTES = [
     links: [{ label: 'Open JYN', act: 'proj:jyn' }, { label: 'Watch the JYN film', act: 'film:jyn-commercial' }]
   },
   {
-    id: 'now-afterglow', folder: 'Building now', date: '2026-12-26', title: 'Afterglow: the full player',
+    id: 'now-afterglow', folder: 'Building now', date: '2026-12-29', title: 'Afterglow: lyrics on the desktop',
     body: [
-      'The music app on this desktop is the small version. The full one starts by asking who you want to listen to, then opens a player with timed lyrics, a queue and full-screen video.',
-      'It comes with five original instrumental demos and a video for Midnight Drive. No commercial music is bundled. You can add your own files, and they stay in your browser.'
+      'Play a song and turn on Live Lyrics in the music widget. The words appear on this desktop, line by line, in time with the music. Songs without timed lyrics show their artwork instead.',
+      'It is the same player as the Afterglow app: 76 full songs under open licences, five original demos and your own files. No commercial music is included.',
+      'Next I am working on closer lyric times for more songs.'
     ],
     links: [{ label: 'Play the demos', act: 'open:afterglow' }, { label: 'About the project', act: 'proj:afterglow' }]
   },

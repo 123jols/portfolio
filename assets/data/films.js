@@ -185,7 +185,7 @@
 
     {
       id: 'midnight-drive', title: 'Midnight Drive', year: 2026, genre: 'Music video', kinds: ['animation'], published: true, dateAdded: '2026-12-26', project: 'afterglow',
-      description: 'The music video that plays full screen behind the Midnight Drive demo in Afterglow.',
+      description: 'A music video for Midnight Drive, one of the original demo songs in Afterglow.',
       duration: 64, resolution: '960x540', fps: 24, audio: true, stills: 3,
       credits: { 'Track': 'Midnight Drive, Sora Lane' }
     },
