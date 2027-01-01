@@ -87,7 +87,7 @@ need(!person.resumeUrl || exists(person.resumeUrl), `${person.resumeUrl} does no
 for (const f of box.JoelitoFilms.published) {
   const at = m => `film ${f.id}: ${m}`;
   for (const k of ['title', 'genre', 'description', 'year', 'duration', 'resolution', 'fps', 'dateAdded']) need(f[k], at(`${k} is missing`));
-  for (const x of [f.videoUrl, f.preview, f.poster, f.thumb, f.sprite, f.captions, ...f.stills]) need(!x || /^https?:/.test(x) || exists(x), at(`${x} does not exist`));
+  for (const x of [f.videoUrl, f.preview, f.poster, f.thumb, f.sprite, f.captions, ...f.stills, ...(f.tall ? [f.tall.videoUrl, f.tall.poster, f.tall.thumb, f.tall.sprite] : [])]) need(!x || /^https?:/.test(x) || exists(x), at(`${x} does not exist`));
   need(!f.project || projects.some(p => p.slug === f.project), at(`unknown project "${f.project}"`));
 }
 

@@ -34,6 +34,7 @@ The Films section in `site.html` and the Cinema app in Joelito OS both read `ass
    - **Captions**: save `captions.vtt` in the film's folder and add `captions: true`. The film's page then also shows a transcript.
    - **Step by step**: add `breakdown: [{ step, still, title, text, tools: ['Claude'], data: [['Label', 'fact']] }]` to take one film apart, tab by tab. `still` is the number of a still, or 0 for the thumbnail. See `sea-urchin` for a full example. The first film that has one is also shown on the site.
    - **Before and after**: add `comparison: { before: 'path/raw.mp4', after: 'path/final.mp4', aspect: '16/9' }`. Both play in sync.
+   - **A vertical cut**: run the script again with `my-film/tall` and the vertical video, then add `tall: { resolution: '1080x1920' }`. Upright screens play that cut, so both cuts need the same length and timing.
    - **Hosted elsewhere**: add a full `videoUrl` to one film. To move all of them, upload `assets/films` to a file host and set `MEDIA_BASE` at the top of `assets/data/films.js`. The address must point to an MP4 file, not a YouTube page.
 
 Four films are already listed and waiting for their videos: Liloan, The Last Door, Ang Huling Sakripisyo and Ang Huling Mensahe.

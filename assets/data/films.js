@@ -37,6 +37,13 @@
       }
     },
     {
+      id: 'portfolio-commercial', title: 'What If a Portfolio Had Its Own Operating System?', year: 2026, genre: 'Portfolio commercial', kinds: ['experiment'], published: true, dateAdded: '2026-12-29',
+      description: 'Ninety seconds inside this portfolio: the desk, Joelito OS, the projects, the tools and the films.',
+      duration: 90, resolution: '1920x1080', fps: 60, audio: true, stills: 4, captions: true,
+      tall: { resolution: '1080x1920' },
+      credits: { 'Creator & editor': 'Joelito Laurente', 'Versions': 'Widescreen and vertical' }, tools: ['FFmpeg']
+    },
+    {
       id: 'sea-urchin', title: 'You Stepped on a Sea Urchin', year: 2026, genre: 'Survival explainer', kinds: ['animation'], published: true, dateAdded: '2026-12-27',
       description: 'A ball of needles, and a next move that could make it worse. The film goes inside the foot to show why you should not yank the spine.',
       duration: 71.533, resolution: '1080x1920', fps: 30, audio: true, stills: 4, captions: true,
@@ -210,6 +217,11 @@
     f.captions = f.captions === true ? local + '/captions.vtt' : f.captions || null;
     f.stills = typeof f.stills === 'number' ? Array.from({ length: f.stills }, (_, i) => `${local}/still-${i + 1}.webp`) : f.stills || [];
     f.kinds = f.kinds || []; f.tools = f.tools || []; f.credits = f.credits || {}; f.productionProcess = f.productionProcess || {};
+    // a second cut for upright screens, in the film's own `tall` folder
+    if (f.tall) {
+      const [w, h] = f.tall.resolution.split('x').map(Number);
+      f.tall = { videoUrl: media + '/tall/film.mp4', poster: local + '/tall/poster.webp', thumb: local + '/tall/thumb.webp', sprite: local + '/tall/sprite.webp', w, h, ...f.tall };
+    }
     if (f.resolution) {
       [f.w, f.h] = f.resolution.split('x').map(Number);
       const g = gcd(f.w, f.h); f.aspectRatio = f.aspectRatio || `${f.w / g}:${f.h / g}`;
@@ -234,6 +246,6 @@
     all, published, TOOLS,
     featured: published.find(f => f.featured) || published[0],
     get: id => published.find(f => f.id === id || f.slug === id),
-    next: f => published[(published.indexOf(f) + 1) % published.length]
+    next: f => published[(published.findIndex(x => x.id === f.id) + 1) % published.length]
   };
 })();
