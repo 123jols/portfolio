@@ -438,7 +438,7 @@
       about: "I'm Joelito, a 21-year-old IT student and intern who's still learning. Curiosity keeps pulling me toward new ideas, and I learn the most when I build the thing.",
       interests: ['Interface design', 'Interactive 3D', 'Maps and transit', 'Computer vision'],
       goals: "I'm working toward becoming a UI/UX designer or a software engineer, one project at a time.",
-      resumeUrl: null // add a path such as 'assets/resume.pdf' and the résumé link appears
+      resumeUrl: 'assets/Joelito-Laurente-Resume.pdf' // public copy, without a phone number
     },
     projects,
     experience: [
