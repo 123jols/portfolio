@@ -48,6 +48,10 @@
       return `<div class="vw ride" data-vw><div class="mapbox"><img class="map" src="assets/site/transit-map.webp" width="780" height="600" alt="" loading="lazy" decoding="async">${stage('f-ride', v)}</div>
         <div class="ptext">${text(p)}${tabs('f-ride', v, 'TransitGo screens', 'stops vert', x => `<i></i><span>${esc(x.label)}</span>`)}</div></div>`;
     },
+    unti(p) {
+      const v = pick(p, [['welcome', 'Welcome'], ['home', 'Today'], ['new-goal', 'New bill'], ['garden', 'Garden'], ['talk', 'Ask Tingi'], ['companion', 'Outfits']]);
+      return `<div class="ptext">${text(p)}</div><div class="hill vw" data-vw>${stage('f-unti', v)}${tabs('f-unti', v, 'UNTI screens', 'words')}</div>`;
+    },
     jyn(p) {
       const v = pick(p, ['campaign-gemini', 'home', 'campaign-camp', 'product', 'phone-home', 'lookbook', 'shop', 'phone-product', 'collection'].map(k => [k, ''])).map(x => x.s);
       return `<div class="wrap jhead"><div>${name(p)}${meta(p)}</div><p class="pdesc">${esc(p.description)}</p>${acts(p)}</div>

@@ -93,6 +93,19 @@ body.locked{overflow:hidden}
 .stops button:hover i{border-color:var(--pacc)}
 .stops [aria-selected=true] i{border:6px solid var(--pacc);background:#fff}
 
+/* UNTI: three phones on a hill. The ones behind are the previous and next screens */
+.w-unti{--mut:#3F5F4D;position:relative;isolation:isolate;--und:var(--pacc);--abg:var(--pacc);--afg:#fff;--ahb:var(--pink);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);border-radius:26px;background:var(--pbg);color:var(--pink);overflow:clip}
+.w-unti .ptext{align-self:center;padding:clamp(28px,4vw,56px);padding-right:0}
+.hill{display:flex;flex-direction:column;min-width:0}
+.w-unti::before{content:"";position:absolute;z-index:-1;left:-10%;right:-30%;bottom:0;height:clamp(170px,19vw,240px);border-radius:50% 50% 0 0/100% 100% 0 0;background:#B9DBC3}
+.hill .stage{height:clamp(470px,44vw,580px);overflow:visible}
+.hill .im.phone{left:50%;top:50%;width:auto;height:88%;transform:translate(-50%,-48%) scale(.74)}
+.hill .im.phone.on{transform:translate(-50%,-50%)}
+.hill .im.phone:is(.nx,:has(+.on)),.hill .stage:has(.im:first-child.on) .im:last-child{opacity:1;visibility:visible;z-index:1;transition-delay:0s}
+.hill .im.phone.nx{transform:translate(22%,-46%) scale(.78)}
+.hill .im.phone:has(+.on),.hill .stage:has(.im:first-child.on) .im:last-child{transform:translate(-122%,-46%) scale(.78)}
+.hill .words{align-self:center;max-width:100%;padding:0 20px 14px}
+
 /* JYN: the campaign, edge to edge */
 .w-jyn{--mut:rgba(242,236,221,.76);--abg:var(--pink);--afg:var(--pbg);--ahb:#fff;--ahf:var(--pbg);margin-inline:calc(50% - 50vw);padding:clamp(48px,6vw,80px) 0 clamp(28px,3vw,40px);background:var(--pbg);color:var(--pink);overflow:clip}
 .w-jyn .wrap{width:100%}
@@ -303,7 +316,7 @@ body.locked{overflow:hidden}
   .arch li:nth-last-child(2):nth-child(even){border-bottom:0}
 }
 @media(max-width:820px){
-  .w-signbridge,.ride,.w-plain{grid-template-columns:minmax(0,1fr)}
+  .w-signbridge,.ride,.w-plain,.w-unti{grid-template-columns:minmax(0,1fr)}
   .w-forme #f-turn{height:auto;min-height:0;aspect-ratio:.8;width:100%}
   .w-forme .look{display:none}
   .w-forme .side{justify-content:center}
@@ -342,6 +355,7 @@ body.locked{overflow:hidden}
   .seg{flex-direction:column;left:14px;top:14px;border-radius:26px}
   .talk .im.phone{width:45%}
   .w-signbridge .ptext{padding:26px 24px}
+  .w-unti .ptext{padding:26px 24px 0}
   .tset{grid-template-columns:1fr 1fr}
   .tcat .tpl{grid-template-columns:1fr}
   .tcat .tpl li+li{border-top:1px solid var(--border)}

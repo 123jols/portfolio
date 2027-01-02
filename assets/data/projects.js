@@ -122,45 +122,45 @@
       visibility: 'private'
     },
     {
-      id: 'p-jyn', name: 'JYN', slug: 'jyn', featured: 4,
-      description: 'A streetwear storefront with its first drop set between earth and stars.',
+      id: 'p-unti', name: 'UNTI', slug: 'unti', featured: 4,
+      description: 'A Filipino app for setting aside a little each day, so bills are ready before they are due.',
       longDescription: [
-        'JYN is a store for graphic tees, with collections named after camping trips and zodiac signs. The front page puts the shirts in front of a mountain landscape and a night sky.',
-        'You can browse, filter, search, save pieces, check sizes and fill a bag. The catalogue is still sample data, and checkout is a demo that never charges anyone.'
+        'UNTI turns a monthly bill into a small daily amount. You add a bill and its due date, and the app works out how much to set aside each day and shows how close you are.',
+        'Tingi, a small maya bird with a green sling bag, keeps you company along the way. The app is in English, Filipino and Cebuano, with a light and a dark mode.'
       ],
-      category: 'Streetwear store', projectType: 'personal', collections: ['web', 'creative'], year: 2026, status: 'In development',
-      technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Supabase', 'Python', 'GitHub'],
-      alsoUses: ['Shopify', 'Zustand', 'Blender'],
+      category: 'Finance app', projectType: 'personal', collections: ['mobile', 'creative'], year: 2027, status: 'In development',
+      technologies: ['TypeScript', 'React', 'Next.js', 'PostgreSQL', 'Supabase', 'REST APIs', 'GitHub'],
+      alsoUses: ['React Native', 'Expo', 'Rust', 'Axum', 'Redis', 'Skia'],
       screenshots: [
-        desk('jyn/home', 'JYN front page reading Between Earth and Stars above a row of shirts and two marble busts', 'The front page'),
-        desk('jyn/product', 'JYN product page for the ivory Gemini Oversized Tee', 'A product page'),
-        desk('jyn/shop', 'JYN shop page with filters and three shirts', 'The shop with its filters'),
-        desk('jyn/collection', 'JYN Adventure Awaits collection page over a mountain landscape', 'The Adventure Awaits collection'),
-        desk('jyn/lookbook', 'JYN lookbook page with a green shirt in front of dark mountains', 'The lookbook'),
-        shot('jyn/campaign-gemini', 'art', 1400, 1750, 'Black Gemini shirt in front of a green and an ivory marble bust', 'Lookbook image for the Gemini collection'),
-        shot('jyn/campaign-camp', 'art', 1400, 1750, 'Black Adventure Awaits shirt against snowy mountains at night', 'Lookbook image for Adventure Awaits'),
-        phone('jyn/phone-home', 'JYN front page on a phone', 'The front page on a phone'),
-        phone('jyn/phone-product', 'JYN product page on a phone', 'A product page on a phone')
+        phone('unti/welcome', 'UNTI welcome screen with Tingi the maya bird beside a jar of coins in front of a volcano', 'Welcome screen'),
+        phone('unti/home', 'UNTI home screen with a daily target of 318.55 pesos and Tingi asleep by the sea in a salakot', 'Home at night, with the coast landscape'),
+        phone('unti/new-goal', 'UNTI screen asking what you are preparing for, with pictures of bills such as electricity, rent and tuition', 'Choosing a bill to prepare for'),
+        phone('unti/garden', 'UNTI garden where each bill is a plant that grows as money is set aside', 'Every goal grows a plant'),
+        phone('unti/talk', 'Talk to Tingi answering how much to save today, with an amount for each bill', 'Asking Tingi how much to save'),
+        phone('unti/companion', 'UNTI companion settings with outfits for Tingi and three home landscapes', 'Outfits and landscapes'),
+        phone('unti/wallet', 'UNTI wallet showing money in goals, held for bills and still pending', 'Where your money is'),
+        phone('unti/home-dark', 'UNTI home screen in dark mode', 'Dark mode')
       ],
-      tone: { bg: '#0F3440', ink: '#F2ECDD', accent: '#E0665C' },
-      githubUrl: GH + 'JYN', demoUrl: 'https://123jols.github.io/JYN/', demoLabel: 'Visit the storefront',
-      updatedAt: '2026-12-26T17:44:26Z',
-      focus: 'Developing a streetwear shopping experience.',
+      tone: { bg: '#DDEDE1', ink: '#153E2C', accent: '#246448' },
+      githubUrl: null, demoUrl: null, demoLabel: null,
+      updatedAt: '2027-01-02T14:17:41Z',
       role: 'Design and development.',
-      problem: 'A small clothing drop needs to feel like a campaign and still be easy to shop.',
-      approach: 'The front page and lookbook carry the mood. The shop pages stay plain, so the print on the back of each shirt gets the attention.',
+      problem: 'Bills arrive once a month, but many people earn by the day or have an income that changes. The full amount is hard to find all at once.',
+      approach: 'The home screen leads with one number, the amount for today. Missing a day never hurts your plants, and the app talks about money calmly.',
       features: [
-        'Shop with filters, search and a wishlist',
-        'Product pages with close-ups of the print and fabric',
-        'A lookbook with shoppable images',
-        'Size guide and shopping bag',
-        'Ready to switch to Shopify and Supabase when their keys are added'
+        'A daily amount worked out for every bill',
+        'A calendar of bills and the money you added',
+        'A garden where each goal grows a plant',
+        'Talk to Tingi, for questions about your plan',
+        'What if, to try a change before making it',
+        'Six outfits and three landscapes for your companion'
       ],
       challenges: [
-        'Making clean product images from the original shirt photos. Scripts cut out each tee, remove the print to get a blank, then place the artwork back at full resolution.'
+        'Being honest about money. Pending money never counts as saved, and a bill is never shown as paid just because its goal is full.',
+        'Keeping every balance exact. Amounts are counted in whole centavos, and every balance comes from a ledger where each entry has to balance.'
       ],
-      progress: 'In development. Browsing works today. Checkout and accounts are demos until the store is connected.',
-      visibility: 'public'
+      progress: 'In development, and demo only. All payments are simulated, no real money moves and there is no payment partner. It has been tested in a browser but not yet on a real phone.',
+      visibility: 'private'
     },
     {
       id: 'p-afterglow', name: 'Afterglow', slug: 'afterglow', featured: 5,
@@ -241,45 +241,45 @@
       visibility: 'private'
     },
     {
-      id: 'p-unti', name: 'UNTI', slug: 'unti', featured: 0,
-      description: 'A Filipino app for setting aside a little each day, so bills are ready before they are due.',
+      id: 'p-jyn', name: 'JYN', slug: 'jyn', featured: 0,
+      description: 'A streetwear storefront with its first drop set between earth and stars.',
       longDescription: [
-        'UNTI turns a monthly bill into a small daily amount. You add a bill and its due date, and the app works out how much to set aside each day and shows how close you are.',
-        'Tingi, a small maya bird with a green sling bag, keeps you company along the way. The app is in English, Filipino and Cebuano, with a light and a dark mode.'
+        'JYN is a store for graphic tees, with collections named after camping trips and zodiac signs. The front page puts the shirts in front of a mountain landscape and a night sky.',
+        'You can browse, filter, search, save pieces, check sizes and fill a bag. The catalogue is still sample data, and checkout is a demo that never charges anyone.'
       ],
-      category: 'Finance app', projectType: 'personal', collections: ['mobile', 'creative'], year: 2027, status: 'In development',
-      technologies: ['TypeScript', 'React', 'Next.js', 'PostgreSQL', 'Supabase', 'REST APIs', 'GitHub'],
-      alsoUses: ['React Native', 'Expo', 'Rust', 'Axum', 'Redis', 'Skia'],
+      category: 'Streetwear store', projectType: 'personal', collections: ['web', 'creative'], year: 2026, status: 'In development',
+      technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Supabase', 'Python', 'GitHub'],
+      alsoUses: ['Shopify', 'Zustand', 'Blender'],
       screenshots: [
-        phone('unti/welcome', 'UNTI welcome screen with Tingi the maya bird beside a jar of coins in front of a volcano', 'Welcome screen'),
-        phone('unti/home', 'UNTI home screen with a daily target of 318.55 pesos and Tingi asleep by the sea in a salakot', 'Home at night, with the coast landscape'),
-        phone('unti/new-goal', 'UNTI screen asking what you are preparing for, with pictures of bills such as electricity, rent and tuition', 'Choosing a bill to prepare for'),
-        phone('unti/garden', 'UNTI garden where each bill is a plant that grows as money is set aside', 'Every goal grows a plant'),
-        phone('unti/talk', 'Talk to Tingi answering how much to save today, with an amount for each bill', 'Asking Tingi how much to save'),
-        phone('unti/companion', 'UNTI companion settings with outfits for Tingi and three home landscapes', 'Outfits and landscapes'),
-        phone('unti/wallet', 'UNTI wallet showing money in goals, held for bills and still pending', 'Where your money is'),
-        phone('unti/home-dark', 'UNTI home screen in dark mode', 'Dark mode')
+        desk('jyn/home', 'JYN front page reading Between Earth and Stars above a row of shirts and two marble busts', 'The front page'),
+        desk('jyn/product', 'JYN product page for the ivory Gemini Oversized Tee', 'A product page'),
+        desk('jyn/shop', 'JYN shop page with filters and three shirts', 'The shop with its filters'),
+        desk('jyn/collection', 'JYN Adventure Awaits collection page over a mountain landscape', 'The Adventure Awaits collection'),
+        desk('jyn/lookbook', 'JYN lookbook page with a green shirt in front of dark mountains', 'The lookbook'),
+        shot('jyn/campaign-gemini', 'art', 1400, 1750, 'Black Gemini shirt in front of a green and an ivory marble bust', 'Lookbook image for the Gemini collection'),
+        shot('jyn/campaign-camp', 'art', 1400, 1750, 'Black Adventure Awaits shirt against snowy mountains at night', 'Lookbook image for Adventure Awaits'),
+        phone('jyn/phone-home', 'JYN front page on a phone', 'The front page on a phone'),
+        phone('jyn/phone-product', 'JYN product page on a phone', 'A product page on a phone')
       ],
-      tone: { bg: '#DDEDE1', ink: '#153E2C', accent: '#246448' },
-      githubUrl: null, demoUrl: null, demoLabel: null,
-      updatedAt: '2027-01-02T14:17:41Z',
+      tone: { bg: '#0F3440', ink: '#F2ECDD', accent: '#E0665C' },
+      githubUrl: GH + 'JYN', demoUrl: 'https://123jols.github.io/JYN/', demoLabel: 'Visit the storefront',
+      updatedAt: '2026-12-26T17:44:26Z',
+      focus: 'Developing a streetwear shopping experience.',
       role: 'Design and development.',
-      problem: 'Bills arrive once a month, but many people earn by the day or have an income that changes. The full amount is hard to find all at once.',
-      approach: 'The home screen leads with one number, the amount for today. Missing a day never hurts your plants, and the app talks about money calmly.',
+      problem: 'A small clothing drop needs to feel like a campaign and still be easy to shop.',
+      approach: 'The front page and lookbook carry the mood. The shop pages stay plain, so the print on the back of each shirt gets the attention.',
       features: [
-        'A daily amount worked out for every bill',
-        'A calendar of bills and the money you added',
-        'A garden where each goal grows a plant',
-        'Talk to Tingi, for questions about your plan',
-        'What if, to try a change before making it',
-        'Six outfits and three landscapes for your companion'
+        'Shop with filters, search and a wishlist',
+        'Product pages with close-ups of the print and fabric',
+        'A lookbook with shoppable images',
+        'Size guide and shopping bag',
+        'Ready to switch to Shopify and Supabase when their keys are added'
       ],
       challenges: [
-        'Being honest about money. Pending money never counts as saved, and a bill is never shown as paid just because its goal is full.',
-        'Keeping every balance exact. Amounts are counted in whole centavos, and every balance comes from a ledger where each entry has to balance.'
+        'Making clean product images from the original shirt photos. Scripts cut out each tee, remove the print to get a blank, then place the artwork back at full resolution.'
       ],
-      progress: 'In development, and demo only. All payments are simulated, no real money moves and there is no payment partner. It has been tested in a browser but not yet on a real phone.',
-      visibility: 'private'
+      progress: 'In development. Browsing works today. Checkout and accounts are demos until the store is connected.',
+      visibility: 'public'
     },
     {
       id: 'p-liloan', name: 'Liloan in Six Stamps', slug: 'liloan', featured: 0,
