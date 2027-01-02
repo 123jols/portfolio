@@ -241,6 +241,47 @@
       visibility: 'private'
     },
     {
+      id: 'p-unti', name: 'UNTI', slug: 'unti', featured: 0,
+      description: 'A Filipino app for setting aside a little each day, so bills are ready before they are due.',
+      longDescription: [
+        'UNTI turns a monthly bill into a small daily amount. You add a bill and its due date, and the app works out how much to set aside each day and shows how close you are.',
+        'Tingi, a small maya bird with a green sling bag, keeps you company along the way. The app is in English, Filipino and Cebuano, with a light and a dark mode.'
+      ],
+      category: 'Finance app', projectType: 'personal', collections: ['mobile', 'creative'], year: 2027, status: 'In development',
+      technologies: ['TypeScript', 'React', 'Next.js', 'PostgreSQL', 'Supabase', 'REST APIs', 'GitHub'],
+      alsoUses: ['React Native', 'Expo', 'Rust', 'Axum', 'Redis', 'Skia'],
+      screenshots: [
+        phone('unti/welcome', 'UNTI welcome screen with Tingi the maya bird beside a jar of coins in front of a volcano', 'Welcome screen'),
+        phone('unti/home', 'UNTI home screen with a daily target of 318.55 pesos and Tingi asleep by the sea in a salakot', 'Home at night, with the coast landscape'),
+        phone('unti/new-goal', 'UNTI screen asking what you are preparing for, with pictures of bills such as electricity, rent and tuition', 'Choosing a bill to prepare for'),
+        phone('unti/garden', 'UNTI garden where each bill is a plant that grows as money is set aside', 'Every goal grows a plant'),
+        phone('unti/talk', 'Talk to Tingi answering how much to save today, with an amount for each bill', 'Asking Tingi how much to save'),
+        phone('unti/companion', 'UNTI companion settings with outfits for Tingi and three home landscapes', 'Outfits and landscapes'),
+        phone('unti/wallet', 'UNTI wallet showing money in goals, held for bills and still pending', 'Where your money is'),
+        phone('unti/home-dark', 'UNTI home screen in dark mode', 'Dark mode')
+      ],
+      tone: { bg: '#DDEDE1', ink: '#153E2C', accent: '#246448' },
+      githubUrl: null, demoUrl: null, demoLabel: null,
+      updatedAt: '2027-01-02T14:17:41Z',
+      role: 'Design and development.',
+      problem: 'Bills arrive once a month, but many people earn by the day or have an income that changes. The full amount is hard to find all at once.',
+      approach: 'The home screen leads with one number, the amount for today. Missing a day never hurts your plants, and the app talks about money calmly.',
+      features: [
+        'A daily amount worked out for every bill',
+        'A calendar of bills and the money you added',
+        'A garden where each goal grows a plant',
+        'Talk to Tingi, for questions about your plan',
+        'What if, to try a change before making it',
+        'Six outfits and three landscapes for your companion'
+      ],
+      challenges: [
+        'Being honest about money. Pending money never counts as saved, and a bill is never shown as paid just because its goal is full.',
+        'Keeping every balance exact. Amounts are counted in whole centavos, and every balance comes from a ledger where each entry has to balance.'
+      ],
+      progress: 'In development, and demo only. All payments are simulated, no real money moves and there is no payment partner. It has been tested in a browser but not yet on a real phone.',
+      visibility: 'private'
+    },
+    {
       id: 'p-liloan', name: 'Liloan in Six Stamps', slug: 'liloan', featured: 0,
       description: 'The story of Liloan, Cebu, told as one day in six stamps.',
       longDescription: [
